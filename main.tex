@@ -16,6 +16,8 @@
 \usepackage{caption}
 \usepackage{xurl}
 \usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
 \usepackage{hyperref}
 \usepackage[english,vietnamese]{babel}
 \justifying
@@ -40,6 +42,8 @@ Signal Control}
 % Đánh dấu chỗ cần trích dẫn nhưng chưa có nguồn đã xác minh (hiện chữ đỏ).
 % Xóa/thay bằng \cite{...} khi đã có nguồn; tìm bằng "needcite".
 \newcommand{\needcite}[1]{\textsuperscript{\textcolor{red}{[cite: #1]}}}
+% Đánh dấu chỗ CHƯA quyết định / chưa xác minh (hiện chữ đỏ). Tìm bằng "tbd".
+\newcommand{\tbd}[1]{\textcolor{red}{[TBD: #1]}}
 
 \begin{document}
 \begin{titlepage}
@@ -194,6 +198,575 @@ occlusion level; and (iv)~a discussion of open challenges and of what the detect
 results imply for counting and signal control. Results are reported only for
 configurations that are actually trained and measured, and no claim of state-of-the-art
 performance or of causal effects is made beyond the conditions tested.
+
+\section{Related Work}
+\label{sec:related}
+
+This section is a structured, non-systematic survey. It starts from the original papers of
+the four architectures compared in this report and from a few follow-up works that address
+their known limits. It then follows the two difficulties raised in Section~1, small and
+occluded vehicles, and ends with the link from detection to counting and signal control.
+Numbers quoted below are those reported by the authors on their own datasets, backbones and
+hardware, so they are not comparable across papers.
+% TODO (AGENTS.md mục 6): ghi chiến lược tìm kiếm của mục này: nguồn tra cứu, từ khóa,
+%   khoảng thời gian, ngày tìm (2026-12-14), tiêu chí đưa vào/loại ra. Mới đọc abstract
+%   của các paper dưới đây (và phần Introduction của các survey), chưa đọc toàn văn.
+
+\subsection{Detector Families}
+\label{sec:rw-families}
+
+\paragraph{Two-stage detectors.}
+Faster R-CNN introduces a Region Proposal Network (RPN) that shares full-image convolutional
+features with the detection network, which makes region proposals nearly free, and merges
+the RPN and Fast R-CNN into a single network \cite{Ren2015FasterRCNN}. The authors report
+5 frames per second on a GPU for a VGG-16 model, including all steps
+\cite{Ren2015FasterRCNN}. Feature Pyramid Networks (FPN) add a top-down pathway with
+lateral connections so that every scale has semantically strong feature maps at marginal
+extra cost, and were used inside a basic Faster R-CNN \cite{Lin2017FPN}.
+
+\paragraph{Dense one-stage detectors.}
+Focal loss reshapes the cross-entropy loss to down-weight well-classified examples, so that
+the many easy negatives of a dense detector do not dominate training; the resulting
+RetinaNet is reported to match the speed of earlier one-stage detectors while exceeding the
+accuracy of two-stage ones \cite{Lin2017Focal}. FCOS removes anchor boxes and proposals
+altogether and predicts boxes per pixel, which also removes the anchor-related
+hyper-parameters; non-maximum suppression (NMS) remains its only post-processing step
+\cite{Tian2019FCOS}.
+
+\paragraph{Transformer detectors.}
+DETR views detection as direct set prediction. A set-based global loss with bipartite
+matching forces unique predictions, and a transformer encoder-decoder turns a fixed set of
+learned object queries into the final predictions, which removes hand-designed components
+such as NMS and anchor generation \cite{Carion2020DETR}. Deformable DETR attends only to a
+small set of sampling points around a reference point; it addresses the slow convergence
+and limited feature resolution of DETR, and its abstract reports better results than DETR
+``especially on small objects'' with ten times fewer training epochs \cite{Zhu2021DeformableDETR}.
+RT-DETR is a real-time end-to-end detector without NMS built around a hybrid encoder that
+separates intra-scale interaction from cross-scale fusion; its authors report 108 and 74
+frames per second for the ResNet-50 and ResNet-101 variants on a T4 GPU
+\cite{Zhao2023RTDETR}.
+
+\paragraph{YOLO family.}
+The original YOLO frames detection as a regression problem from full images to boxes and
+class probabilities with a single network evaluation, and reports 45 frames per second for
+the base model \cite{Redmon2016YOLO}. The documentation of YOLO26 lists an optional
+one-to-one head that makes inference NMS-free (the default one-to-many head still uses NMS),
+the removal of Distribution Focal Loss, the training changes ProgLoss and STAL
+(small-target-aware label assignment), and the MuSGD optimizer \cite{Jocher2026YOLO26}.
+These are design choices stated by the authors of the framework, and we cite them as
+documented, not as independently verified.
+
+\begin{table}[t]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{@{}p{2.5cm}p{5.0cm}p{4.1cm}p{4.8cm}@{}}
+    \toprule
+    Detector & Prediction unit & Duplicate handling & Multi-scale handling \\
+    \midrule
+    Faster R-CNN & Proposals from an RPN, then per-region classification and box
+    refinement \cite{Ren2015FasterRCNN} & NMS on proposals, IoU threshold 0.7 in the
+    original \cite{Ren2015FasterRCNN} & Pyramids of reference boxes on one shared feature
+    map \cite{Ren2015FasterRCNN}; feature pyramid added by FPN \cite{Lin2017FPN} \\
+    FCOS & Every location of every feature level predicts class, center-ness and the
+    distances $(l,t,r,b)$ to the box sides \cite{Tian2019FCOS} & NMS, the only
+    post-processing \cite{Tian2019FCOS} & Feature levels P3--P7 of a feature pyramid
+    \cite{Tian2019FCOS} \\
+    DETR & A fixed set of learned object queries decoded by a transformer
+    \cite{Carion2020DETR} & None: set-based loss with bipartite matching
+    \cite{Carion2020DETR} & Backbone feature map; limited feature resolution addressed by
+    Deformable DETR \cite{Zhu2021DeformableDETR} \\
+    YOLO26 & Dense prediction from a single network pass \cite{Redmon2016YOLO,Jocher2026YOLO26}
+    & NMS in the default head; optional one-to-one head without NMS
+    \cite{Jocher2026YOLO26} & STAL is listed for small targets \cite{Jocher2026YOLO26} \\
+    \bottomrule
+  \end{tabular}
+  \caption{Design differences between the four detector families, as stated in the
+  original papers or documentation.}
+  \label{tab:rw-families}
+\end{table}
+
+The families differ in what they assume (Table~\ref{tab:rw-families}). They generate
+candidate objects from proposals, dense locations or learned queries, they remove duplicate
+predictions with NMS or with a matching loss, and they differ in the computation they need.
+The main benchmarks in these papers are general-purpose ones such as PASCAL VOC and MS COCO
+\cite{Ren2015FasterRCNN,Carion2020DETR}, so what they show about traffic video has to be
+established separately.
+
+\subsection{Small Objects, Occlusion and the Traffic Setting}
+\label{sec:rw-challenges}
+
+\paragraph{Small objects.}
+Surveys of generic detection list scale variation and small objects among the persistent
+difficulties of the field \cite{Zou2019Detection20Years}. The works above tackle scale in
+different ways: feature pyramids \cite{Lin2017FPN,Tian2019FCOS}, higher-resolution
+attention for transformer detectors \cite{Zhu2021DeformableDETR}, and, for YOLO26, a
+dedicated label assignment \cite{Jocher2026YOLO26}.
+
+A different line works around the detector. SAHI slices the image at inference time and
+optionally fine-tunes on slices, and it can wrap any detector; its authors report AP gains
+of 6.8\%, 5.1\% and 5.3\% for FCOS, VFNet and TOOD on VisDrone and xView from slicing
+inference alone \cite{Akyon2022SAHI}. Cheng et al. survey small object detection and release
+SODA-D, a driving-scene dataset with 24\,828 images and 278\,433 instances in nine classes
+\cite{Cheng2023SODA}.
+
+Two caveats matter here. First, the evidence comes mostly from aerial and driving imagery,
+not from fixed roadside cameras at the resolution of UA-DETRAC. Second, slicing multiplies
+the number of detector passes per frame, which works against the real-time constraint of a
+signal controller; whether the accuracy gain justifies that cost on traffic video is an open
+question.
+
+\paragraph{Occlusion and crowded scenes.}
+Repulsion loss adds a repulsion term to the box-regression loss so that a proposal is not
+pulled toward neighbouring objects, and was designed for pedestrians in a crowd
+\cite{Wang2018Repulsion}. CrowdDet lets one proposal predict a set of correlated instances,
+using an EMD loss and Set NMS; it reports a 4.9\% AP gain on CrowdHuman and 1.0\% MR$^{-2}$
+on CityPersons, and only a moderate improvement on COCO, which is less crowded
+\cite{Chu2020CrowdDet}. Soft-NMS decays the scores of overlapping boxes by a continuous
+function of overlap instead of deleting them, and reports gains on PASCAL VOC and MS COCO
+\cite{Bodla2017SoftNMS}.
+
+These works share a diagnosis: when objects overlap, duplicate suppression and box
+regression confuse neighbouring instances, and the remedies act on the loss, the assignment
+or the suppression step. This links occlusion to the architectural difference in
+Table~\ref{tab:rw-families}. Detectors without NMS, such as DETR and YOLO26 with its
+one-to-one head, handle overlapping detections differently from NMS-based ones, so whether
+that difference shows up in occluded vehicles is something an occlusion-stratified
+comparison can test. The cited evidence is mostly from pedestrian benchmarks, and vehicles in
+queues seen from a fixed camera may behave differently.
+
+\paragraph{Traffic video benchmarks and surveys.}
+UA-DETRAC is a benchmark and protocol for multi-object detection and tracking
+\cite{Wen2020UADETRAC}. It is annotated with vehicle type, illumination, scale and occlusion
+attributes (Section~\ref{sec:datasets}), which makes subgroup evaluation possible. Surveys
+close to the traffic setting review vehicle detection and counting for urban traffic
+management \cite{Mathur2024VehicleCounting}, vision tasks in traffic surveillance from
+detection to anomaly detection \cite{Zhou2024TSS}, and deep learning for traffic safety
+analysis \cite{Razi2022TrafficSafety}. We have read only their introductions, so we use them
+to place detection within the wider traffic-analysis pipeline and not as a source of
+detector-comparison numbers.
+
+\paragraph{From detection to counting and control.}
+Fixed-time signal plans use a pre-timed cycle length and phase split, while widely used
+adaptive systems such as SCATS and SCOOT select plans according to the traffic volume
+detected by loop sensors \cite{Wei2019TrafficSignalSurvey}. Camera-based vehicle detection
+and counting has been proposed to supply this kind of measurement
+\cite{Mathur2024VehicleCounting}. In the sources read so far we did not find a study that
+traces detector-specific errors on small and occluded vehicles to counting error or to
+signal-control outcome. This may reflect the limited depth of our search and is not a claim
+that no such study exists.
+
+\subsection{Summary}
+
+The literature supplies mechanisms for scale, for overlap and for real-time inference, but
+the evidence for each is reported on different datasets, hardware and recipes. What remains
+to be established on traffic video is a controlled comparison of the four detector
+families, broken down by object size and occlusion, with accuracy, speed and resource cost
+reported together. This is the comparison set up in Section~\ref{sec:method}.
+
+\section{Background and Problem Definition}
+\label{sec:background}
+
+\subsection{Object Detection}
+
+Let $I \in \mathbb{R}^{H \times W \times 3}$ be an image and
+$G = \{(b_j^*, c_j^*)\}_j$ its ground-truth objects, where $b = (x_1, y_1, x_2, y_2)$ is a
+box and $c$ a class. A detector outputs a set of detections
+$D = \{(b_i, c_i, s_i)\}_i$ with confidence scores $s_i \in [0,1]$. Detections below a score
+threshold $\tau$ are discarded. NMS-based detectors then remove duplicates by suppressing
+boxes that overlap a higher-scoring box of the same class by more than a threshold, while
+set-prediction detectors produce one prediction per object by construction
+\cite{Carion2020DETR}.
+
+The overlap of two boxes is measured by intersection over union,
+\begin{equation}
+  \mathrm{IoU}(b, b') = \frac{|b \cap b'|}{|b \cup b'|}.
+\end{equation}
+Going through detections in order of decreasing score, a detection is a true positive (TP)
+if its IoU with a not yet matched ground-truth box of the same class is at least $t$;
+otherwise it is a false positive (FP). Ground-truth boxes left unmatched are false negatives
+(FN).
+
+\subsection{Evaluation Metrics}
+
+At a threshold $\tau$, precision is $P = \mathrm{TP} / (\mathrm{TP} + \mathrm{FP})$ and recall
+is $R = \mathrm{TP} / (\mathrm{TP} + \mathrm{FN})$. Sweeping $\tau$ gives a
+precision--recall curve $p_t(r)$ at IoU threshold $t$, and the average precision is its area,
+\begin{equation}
+  \mathrm{AP}_t = \int_0^1 p_t(r)\,\mathrm{d}r ,
+\end{equation}
+averaged over classes. We use $\mathrm{AP}_{50} = \mathrm{AP}_{0.5}$ and
+\begin{equation}
+  \mathrm{AP}_{50\text{--}95} = \frac{1}{10} \sum_{t \in \{0.50,\,0.55,\,\dots,\,0.95\}} \mathrm{AP}_t ,
+\end{equation}
+together with precision and recall at a fixed operating threshold. Details such as the
+interpolation of the curve and the IoU threshold differ between protocols, so a number is
+meaningful only together with the protocol that produced it.
+
+Speed is reported as latency, the time to process one frame, and its inverse, throughput. We
+distinguish the latency of the detector alone from that of the whole pipeline, which adds
+pre-processing and, when they are enabled, tracking and counting.
+
+\subsection{Datasets}
+\label{sec:datasets}
+
+\paragraph{UA-DETRAC.}
+UA-DETRAC contains 100 videos, over 10 hours and more than 140\,000 frames, with 8\,250
+annotated vehicles and 1.21 million bounding boxes; frames are $960 \times 540$ at 25 fps,
+recorded at 24 locations, and the official split has 60 training and 40 test sequences
+\cite{Wen2020UADETRAC}. Vehicles are labelled car, bus, van or others (trucks and tankers
+fall under others). The annotations carry the attributes that this report uses to form
+evaluation groups \cite{Wen2020UADETRAC}:
+\begin{itemize}[nosep]
+  \item scale; the benchmark defines it as the square root of the box area in pixels, with
+    the categories small (0--50), medium (50--150) and large (above 150);
+  \item occlusion, with the categories none, partial (1\% to 50\% of the box) and heavy
+    (above 50\%); the annotation files store it as overlap regions that are marked as
+    covered by another vehicle or by the background, and the vehicle itself is marked when it
+    covers another one;
+  \item truncation, the fraction of the vehicle outside the frame; boxes with a ratio above
+    50\% are discarded in training;
+  \item illumination (cloudy, night, sunny, rainy) and ignored regions, which cover vehicles
+    that cannot be annotated because of low resolution.
+\end{itemize}
+This report uses its own split by scene group instead of the official one
+(Section~\ref{sec:data-prep}) and its own group definitions, which are built on these
+attributes (Section~\ref{sec:eval-protocol}).
+
+\paragraph{SoICT~2024 Traffic Vehicle Detection.}
+This is the dataset of the SoICT~2024 hackathon, shared on Kaggle
+\cite{SoICT2024TrafficKaggle}. According to the configuration of the project it is a COCO
+export with the splits train, valid and test (4\,804, 1\,407 and 681 images of
+$1280 \times 720$ pixels) and four classes: car, motorbike, tourist bus and truck, where
+motorbikes make up about 66\% of the instances \tbd{these numbers come from the project
+configuration and must be checked against the dataset itself; the Kaggle page could not be
+read automatically}. Unlike UA-DETRAC, it contains motorbikes, which are frequent in
+Vietnamese traffic. Its annotations give only boxes and classes: there are no ignored regions
+and no occlusion attribute.
+
+\subsection{Problem Definition}
+
+Given frames $I_1, \dots, I_T$ from a fixed camera, a detector produces detections $D_t$ for
+each frame. A vehicle is \emph{small} when the area of its box in the original frame is below
+$32^2$ pixels, and \emph{occluded} when part of its box is covered by another vehicle or by
+the background (the exact rules are given in Section~\ref{sec:eval-protocol}).
+$\mathrm{AP}^{(g)}$ denotes the average precision computed over the ground truth of a group
+$g$, such as small or heavily occluded vehicles.
+
+The application needs quantities derived from detections, and three of them must be kept
+apart. The \emph{frame-level count} is $N_t(\tau) = |\{i : s_{t,i} \ge \tau\}|$, the number of
+vehicles in a frame or in a region of interest. The \emph{flow count} is the number of
+distinct vehicles that cross a virtual line in a given direction during an interval, which
+needs identities across frames and therefore tracking. The \emph{queue length} is the number
+of vehicles waiting in front of the signal; the number of vehicles inside a zone does not
+establish that they are stopped or queuing.
+
+The problem studied in this report is to characterise, for the four detector families:
+their accuracy, speed and resource cost under a common protocol; how their errors depend on
+object size and occlusion; whether these findings hold across the two datasets and across
+random seeds; and what the detection results imply for counting.
+
+\section{Methodology}
+\label{sec:method}
+
+\subsection{Study Design}
+\label{sec:design}
+
+The study is a controlled comparison. The factor that varies is the detector family. The
+datasets, the label set, the split, the treatment of ignored regions, the evaluator and the
+rule for selecting a checkpoint on the validation set are shared. The test set is not used
+to choose configurations, and every use of it is recorded. Figure~\ref{fig:study} shows the
+flow of the study.
+
+\begin{figure}[t]
+  \centering
+  \begin{tikzpicture}[
+      box/.style={draw, rounded corners=2pt, align=center, minimum height=10mm,
+                  minimum width=29mm, font=\small},
+      plan/.style={box, dashed},
+      arr/.style={-{Stealth[length=2.2mm]}, thick},
+      node distance=7mm and 9mm]
+    \node[box] (data) {Datasets\\UA-DETRAC, SoICT};
+    \node[box, right=of data] (train) {Train four\\detectors};
+    \node[box, right=of train] (val) {Select checkpoint\\on validation};
+    \node[box, below=of val] (test) {Evaluate on test:\\accuracy, speed,\\resources};
+    \node[box, left=of test] (ana) {Error analysis by\\size and occlusion};
+    \node[plan, left=of ana] (down) {Counting\\(planned)};
+    \draw[arr] (data) -- (train);
+    \draw[arr] (train) -- (val);
+    \draw[arr] (val) -- (test);
+    \draw[arr] (test) -- (ana);
+    \draw[arr, dashed] (ana) -- (down);
+  \end{tikzpicture}
+  \caption{Flow of the study. The dashed box is planned and its extent is not decided.}
+  \label{fig:study}
+\end{figure}
+
+Architecture is confounded with backbone, pre-training, input resolution and training
+recipe, and these differences are reported instead of being attributed to the detector
+family alone. The aim of the comparison also has to be fixed before the final test
+evaluation: reference recipes tuned for each model, an equal compute budget, or an equal
+latency constraint \tbd{choose one}. The tuning budget of each model is recorded, and every
+model is tuned under the same selection rule on the validation set.
+
+\subsection{Detectors}
+\label{sec:detectors}
+
+All four detectors are meant to be implemented from scratch in PyTorch and not taken from
+pre-built detector libraries. They share the data pipeline, the trainer and the evaluator,
+and differ in the model, the loss and the post-processing. At the time of writing, FCOS and
+YOLO26m are implemented and merged in the project, DETR is implemented on a development
+branch, and Faster R-CNN is still a library adapter \tbd{update when the own implementation
+is merged}. A fifth detector, RetinaNet, is being added by a team member as an extra
+one-stage, anchor-based baseline \tbd{decide whether it belongs to the comparison}.
+Table~\ref{tab:detectors} summarises the configurations; entries marked as to be decided are
+not yet fixed.
+
+\begin{table}[t]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{@{}p{2.5cm}p{4.8cm}p{4.9cm}p{3.8cm}@{}}
+    \toprule
+    Detector & Architecture & Initialisation & Post-processing \\
+    \midrule
+    Faster R-CNN & ResNet-50 with FPN, RPN and RoI head \tbd{backbone is not final} &
+    \tbd{the adapter in the repository uses COCO-pre-trained weights} & NMS \\
+    FCOS & ResNet-50, FPN levels P3--P7, shared head with classification, center-ness
+    and regression branches & UA-DETRAC preset: random initialisation, whole backbone
+    trained; SoICT preset: ImageNet-pre-trained backbone & NMS \\
+    DETR & ResNet-50 (optionally with a dilated last stage), transformer encoder and decoder
+    with 6 layers each, width 256, 8 heads, 100 object queries, auxiliary decoder losses &
+    ImageNet-pre-trained backbone, transformer initialised randomly & None (set prediction)
+    \\
+    YOLO26m & Backbone, neck and head of the YOLO26m design & Backbone fine-tuned from
+    YOLO26m COCO weights in the default preset, neck and head keep their default
+    initialisation & One-to-one inference, no NMS \\
+    \bottomrule
+  \end{tabular}
+  \caption{Detector configurations. \tbd{} marks entries that are not yet decided.}
+  \label{tab:detectors}
+\end{table}
+
+\paragraph{Faster R-CNN.}
+A convolutional backbone produces a feature map that is shared by the RPN and by the
+detection head. The RPN proposes regions, a RoI pooling step extracts a feature for each
+proposal, and a classifier predicts the class and refines the box
+(Figure~\ref{fig:fasterrcnn}) \cite{Ren2015FasterRCNN}. \tbd{the repository only holds a
+library adapter with a ResNet-50 FPN backbone; the own implementation and the final backbone
+are still to be decided}.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[height=6.2cm]{assets/figures/fasterrcnn_architecture.pdf}
+  \caption{Faster R-CNN as a single, unified network. Figure reproduced from Ren et al.
+  \cite{Ren2015FasterRCNN}.}
+  \label{fig:fasterrcnn}
+\end{figure}
+
+\paragraph{FCOS.}
+FCOS uses a ResNet-50 backbone and an FPN that provides the levels P3 to P7. A head shared
+between the levels predicts, at every location, the class scores, a center-ness score and the
+four distances to the box sides (Figure~\ref{fig:fcos}) \cite{Tian2019FCOS}. In our
+implementation the model itself only contains the architecture; the target assignment and
+the loss live in the training module, and the decoding and NMS live in the inference module.
+Images are normalised and padded per batch, and are not resized.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.92\textwidth]{assets/figures/fcos_architecture.pdf}
+  \caption{Network architecture of FCOS: backbone, feature pyramid and the shared heads.
+  Figure reproduced from Tian et al. \cite{Tian2019FCOS}.}
+  \label{fig:fcos}
+\end{figure}
+
+\paragraph{DETR.}
+A CNN backbone produces a feature map that is flattened and given a positional encoding
+before entering a transformer encoder. A transformer decoder takes a fixed small number of
+learned object queries and attends to the encoder output, and a shared feed-forward network
+turns each output embedding into either a detection or a ``no object'' prediction
+(Figure~\ref{fig:detr}). Training matches predictions to ground truth by bipartite matching
+\cite{Carion2020DETR}. The implementation uses a ResNet-50
+backbone, six encoder and six decoder layers of width 256 with 8 attention heads, 100 object
+queries, Hungarian matching and auxiliary losses on the decoder layers, and a variant with a
+dilated last backbone stage (DC5). \tbd{the first full run on UA-DETRAC was stopped by early
+stopping at 12\,000 iterations with a validation mAP of about 0.01\%, so this baseline has
+not converged yet; the cause is under investigation and no DETR result should be reported
+before it is resolved}.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.98\textwidth]{assets/figures/detr_architecture.pdf}
+  \caption{DETR: CNN backbone, transformer encoder-decoder and feed-forward prediction
+  heads. Figure reproduced from Carion et al. \cite{Carion2020DETR}.}
+  \label{fig:detr}
+\end{figure}
+
+\paragraph{YOLO26m.}
+The YOLO detector is a PyTorch implementation of the YOLO26m design, trained with the MuSGD
+optimizer and ProgLoss and used with one-to-one inference, so no NMS is needed at test time.
+The default preset fine-tunes the backbone (layers 0 to 10) from the official YOLO26m COCO
+checkpoint, whose checksum is verified when it is loaded, while the neck and head keep their
+default initialisation. This differs from the FCOS default, which uses no pre-trained
+weights, so the initialisation is a confounder that either has to be equalised or reported
+for both models. Figure~\ref{fig:yolo} illustrates the single-pass principle of the original
+YOLO; the YOLO26 design differs from it, for example in the head and in the loss
+\cite{Jocher2026YOLO26}.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.85\textwidth]{assets/figures/yolo_v1_system.pdf}
+  \caption{The YOLO detection system of the original paper (resize the image, run a single
+  convolutional network, apply non-maximum suppression). Figure reproduced from Redmon et al.
+  \cite{Redmon2016YOLO}; the YOLO26m variant used here has a different architecture.}
+  \label{fig:yolo}
+\end{figure}
+
+\subsection{Data and Pre-processing}
+\label{sec:data-prep}
+
+\paragraph{UA-DETRAC.}
+The label set is the four UA-DETRAC classes (car, bus, van, others), and only frames that
+have an annotation record are used. The 60 official training videos are grouped into 19 scene
+groups by their median background image, and 8 videos from 6 of these groups form the
+validation set, so that near-identical scenes never fall on different sides of the split; the
+52 remaining videos are used for training and the 40 official test videos for testing.
+In the pilot setting, training and validation use every tenth frame (6\,731 and 1\,501
+frames, with 49\,885 and 12\,201 boxes), and the test set uses all 56\,167 frames
+(675\,774 boxes) \tbd{choose the final training stride, 5 or 10, according to the GPU budget}.
+The validation set has no sunny video, only 8 videos and 72 boxes of the class others, so it
+serves to select checkpoints and not to draw conclusions per weather or per class. For
+training, ignored regions are filled with grey (0.5) and ground-truth boxes whose area lies at
+least 50\% in the union of the ignored regions are removed; boxes that are truncated by more
+than 50\% are kept, which differs from the benchmark paper. For validation and test, images
+and ground truth are left unchanged and the evaluator applies the ignored-region rule.
+
+\paragraph{SoICT~2024.}
+The loader reads the Roboflow COCO export with the splits as shipped and uses every frame; no
+ignored-region masking is applied. The file names carry a camera identifier and a frame
+number \tbd{check whether frames of one camera occur in several splits; if so, regroup by
+camera as for UA-DETRAC}. The classes differ from UA-DETRAC (motorbike and tourist bus have no
+counterpart, truck falls under others there), so a mapping or separate training is needed
+\tbd{decide whether to train per dataset, merge the label sets or evaluate across datasets}.
+
+\paragraph{Input and augmentation.}
+Images are read as RGB with values in $[0,1]$ and normalised at the input of the model. The
+shared transforms are horizontal flip, colour jitter, Gaussian blur and random grayscale;
+each is switched off by default and has its own probability, and no random resize, noise or
+crop is used. Masking of ignored regions is applied after the colour augmentations so that
+the grey value is preserved. In the current presets the UA-DETRAC input is the native $960 \times 540$ frame (FCOS does
+not resize) and the SoICT input is the native $1280 \times 720$ frame \tbd{confirm that all
+detectors use the native resolution; this is still an open decision of the project}.
+
+\subsection{Training Protocol}
+
+Each detector is trained with the recipe chosen for it under the comparison aim of
+Section~\ref{sec:design}, on a shared server with three RTX~3090 GPUs of which only free
+cards are used. Table~\ref{tab:train-fields} lists the fields that are recorded for every
+run, so that a run can be repeated from its configuration, seed and data version.
+
+The reference presets of the project currently share a batch size of 4, mixed precision, a
+warm-up of 500 iterations followed by cosine decay, early stopping with a patience of 5
+validations on the validation $\mathrm{AP}_{50\text{--}95}$, and the seed 42. They differ in
+the budget and the optimiser: FCOS uses SGD with a learning rate of 0.005 for 15\,000
+iterations, YOLO26m uses MuSGD with the same learning rate and iteration budget, and DETR
+uses AdamW with learning rates of $10^{-4}$ and $10^{-5}$ for the transformer and the
+backbone and a budget of 20\,000 iterations. These are starting recipes, not tuned or
+approved settings \tbd{fix the recipe and the tuning budget of each detector}. The checkpoint
+with the best validation $\mathrm{AP}_{50\text{--}95}$ is selected. So far a single seed has
+been used; the final comparison repeats each configuration over several seeds
+\tbd{number of seeds} and reports every run together with the mean and the spread.
+
+\begin{table}[t]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabular}{@{}p{3.4cm}p{13.2cm}@{}}
+    \toprule
+    Field & Recorded for every run \\
+    \midrule
+    Model & architecture, backbone, initial weights, input resolution \\
+    Optimisation & optimizer, learning rate and schedule, batch size, number of iterations \\
+    Data & dataset version, split, frame stride, label set, augmentation probabilities \\
+    Reproducibility & random seed, software versions, hardware, configuration file \\
+    Selection & validation metric, selected checkpoint, tuning budget \\
+    \bottomrule
+  \end{tabular}
+  \caption{Fields recorded for every training run.}
+  \label{tab:train-fields}
+\end{table}
+
+\subsection{Evaluation Protocol}
+\label{sec:eval-protocol}
+
+\paragraph{Accuracy.}
+The primary metric is $\mathrm{AP}_{50\text{--}95}$, computed with the 101-point
+interpolation of COCO, at most 100 detections per image, and reported with $\mathrm{AP}_{50}$,
+$\mathrm{AP}_{75}$, the mean recall and the AP of every class. All detectors are scored by the
+same evaluator, which removes detections that lie at least 50\% inside an ignored region and
+ignores ground truth that lies at least 50\% inside one. The overall numbers are computed with
+\texttt{pycocotools} when it is available and the group numbers with an implementation of the
+same procedure in the project \tbd{check on stored predictions that the two agree}. The
+confidence threshold used at evaluation is a setting of each model: it is 0.05 in the FCOS
+preset and 0.001 in the YOLO26m preset. Since it affects AP and recall, one threshold has to
+be used for all detectors \tbd{choose it}. Precision and recall at a fixed operating threshold
+are not computed by the current evaluator \tbd{add them if the report needs them}.
+
+\paragraph{Groups.}
+Groups are defined on the coordinates of the original frame, so that they do not depend on
+the input resolution of a detector.
+\emph{Size} groups use the COCO thresholds on the box area: small below $32^2$, medium below
+$96^2$ and large from $96^2$ pixels; the UA-DETRAC thresholds on the square root of the area
+(below 50, up to 150, above 150 pixels) are reported as a secondary result.
+\emph{Occlusion} groups use the occlusion ratio of a box, the fraction of its area covered by
+the union of the overlap regions marked as covered by another vehicle or by the background:
+none is a ratio of 0, partial a ratio above 0 up to 0.5, and heavy a ratio above 0.5. The
+source of the occlusion (vehicle or background) is reported separately. Because a thin
+occluder covers little of the visible object but a large part of its box, heavy is an upper
+bound. Illumination groups are not computed by the current evaluator \tbd{add them if
+needed}.
+
+Within a group, the ground truth outside the group is treated as ignored, as in the area-range
+rule of COCO: it is not a positive, missing it costs nothing, and a detection that matches it
+at the IoU threshold is not a false positive. For size groups, an unmatched detection is also
+not a false positive when its own box area lies outside the range of the group. Occlusion is
+a property of the ground truth only, so in the occlusion groups every detection that matches
+no ground truth counts as a false positive. A group AP therefore combines the recall on the
+group with the precision of the whole detector, and group values are compared between
+detectors within a group, not between groups. We report the number of ground-truth boxes of
+every group; for example, the test set has 25\,492 boxes with heavy occlusion and the
+validation set 703, and 6.9\% of the test boxes are small by the COCO threshold against 32.5\%
+by the UA-DETRAC threshold. We draw no wide conclusion from groups with few samples. On SoICT
+only size groups exist, since there is no occlusion attribute, and the pixel thresholds refer
+to $1280 \times 720$ frames \tbd{decide whether to rescale the thresholds so that groups
+are comparable across the two datasets}.
+
+\paragraph{Speed and resources.}
+Detector latency and whole-pipeline latency are measured separately. The benchmark of the
+project (on a development branch, not yet merged) evaluates every trained run on the same
+split and the same GPU with batch size one, and each image is both scored and timed, so that
+accuracy and latency come from one pass. The timed call is the prediction function of the
+detector (normalisation, forward pass and, where the detector has it, decoding and NMS) with
+the image already on the GPU and with GPU synchronisation, after a warm-up of 20 images.
+Reading and decoding the JPEG and the host-to-device copy are not included, so the latency of
+the whole pipeline is higher. Latency is summarised by the mean, the standard deviation, the
+50th, 90th, 95th and 99th percentiles, and the throughput in frames per second. We also report
+the number of parameters, the GFLOPs per image (counted with the FLOP counter of PyTorch,
+two FLOPs per multiply-add, NMS excluded) and the peak GPU memory, which is reset before every
+model; only one model is loaded at a time. The default precision is FP32, and mixed precision
+is a separate, labelled setting. The benchmark targets the GPUs of Kaggle, which differ from
+the RTX~3090 cards used for training, so latencies are compared only within one run on one
+GPU, and the hardware and software versions are published with the results. We do not infer
+the speed on other hardware from figures published by the authors of a model. A run currently
+uses one training seed, so the spread over training runs is not yet available.
+
+\paragraph{Stability and generalisation.}
+Seeds are varied for every main comparison. For video, the unit of sampling for intervals or
+tests is the video or scene, not the frame, because consecutive frames are not independent.
+Models trained on one dataset are also evaluated on the other where the label sets allow it,
+to see whether the conclusions depend on the dataset.
+
+% TODO: Experiments, Conclusion
 
 \bibliographystyle{unsrt}
 \bibliography{references}

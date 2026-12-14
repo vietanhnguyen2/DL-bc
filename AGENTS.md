@@ -90,6 +90,7 @@ phạm vi vì tài nguyên, nêu rõ phần thiếu để người dùng quyết
 
 Cập nhật lần cuối: 2026-12-14. **Tiến độ chi tiết, việc đang làm và bước tiếp theo
 nằm trong [`docs/HANDOFF.md`](docs/HANDOFF.md) — đọc file đó ngay sau file này.**
+Với báo cáo LaTeX (`main.tex`) trong thư mục này, tiến độ nằm trong `HANDOFF.md` ở thư mục gốc.
 
 - Môi trường làm việc: server lab2 (`192.168.100.141`, Linux, dùng chung, 3× RTX 3090),
   truy cập qua VS Code Remote SSH. Repo ở `~/projects/VehicleDetection`.
@@ -389,6 +390,19 @@ Không tự bịa giá trị hyperparameter đã được duyệt, thời gian c
 
 ## 9. Cách làm việc trong repository
 
+- **Cập nhật handoff sau mỗi việc (bắt buộc, người dùng yêu cầu 2026-12-14):** mỗi khi hoàn
+  thành một việc, trước khi báo xong, ghi một entry vào phần "Nhật ký" của file handoff đang
+  dùng, mới nhất ở trên cùng. Trong thư mục báo cáo LaTeX đó là `HANDOFF.md`; trong repo code
+  là `docs/HANDOFF.md`. Mỗi entry gồm:
+  1. **Thời gian:** ngày và giờ lấy từ lệnh `date`, không đoán.
+  2. **Việc đã làm và lý do**, kèm yêu cầu của người dùng nếu có.
+  3. **File đã sửa hoặc tạo** (đường dẫn tương đối) và phần nào trong file.
+  4. **Kiểm tra đã chạy và kết quả** (build, test, lint); nêu rõ điều chưa kiểm tra.
+  5. **Quyết định đã chốt hoặc còn mở**, và nguồn của các số liệu mới đưa vào.
+  6. **Việc tiếp theo.**
+  Nếu việc làm đổi "Trạng thái nhanh", danh sách `\tbd{}` hoặc các điểm chưa nhất quán thì
+  cập nhật cả các phần đó, không chỉ thêm entry. Sửa nhỏ không đổi nội dung (chính tả, format)
+  vẫn ghi một dòng.
 - **Quy trình Git:** Đọc [`CONTRIBUTING.md`](CONTRIBUTING.md) trước khi tạo branch, commit hoặc mở PR.
   Tóm tắt: không commit trực tiếp lên `main` hoặc `dev`; tạo branch từ `dev` theo dạng
   `feat/<kebab-description>` (hoặc `fix/`, `refactor/`, `docs/`), PR target `dev`,
