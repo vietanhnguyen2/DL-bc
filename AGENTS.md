@@ -88,15 +88,21 @@ phạm vi vì tài nguyên, nêu rõ phần thiếu để người dùng quyết
 
 ## 3. Trạng thái hiện tại
 
-Cập nhật lần cuối: 2026-12-13. **Tiến độ chi tiết, việc đang làm và bước tiếp theo
+Cập nhật lần cuối: 2026-12-14. **Tiến độ chi tiết, việc đang làm và bước tiếp theo
 nằm trong [`docs/HANDOFF.md`](docs/HANDOFF.md) — đọc file đó ngay sau file này.**
 
 - Môi trường làm việc: server lab2 (`192.168.100.141`, Linux, dùng chung, 3× RTX 3090),
   truy cập qua VS Code Remote SSH. Repo ở `~/projects/VehicleDetection`.
-- Dataset chính đã chọn: **UA-DETRAC** (bản chính thức), đã tải đủ vào `data/raw/UA-DETRAC/`.
-  Ngày 2026-11-23 người dùng chốt **chỉ dùng UA-DETRAC**, không thêm dataset khác
-  (đã cân nhắc FLUID, SinD, TSBOW, MIO-TCD, AI City; lý do và giới hạn trong `docs/HANDOFF.md`).
-- Đã hoàn tất audit/EDA, chốt quy tắc dữ liệu v1 (D1–D8) và `configs/ua_detrac_split.json`.
+- **Dataset (cập nhật 2026-12-14): dùng cả hai dataset, mỗi thành viên train trên cả hai.**
+  1. **UA-DETRAC** (bản chính thức), đã tải đủ vào `data/raw/UA-DETRAC/`; đã chốt quy tắc dữ liệu.
+  2. **SoICT 2024 Traffic Vehicle Detection** (dataset hackathon SoICT 2024), trên Kaggle:
+     `https://www.kaggle.com/datasets/zoanhy/traffic-vechicle-detection-soict-2024-dataset`.
+     Phần data loader của dataset này do một thành viên khác đang code và sẽ merge vào `dev`;
+     chưa có mô tả lớp xe, số lượng, split hay quy tắc dữ liệu cho dataset này trong repo.
+  Quyết định trước đó (2026-11-23) "chỉ dùng UA-DETRAC" **không còn hiệu lực**; các dataset đã loại
+  (FLUID, SinD, TSBOW, MIO-TCD, AI City; lý do trong `docs/HANDOFF.md`) vẫn không dùng.
+- Đã hoàn tất audit/EDA cho UA-DETRAC, chốt quy tắc dữ liệu v1 (D1–D8) và `configs/ua_detrac_split.json`;
+  các quy tắc D1–D8 và split này **chỉ áp dụng cho UA-DETRAC**, chưa tự động áp dụng cho SoICT 2024.
 - Đã xây khung code đa mô hình trong `src/` (`config`, `data` contracts + `dummy` loader,
   `models` chứa kiến trúc, `detectors` chứa registry & detector cho `faster_rcnn`, `fcos`, `detr`, `yolo`, `training` engine,
   `evaluation` hỗ trợ D4/D5/D6 & speed benchmarker, `inference`, `cli`) cùng `CONTRIBUTING.md`,
@@ -164,7 +170,7 @@ Video / camera
 - Tự triển khai model từ đầu; không coi việc tắt pretrained weights trên detector dựng sẵn là đáp ứng yêu cầu này.
 - Python, PyTorch và OpenCV là các công cụ nền tảng đang được cân nhắc; Ultralytics không phải triển khai model cuối.
 - SUMO cùng TraCI là một phương án mô phỏng điều khiển đèn; chưa được lựa chọn chính thức.
-- UA-DETRAC đã được chọn làm dataset chính (2026-11-22); xem `docs/HANDOFF.md`.
+- Dataset: dùng UA-DETRAC và SoICT 2024 Traffic Vehicle Detection (chốt 2026-12-14); xem mục 3 và `docs/HANDOFF.md`.
 
 Không tự cài toàn bộ stack hoặc xây toàn bộ pipeline khi yêu cầu hiện tại chỉ liên
 quan đến một phần nhỏ. Kiểm tra repo và yêu cầu mới nhất trước khi triển khai.
@@ -176,7 +182,7 @@ quan đến một phần nhỏ. Kiểm tra repo và yêu cầu mới nhất trư
 | Phạm vi nghiệm thu | Mức độ tích hợp/demo, tiêu chí nghiệm thu và deliverables cho các mục tiêu đã có trong proposal |
 | Bối cảnh giao thông | Việt Nam hay bối cảnh khác; giao lộ nào; góc camera cố định hay di động |
 | Lớp phương tiện | Danh sách lớp và quy tắc nhãn; có xe máy hay không |
-| Dữ liệu | Dataset: **đã chốt chỉ dùng UA-DETRAC** (2026-11-23) và **quy tắc dữ liệu v1 (D1–D8)**: xem `docs/dataset.md` mục "Quyết định dữ liệu v1" và `configs/ua_detrac_split.json`. Còn mở: stride train chính thức (5 hay 10) theo ngân sách GPU, độ phân giải đầu vào |
+| Dữ liệu | Dataset: **đã chốt dùng cả UA-DETRAC và SoICT 2024** (2026-12-14). Quy tắc dữ liệu v1 (D1–D8) chỉ có cho UA-DETRAC: xem `docs/dataset.md` mục "Quyết định dữ liệu v1" và `configs/ua_detrac_split.json`. Còn mở: stride train chính thức (5 hay 10) theo ngân sách GPU, độ phân giải đầu vào; với SoICT 2024: lớp xe và cách ánh xạ sang UA-DETRAC, quy tắc dữ liệu, split, cách dùng hai dataset (train riêng, gộp hay đánh giá chéo) |
 | Mô hình | Phiên bản, backbone, kích thước và pretrained checkpoint cho mỗi kiến trúc |
 | Phần cứng | Máy train: lab2 (3× RTX 3090 dùng chung, chỉ dùng card trống). Còn mở: máy chạy demo, ngân sách GPU-giờ |
 | Real-time | FPS/latency mục tiêu, độ phân giải đầu vào và số luồng video |

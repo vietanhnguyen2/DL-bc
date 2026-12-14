@@ -2,7 +2,7 @@
   "latex-workshop.view.pdf.viewer": "tab",
   "latex-workshop.view.pdf.tab.editorGroup": "right",
   "latex-workshop.latex.autoBuild.run": "onFileChange",
-  "latex-workshop.latex.recipe.default": "pdflatex x2",
+  "latex-workshop.latex.recipe.default": "pdflatex + bibtex",
   "latex-workshop.latex.tools": [
     {
       "name": "pdflatex",
@@ -13,9 +13,25 @@
         "-file-line-error",
         "%DOC%"
       ]
+    },
+    {
+      "name": "bibtex",
+      "command": "/Library/TeX/texbin/bibtex",
+      "args": [
+        "%DOCFILE%"
+      ]
     }
   ],
   "latex-workshop.latex.recipes": [
+    {
+      "name": "pdflatex + bibtex",
+      "tools": [
+        "pdflatex",
+        "bibtex",
+        "pdflatex",
+        "pdflatex"
+      ]
+    },
     {
       "name": "pdflatex x2",
       "tools": [
