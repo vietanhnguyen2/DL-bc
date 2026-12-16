@@ -8,14 +8,14 @@ báo cáo trong thư mục này. Nó không thay thế `docs/HANDOFF.md` của r
 ## 1. Trạng thái nhanh
 
 - Báo cáo tiếng Anh về *Real-Time Vehicle Detection and Counting for Adaptive Traffic Signal Control*,
-  21 trang, đủ 6 mục, không có trang Abstract (đã chốt bỏ).
+  24 trang, đủ 6 mục, không có trang Abstract (đã chốt bỏ).
 - Bản 2026-12-16 viết lại toàn bộ cho gọn (khoảng −35% số chữ): mỗi paper chỉ cite một lần mỗi đoạn,
   bỏ các đoạn lặp giữa mục 1–5, số liệu chia tập/cấu hình/nhóm đánh giá chuyển thành bảng
   (Bảng 2, 4, 5, 6), mục 5.1 Experimental Setup cũ gộp vào mục 4, mục 5 bỏ câu mệnh lệnh.
 - Bảng 5 (training) lấy từ `resolved_config.json` thật của từng run, không còn là giá trị notebook.
 - Mục 5 đã điền leakage SoICT (4 detector), RetinaNet trong mọi bảng/hình kết quả,
   Hình 10 ví dụ xe nhỏ (thiếu DETR vì trọng số UA-DETRAC hỏng). Conclusion đã viết.
-- Còn `\tbd` duy nhất: kết quả cải tiến xe nhỏ (mục 5.5.1). Chưa có mô tả demo đếm xe/chia pha đèn.
+- Đã bỏ hoàn toàn `\tbd`: Mục 5.5 trình bày đủ 4 phương án cải thiện xe nhỏ đã triển khai (kèm công thức NWD, bảng đối chiếu `tab:small-vehicle-improvements` với baseline SoICT v2; cột Improved để `--` chờ lượt train GPU). Mục 5.6 mô tả đầy đủ demo đếm xe/chia pha đèn (cùng công thức, bảng ví dụ `tab:demo-cycle` và hình chụp thực tế 3 phase `fig:demo-gui` từ video GPU YOLO26m). Mục 1.3 (Contributions) đã bổ sung 2 ý tương ứng.
 - Hình kết quả sinh bằng `scripts/make_figures.py` (số trong `assets/data/*.json`) và
   `scripts/make_small_vehicle_examples.py` (cần ảnh UA-DETRAC test).
 
@@ -205,6 +205,44 @@ kiểm chứng nếu test hiện tại đã được dùng để chọn hướng
 ## 10. Nhật ký
 
 Quy tắc ghi: xem `AGENTS.md` mục 9 ("Cập nhật handoff sau mỗi việc"). Mới nhất ở trên cùng.
+
+### 2026-12-16 22:07 +0700 — Viết lại mục 1.2 (`Related Surveys and Objectives`)
+- **Yêu cầu:** Làm rõ ngay từ đầu việc chọn detector chỉ từ các bài báo khoa học mà không chạy thí nghiệm so sánh có kiểm soát là rất khó; bổ sung lý do chọn 5 model (bao phủ đủ các trường phái: two-stage anchor-based, one-stage anchor-free, one-stage anchor-based, end-to-end transformer, và họ YOLO nổi tiếng về sự gọn nhẹ & tốc độ suy luận).
+- **File đã sửa:** `main.tex` (mục 1.2 `Related Surveys and Objectives`, dòng 160–198), `main.pdf` (build lại 25 trang).
+- **Kiểm tra:** Build đủ 4 lượt (`pdflatex → bibtex → pdflatex ×2`) trên MiKTeX 25.12, `RC=0`, 25 trang, 0 lỗi, 0 citation/reference undefined, 0 Overfull `\hbox`. Không thêm citation chưa xác minh.
+- **Quyết định còn mở:** Giữ nguyên (có áp dụng bỏ thụt đầu dòng cho Mục 2–6 không).
+- **Việc tiếp theo:** Người dùng xem lại mục 1.2 trên `main.pdf` và duyệt tiếp các mục sau.
+
+### 2026-12-16 22:01 +0700 — Chỉnh Mục 1 (Introduction): bỏ thụt đầu dòng, giãn đoạn và làm rõ động lực/mục tiêu cốt lõi
+- **Yêu cầu:** Bỏ lùi đầu dòng và ngăn cách đoạn bằng khoảng trống cho toàn bộ Mục 1; bổ sung rõ động lực chọn đề tài và mục tiêu cốt lõi (đánh giá họ detector nào hiệu quả, so sánh đánh đổi accuracy–speed–resource, và tìm hướng cải thiện ca khó như xe nhỏ/che khuất mà không làm model nặng đáng kể).
+- **File đã sửa:**
+  - `main.tex`: bọc toàn bộ Mục 1 (`Introduction`) trong `\begingroup\setlength{\parindent}{0pt}\setlength{\parskip}{0.5\baselineskip plus 2pt}...\par\endgroup`; mở rộng đoạn cuối `1.1 Background and Motivation`, làm rõ 3 mục tiêu trong `1.2 Related Surveys and Objectives`, và bổ sung ý "three of which add no inference overhead" ở gạch đầu dòng thứ 5 của `1.3 Contributions`.
+  - `main.pdf`: build lại 24 trang.
+- **Kiểm tra:** Build đủ 4 lượt (`pdflatex → bibtex → pdflatex ×2`) trên MiKTeX 25.12, `RC=0`, 24 trang, 0 lỗi, 0 citation/reference undefined, 0 Overfull `\hbox` mới. Không bịa kết quả hay citation.
+- **Quyết định còn mở:** Có áp dụng kiểu không thụt đầu dòng + giãn đoạn (`parskip`) cho Mục 2–6 hay chỉ giữ ở Mục 1.
+- **Việc tiếp theo:** Người dùng xem lại Mục 1 trên `main.pdf` và tiếp tục duyệt các mục còn lại.
+
+### 2026-12-16 21:57 +0700 — Hoàn thiện Mục 5.5 (Cải tiến xe nhỏ) và Mục 5.6 (Demo đếm xe & chia pha đèn kèm 3 ảnh thực tế)
+- **Yêu cầu:** Hoàn thiện phần cải tiến cho xe nhỏ, phần mô tả demo đếm xe & chia pha đèn giao thông, đồng thời cắt ảnh từ video quay demo thực tế (`D:\Videos\Captures\Adaptive Traffic Control - Google Chrome 2026-12-16 20-53-12.mp4`) đưa vào báo cáo.
+- **File đã tạo/sửa:**
+  - `assets/figures/demo_ready_compass.png`, `assets/figures/demo_detected_compass.png`, `assets/figures/demo_intersection_plan.png` (cắt phần viewport web sạch thanh trình duyệt ở `y=123..728`, thêm viền mảnh 1px, từ các mốc `14.0s`, `47.0s`, `109.82s` của video demo chạy `YOLO26m` trên CUDA với 4 clip UA-DETRAC 250 frame @ 25 fps).
+  - `references.bib`: thêm 2 citation đã xác minh từ nguồn chính thức — `Rezatofighi2019GIoU` (CVPR 2019, pp. 658--666) và `Wang2021NWD` (arXiv:2110.13389, 2021).
+  - `main.tex`:
+    - Mục 1.3 (`Contributions`): bổ sung 2 gạch đầu dòng về 4 phương án cải thiện xe nhỏ và web demo 4 hướng.
+    - Mục 5.5 (`Small-Vehicle Improvement Design and Protocol`): bỏ `\tbd`, trình bày chi tiết 4 biến thể đã triển khai trên nhánh `feat/small-object-improvement` (`FCOS P2--P6`, `RetinaNet [16--256] + GIoU`, `Faster R-CNN [24--384] + GIoU/NWD + scale jitter`, `YOLO26m CIoU/NWD + scale jitter`), công thức NWD ($W_2^2$, $\mathcal{L}_{\mathrm{NWD}}$ với $C=12.8$, $\lambda=0.5$) và `Table~\ref{tab:small-vehicle-improvements}` (đối chiếu với baseline SoICT v2; cột Improved ghi `--` chờ kết quả train GPU, không bịa số).
+    - Mục 5.6 (`Adaptive Traffic Signal Control Demonstration`): mô tả kiến trúc web 4 hướng, luồng chạy ngầm/nội suy box, vùng đếm toàn khung hình, ngưỡng $\tau=0.4$, số frame, công thức chia pha `eq:signal-green` ($D_p$, $g_p$, $g_{\min}=10$\,s, $g_{\max}=60$\,s, $k=2.0$\,s/xe, vàng $3$\,s, đỏ hết $1$\,s), bảng ví dụ chu kỳ thực tế `Table~\ref{tab:demo-cycle}` (North `25.57`, South `17.88`, East `3.99`, West `3.54` $\to$ NS `60s`, EW `18s`, tổng `86s`), `Figure~\ref{fig:demo-gui}` (3 subfigure chụp từ video GPU), và giới hạn phạm vi (occupancy proxy vs flow/queue, cần simulator để so với đèn cố định).
+    - Mục 5.7 (`Discussion`) và Mục 6 (`Conclusion`): cập nhật liên kết tới Mục 5.5 và 5.6.
+  - `CONFIRM_TODO.md`, `HANDOFF.md`, `main.pdf`.
+- **Kiểm tra:** build sạch `pdflatex → bibtex → pdflatex ×2` ra 24 trang (`4,572,990` bytes), **0 lỗi, 0 citation/reference undefined, 0 Overfull `\hbox`**. Đã render `pdftoppm` và soi trực quan các trang 3, 4, 18–24 (gồm Table 11, Table 12, Figure 13, References `[24]`–`[25]`).
+- **Quyết định còn mở / nguồn số liệu:** Số liệu demo trong Table 12 & Figure 13 đọc trực tiếp từ video quay lượt chạy GPU `YOLO26m` do người dùng cung cấp. Cột `Improved` trong Table 11 để `--` vì 4 lượt train cải thiện xe nhỏ trên Kaggle GPU chưa có artifact kết quả trong workspace.
+- **Việc tiếp theo:** Khi có kết quả test của 4 lượt cải thiện xe nhỏ, điền vào cột `Improved` của `Table~\ref{tab:small-vehicle-improvements}` và phân tích đối chiếu; rà soát các mục còn lại trong `CONFIRM_TODO.md` rồi commit/push `DL-bc`.
+
+### 2026-12-16 21:55 +0700 — Bỏ thụt đầu dòng và thêm giãn đoạn cho toàn bộ Mục 1 (Introduction)
+- Yêu cầu: bỏ lùi đầu dòng và ngăn cách các đoạn bằng khoảng trống xuống dòng cho toàn bộ Mục 1 (bắt đầu từ 1.1 Background and Motivation).
+- File đã sửa: `main.tex` (Mục 1 `Introduction`, bọc bằng `\begingroup\setlength{\parindent}{0pt}\setlength{\parskip}{0.5\baselineskip plus 2pt}...\par\endgroup`), `main.pdf` (build lại).
+- Kiểm tra: build đủ 4 lượt (`pdflatex → bibtex → pdflatex ×2`) trên MiKTeX 25.12 ra 24 trang, `RC=0`, không lỗi, không citation/reference undefined. Chưa render ảnh PNG để soi trực quan; chưa áp dụng sang các Mục 2–6 (chờ người dùng duyệt).
+- Quyết định còn mở: có áp dụng kiểu không thụt đầu dòng + giãn đoạn (`parskip`) cho toàn bộ báo cáo (Mục 2–6) hay không.
+- Việc tiếp theo: người dùng review Mục 1 và quyết định chỉnh sửa tiếp các mục còn lại.
 
 ### 2026-12-16 19:07 +0700 — Figure 12: bỏ đường 25 FPS, DETR marker đặc
 - Yêu cầu: "DETR cũng cho T4 luôn để bỏ cái đường gạch gạch ra". Đã bỏ đường đứt nét 25 FPS và marker rỗng/legend "other GPU";

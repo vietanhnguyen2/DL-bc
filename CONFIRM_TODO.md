@@ -13,8 +13,8 @@ Ghi dần trong lúc sửa `main.tex` (bắt đầu 2026-12-16). Làm một lư�
 
 ## Nội dung còn thiếu
 
-7. **Cải tiến cho xe nhỏ** (mục 5.5.1) đang là `\tbd`. Có nhánh `feat/small-object-improvement` trong repo code; cần kết quả hoặc quyết định cách trình bày.
-8. **Demo đếm xe / chia pha đèn**: báo cáo mới có 1-2 câu. Cần mô tả (vùng đếm, ngưỡng confidence, số frame, công thức chia thời gian xanh, ví dụ một chu kỳ). Sau đó thêm vào Contributions.
+7. **Cải tiến cho xe nhỏ** (mục 5.5): đã bỏ `\tbd`, viết đầy đủ 4 phương án triển khai (`FCOS P2--P6`, `RetinaNet small anchors + GIoU`, `Faster R-CNN small anchors + GIoU/NWD + scale jitter`, `YOLO26m CIoU/NWD + scale jitter`), công thức NWD và `Table~\ref{tab:small-vehicle-improvements}` đối chiếu baseline SoICT v2; còn cột `Improved` để `--` chờ kết quả train GPU.
+8. ~~**Demo đếm xe / chia pha đèn**~~ Đã hoàn thiện mục 5.6 (luồng web 4 hướng, vùng đếm toàn khung hình, ngưỡng $\tau=0.4$, số frame, công thức chia xanh, ví dụ chu kỳ 86s trong `Table~\ref{tab:demo-cycle}` và 3 ảnh chụp từ video GPU YOLO26m trong `Figure~\ref{fig:demo-gui}`), đồng thời bổ sung vào mục 1.3 Contributions.
 9. ~~Hình ví dụ xe nhỏ~~ Đã làm Hình 10 (4 frame test, 4 detector), script `scripts/make_small_vehicle_examples.py`, dữ liệu `assets/data/small_vehicle_examples.json`. **Thiếu DETR**: cả 3 file `result/detr/ua_detrac/*.pth` trên máy bị tải dở (không mở được), thư mục `detruadeetract` trên Drive trống. Cần người train DETR gửi lại `best_weights.pth` UA-DETRAC.
 10. **Hình đường hội tụ validation** (Hình 13 cũ, khung trống) đã bỏ. `training_history.jsonl` của cả 8 run chính (trừ DETR) có ở `VehicleDetection/result/kaggle_models/`, nên vẽ lại được nếu muốn.
 11. **Đo lại tốc độ** (tuỳ chọn): FCOS/RetinaNet với GPU NMS; DETR trên T4.

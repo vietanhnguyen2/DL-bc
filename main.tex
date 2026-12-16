@@ -126,6 +126,10 @@ Signal Control}
 
 \section{Introduction}
 
+\begingroup
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5\baselineskip plus 2pt}
+
 \subsection{Background and Motivation}
 
 Adaptive traffic signal control needs a measure of demand on each approach to an
@@ -143,37 +147,54 @@ and both are common in traffic video: vehicles far from the camera appear small,
 vehicles in queues hide one another.
 
 Detector families also differ in how they generate candidates, how they handle object scale
-and how much computation they need (Section~\ref{sec:related}). The last point matters for a
-controller that must react in real time.
+and how much computation they need (Section~\ref{sec:related}). In practice, a detector
+deployed for adaptive signal control must satisfy two competing requirements at once:
+reliably detecting difficult cases such as small and occluded vehicles in dense traffic,
+while staying fast and lightweight enough for real-time operation. Because no single
+architecture obviously excels on both hard-case accuracy and computational efficiency, this
+tension motivates systematically evaluating which detector families perform best on traffic
+video, comparing their accuracy--speed--resource trade-offs, and seeking targeted
+modifications that improve detection on small and occluded vehicles without adding
+substantial model overhead.
 
 \subsection{Related Surveys and Objectives}
 
-Object detection has been surveyed in depth
-\cite{Zou2019Detection20Years,Liu2018GenericDetectionSurvey}, but Liu et al.\ leave out
-specific object classes such as vehicles \cite{Liu2018GenericDetectionSurvey}. Surveys closer
-to traffic review vehicle detection and counting for urban traffic management
-\cite{Mathur2024VehicleCounting}, vision tasks in traffic surveillance \cite{Zhou2024TSS} and
-deep learning for traffic safety analysis \cite{Razi2022TrafficSafety}.
+Object detection has been surveyed extensively
+\cite{Zou2019Detection20Years,Liu2018GenericDetectionSurvey}, though broad surveys omit
+domain-specific settings such as traffic vehicles. Traffic-oriented surveys review vehicle
+detection and counting for urban management \cite{Mathur2024VehicleCounting}, vision tasks
+in traffic surveillance \cite{Zhou2024TSS} and deep learning for traffic safety analysis
+\cite{Razi2022TrafficSafety}.
 % TODO: kiểm chứng đoạn này bằng cách đọc toàn văn các survey (mới đọc phần Introduction)
 %       và ghi search strategy (nguồn, từ khóa, giai đoạn, tiêu chí chọn/loại).
 
-Choosing a detector for a traffic camera from this literature remains difficult:
+However, choosing a detector for a traffic camera from published papers and surveys
+alone---without conducting controlled comparative experiments---remains difficult for three
+reasons:
 \begin{itemize}[nosep, topsep=4pt]
-  \item results come from different datasets, splits, input resolutions, backbones,
-    pre-training, training budgets and hardware, so they cannot be ranked directly;
-  \item a single overall average precision hides small and occluded vehicles and says
-    nothing about latency or memory;
-  \item a higher detection score does not by itself guarantee better counts or better
-    signal control.
+  \item published results come from incompatible datasets, splits, input resolutions,
+    backbones, pre-training, training budgets and hardware, so figures reported in separate
+    papers cannot be ranked directly;
+  \item a single overall average precision hides failures on small and occluded vehicles and
+    says nothing about inference latency or memory cost;
+  \item a higher detection score does not by itself guarantee more accurate vehicle counts or
+    better signal control.
 \end{itemize}
 
-This study trains Faster R-CNN~\cite{Ren2015FasterRCNN}, FCOS~\cite{Tian2019FCOS},
-DETR~\cite{Carion2020DETR} and YOLO26m~\cite{Jocher2026YOLO26} on UA-DETRAC
-\cite{Wen2020UADETRAC} and the SoICT~2024 Traffic Vehicle Detection
-dataset~\cite{SoICT2024Roboflow}, with RetinaNet~\cite{Lin2017Focal} as an anchor-based
-counterpart to FCOS. It compares accuracy, inference latency and resource use, with
-particular attention to small and occluded vehicles. A demonstration uses frame-level
-detections to plan the signal cycle of a four-approach intersection.
+To provide a direct comparison across the major object-detection paradigms, this study
+selects five representative models covering two-stage anchor-based detection (Faster
+R-CNN~\cite{Ren2015FasterRCNN}), one-stage anchor-free detection (FCOS~\cite{Tian2019FCOS})
+paired with its one-stage anchor-based counterpart (RetinaNet~\cite{Lin2017Focal}) on the
+same backbone and pyramid, end-to-end anchor-free transformer detection
+(DETR~\cite{Carion2020DETR}), and the YOLO family (YOLO26m~\cite{Jocher2026YOLO26}), widely
+adopted for its lightweight architecture and fast inference. All five are trained and
+evaluated on UA-DETRAC~\cite{Wen2020UADETRAC} and the SoICT~2024 Traffic Vehicle Detection
+dataset~\cite{SoICT2024Roboflow}. The study's objectives are to determine which detector
+families work effectively on traffic video, quantify the trade-off between accuracy,
+inference latency and resource cost---especially on small and occluded vehicles---and explore
+targeted improvements for hard cases (focusing on small vehicles) without making the models
+substantially heavier at inference. A demonstration further uses frame-level detections to
+plan the signal cycle of a four-approach intersection.
 
 \subsection{Contributions}
 
@@ -187,7 +208,13 @@ detections to plan the signal cycle of a four-approach intersection.
   \item An audit of the SoICT~2024 split, which finds every test frame within five frames
     of a training frame from the same camera, and a camera-disjoint split for evaluating
     held-out cameras (Sections~\ref{sec:data-prep} and~\ref{sec:soict-leakage}).
+  \item Four targeted small-vehicle improvement designs implemented across Faster R-CNN,
+    FCOS, RetinaNet and YOLO26m against matched camera-disjoint baselines, three of which add
+    no inference overhead (Section~\ref{sec:small-vehicle-experiments}).
+  \item A four-approach interactive web demonstration coupling frame-level vehicle detection
+    with a two-phase adaptive traffic signal planner (Section~\ref{sec:signal-demo}).
 \end{itemize}
+\par\endgroup
 
 \section{Related Work}
 \label{sec:related}
@@ -1044,19 +1071,204 @@ of the T4, so memory is not a deployment constraint here.
   \label{fig:accuracy-latency}
 \end{figure}
 
-\subsection{Small-Vehicle Improvements and Discussion}
+\subsection{Small-Vehicle Improvement Design and Protocol}
 \label{sec:small-vehicle-experiments}
 
-\subsubsection{Small-Vehicle Improvement Runs}
+The error analysis (Section~\ref{sec:error-analysis}) and camera-disjoint evaluation
+(Section~\ref{sec:soict-leakage}) identify small vehicles (COCO area $< 32^2$ pixels, including
+distant cars and motorbikes) as the weakest group for every detector: AP$_S$ stays at
+12.3--18.4 on UA-DETRAC and falls to 6.0--8.6 on the unseen camera of SoICT~v2. Two
+mechanisms drive these misses: (i)~coarse finest feature strides (stride~8 on P3 in FCOS and
+RetinaNet) assign few positive locations or anchors to boxes smaller than 32 pixels, and
+(ii)~IoU-based box regression suffers steep gradient discontinuities under 1--2 pixel shifts on
+tiny boxes.
 
-The error analysis points to small vehicles as the weakest group for every detector. Each
-candidate improvement is trained against a matched baseline that differs only in the changed
-component, with the same split, initialisation, input resolution, training budget and
-checkpoint rule. AP$_S$ is the main outcome, reported with overall AP, p95 latency and peak
-memory, so that an accuracy gain is weighed against its inference cost.
-\tbd{results of the improvement runs}
+To address both mechanisms without confounding comparisons, we implemented four
+detector-specific variants targeting distinct design levers against matched baselines on the
+camera-disjoint SoICT~2024 split (15\,000 updates, seed~42, identical initialisation and
+checkpoint selection; FCOS P2--P6 is additionally configured for UA-DETRAC):
 
-\subsubsection{Discussion}
+\begin{enumerate}[nosep, topsep=4pt]
+  \item \textbf{FCOS~\cite{Tian2019FCOS} with P2--P6 pyramid:} replaces the P3--P7 pyramid
+    (strides 8--128) with P2--P6 (strides 4--64), shifting regression size limits to
+    $(0,32)$, $(32,64)$, $(64,128)$, $(128,256)$ and $(256,\infty)$ while keeping the
+    centre-sampling radius at $1.5$. This directly targets FCOS's lowest AP$_S$ (12.3 on
+    UA-DETRAC, 6.0 on SoICT~v2) at the expense of higher inference compute on the four-times
+    denser P2 map.
+  \item \textbf{RetinaNet~\cite{Lin2017Focal} with small anchors and GIoU loss:} shifts octave
+    base anchor sizes down by one octave from $[32, 64, 128, 256, 512]$ to
+    $[16, 32, 64, 128, 256]$ (keeping three scales and aspect ratios $\{0.5, 1.0, 2.0\}$ per
+    location) and replaces Smooth~L1 with Generalized IoU (GIoU) regression
+    loss~\cite{Rezatofighi2019GIoU}. Because the head topology and anchor count per location
+    are unchanged, inference latency and memory remain identical to the baseline.
+  \item \textbf{Faster R-CNN~\cite{Ren2015FasterRCNN} with small anchors, hybrid GIoU/NWD loss
+    and multi-scale jitter:} shrinks RPN base anchors on P2--P6 from
+    $32, 64, 128, 256, 512$ to $24, 48, 96, 192, 384$ pixels, replaces RoI box regression with
+    an equal-weight hybrid of GIoU and Normalized Gaussian Wasserstein Distance (NWD)
+    loss~\cite{Wang2021NWD}, and adds random scale-jitter cropping ($[0.8, 1.25]$, $p=0.5$)
+    during training.
+  \item \textbf{YOLO26m~\cite{Jocher2026YOLO26} with hybrid CIoU/NWD loss and multi-scale
+    jitter:} preserves the original P3--P5 architecture and COCO backbone initialisation so
+    deployment latency is unaffected, adding NWD ($\lambda = 0.5$) to box regression in both
+    heads together with random scale-jitter cropping ($[0.8, 1.25]$, $p=0.5$).
+\end{enumerate}
+
+In the NWD formulation~\cite{Wang2021NWD}, a bounding box $b = (c_x, c_y, w, h)$ is modelled
+as a 2D Gaussian $\mathcal{N}(\mu, \Sigma)$ with mean $(c_x, c_y)$ and diagonal covariance
+$\mathrm{diag}(w^2/4, h^2/4)$. The squared second-order Wasserstein distance between predicted
+and target boxes is
+\begin{align}
+  W_2^2(b, b') &= (c_x - c_x')^2 + (c_y - c_y')^2 + \frac{(w - w')^2 + (h - h')^2}{4}, \\
+  \mathcal{L}_{\mathrm{NWD}}(b, b') &= 1 - \exp\!\left(-\frac{\sqrt{W_2^2(b, b')}}{C}\right),
+\end{align}
+with scale constant $C = 12.8$. Unlike IoU, $\mathcal{L}_{\mathrm{NWD}}$ yields smooth,
+non-zero positional gradients even when a predicted box and a tiny ground-truth box do not
+overlap. The hybrid regression objective combines standard IoU-family loss with NWD as
+$(1-\lambda)\mathcal{L}_{\mathrm{IoU}} + \lambda\mathcal{L}_{\mathrm{NWD}}$ ($\lambda = 0.5$).
+
+Table~\ref{tab:small-vehicle-improvements} summarises the four implemented configurations and
+their matched camera-disjoint SoICT~v2 baselines from Section~\ref{sec:soict-leakage}. Three
+of the four variants add zero inference overhead, isolating training-time gains from extra
+compute, whereas FCOS P2--P6 explicitly tests the accuracy--latency trade-off of stride-4 dense
+prediction. All four configurations and standalone training notebooks are implemented and
+verified by unit and isolated smoke tests; full GPU training and test evaluation on SoICT~v2
+are queued, so improved-run columns remain open (--) pending completion.
+
+\begin{table}[!htbp]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.15}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}l>{\raggedright\arraybackslash}p{4.6cm}lrrrr@{}}
+    \toprule
+    & & & \multicolumn{2}{c}{Baseline (SoICT v2)} & \multicolumn{2}{c}{Improved} \\
+    \cmidrule(lr){4-5}\cmidrule(l){6-7}
+    Detector & Targeted modification & Inference cost & AP & AP$_S$ & AP & AP$_S$ \\
+    \midrule
+    FCOS & P2--P6 FPN (stride~4), ranges $(0,32)\dots$ & Higher (P2 map) & 47.0 & 6.0 & -- & -- \\
+    RetinaNet & Anchors $[16\text{--}256]$ + GIoU loss & None & 42.6 & 8.0 & -- & -- \\
+    Faster R-CNN & Anchors $[24\text{--}384]$ + GIoU/NWD + scale jitter & None & 45.1 & 8.6 & -- & -- \\
+    YOLO26m & CIoU/NWD ($\lambda=0.5$) + scale jitter & None & 47.0 & 8.1 & -- & -- \\
+    \bottomrule
+  \end{tabular}
+  \caption{Implemented small-vehicle improvement variants against matched camera-disjoint
+  SoICT~2024 baselines (test camera \texttt{cam\_07}, 1\,000 images, 15\,000 updates, seed~42).
+  Baseline values repeat Table~\ref{tab:soict-leakage}; improved outcomes (--) await
+  completion of the GPU training runs.}
+  \label{tab:small-vehicle-improvements}
+\end{table}
+
+\subsection{Adaptive Traffic Signal Control Demonstration}
+\label{sec:signal-demo}
+
+To connect vehicle detection with the downstream application, we built a detector-agnostic
+web demonstration that drives a two-phase adaptive signal controller from four directional
+camera feeds arranged in a compass layout (North, South, East and West).
+
+\paragraph{Pipeline and user workflow.}
+The demonstration serves any registered detector from Section~\ref{sec:detectors} behind a
+local Python HTTP server and an HTML5 canvas frontend. On page load, all four raw camera
+streams loop immediately at their native frame rate while detector inference runs
+asynchronously on the GPU in the background. Once inference completes, a central
+\emph{Process} control appears between the four feeds (Figure~\ref{fig:demo-gui}a). Activating
+it plays the four streams synchronously from start to end with rendered bounding boxes and a
+central \emph{Live Average} panel updating the instantaneous and cumulative mean vehicle count
+per approach (Figure~\ref{fig:demo-gui}b). When playback ends, the interface transitions to a
+four-way intersection diagram executing the planned signal cycle in real time alongside
+per-approach count and phase timing tables (Figure~\ref{fig:demo-gui}c). By default, the GPU
+server detects every frame ($\text{stride}=1$); if a larger detection stride is selected for
+slower models, same-class boxes are linearly interpolated between keyframes by IoU matching so
+visual playback remains smooth at native frame rate while vehicle averages are computed
+strictly from detected keyframes.
+
+\paragraph{Counting rule and phase timing.}
+Detections are counted over the full camera frame (no virtual crossing line or stop-line
+region) above a configurable confidence threshold (default $\tau = 0.4$), aggregating all
+vehicle classes. Over $T_d$ detected frames for approach
+$d \in \{\text{North}, \text{South}, \text{East}, \text{West}\}$, the demand proxy is the mean
+frame-level count $\bar{N}_d = \frac{1}{T_d}\sum_{t=1}^{T_d} N_{d,t}(\tau)$. The controller
+schedules two conflicting phases sequentially, $\text{NS} = \{\text{North}, \text{South}\}$
+and $\text{EW} = \{\text{East}, \text{West}\}$, each running green $\to$ yellow $\to$ all-red.
+Because opposite approaches move concurrently, the demand of phase $p$ is set by its busier
+approach, and green time scales linearly within $[g_{\min}, g_{\max}]$ (rounded half-up to
+whole seconds):
+\begin{equation}
+  D_p = \max_{d \in p} \bar{N}_d,
+  \qquad
+  g_p = \left\lfloor \min\!\left(g_{\max},\; g_{\min} + k \cdot D_p\right) + 0.5 \right\rfloor.
+  \label{eq:signal-green}
+\end{equation}
+Default timing parameters are $g_{\min} = 10\,\text{s}$, $g_{\max} = 60\,\text{s}$, extension
+rate $k = 2.0\,\text{s/vehicle}$, yellow interval $y = 3\,\text{s}$ and all-red clearance
+$r_{\text{all}} = 1\,\text{s}$, yielding total cycle length
+$C = \sum_{p \in \{\text{NS}, \text{EW}\}} (g_p + y + r_{\text{all}})$.
+
+\paragraph{Illustrative cycle on GPU.}
+Figure~\ref{fig:demo-gui} and Table~\ref{tab:demo-cycle} illustrate one complete GPU run using
+YOLO26m~\cite{Jocher2026YOLO26} on CUDA over four UA-DETRAC camera clips (250 frames each,
+$10.0\,\text{s}$ at 25~fps, $\tau = 0.4$). Heavy traffic on the North and South approaches
+($\bar{N}_{\text{North}} = 25.57$, $\bar{N}_{\text{South}} = 17.88$) sets
+$D_{\text{NS}} = 25.57$, saturating the green cap at $g_{\text{NS}} = 60\,\text{s}$. Lighter
+demand on East and West ($\bar{N}_{\text{East}} = 3.99$, $\bar{N}_{\text{West}} = 3.54$) gives
+$D_{\text{EW}} = 3.99$ and $g_{\text{EW}} = \lfloor 10 + 2 \times 3.99 + 0.5 \rfloor = 18\,\text{s}$.
+Including yellow ($3\,\text{s}$) and all-red ($1\,\text{s}$) intervals for both phases yields
+an $86\,\text{s}$ cycle.
+
+\begin{table}[!htbp]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabular}{@{}llrrrrrr@{}}
+    \toprule
+    Phase & Approach & Frames & Peak & Mean ($\bar{N}_d$) & Phase demand ($D_p$) & Green ($g_p$) & Phase total \\
+    \midrule
+    NS & North & 250 & 31 & 25.57 & 25.57 & 60\,s (cap) & 64\,s \\
+       & South & 250 & 22 & 17.88 &       &             &       \\
+    \addlinespace
+    EW & East  & 250 & 8  & 3.99  & 3.99  & 18\,s       & 22\,s \\
+       & West  & 250 & 8  & 3.54  &       &             &       \\
+    \bottomrule
+  \end{tabular}
+  \caption{Example adaptive cycle generated by the demonstration using YOLO26m on CUDA over
+  four UA-DETRAC clips (250 frames = 10\,s per approach at 25~fps, $\tau = 0.4$). Each phase
+  adds 3\,s yellow and 1\,s all-red clearance, giving a total cycle length of 86\,s.}
+  \label{tab:demo-cycle}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \begin{subfigure}[t]{0.93\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{assets/figures/demo_ready_compass.png}
+    \caption{Compass preview of the four raw approaches with the central \emph{Process} control once background GPU inference completes.}
+  \end{subfigure}
+
+  \vspace{4pt}
+  \begin{subfigure}[t]{0.93\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{assets/figures/demo_detected_compass.png}
+    \caption{Synchronised detected playback showing YOLO26m bounding boxes on all four approaches and real-time running averages in the centre.}
+  \end{subfigure}
+
+  \vspace{4pt}
+  \begin{subfigure}[t]{0.93\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{assets/figures/demo_intersection_plan.png}
+    \caption{Final four-way intersection simulation running the computed 86\,s adaptive signal cycle (NS green 60\,s, EW green 18\,s) with summary tables.}
+  \end{subfigure}
+  \caption{Screenshots of the adaptive traffic signal web demonstration running YOLO26m on CUDA
+  across four UA-DETRAC camera approaches (250 frames per approach at 25~fps).}
+  \label{fig:demo-gui}
+\end{figure}
+
+As noted in Section~\ref{sec:background}, $\bar{N}_d$ is an instantaneous frame-occupancy
+proxy rather than tracked line-crossing flow or physical stopped-queue length. The
+demonstration therefore verifies end-to-end integration from detector outputs to cycle timing,
+whereas quantitative delay and queue comparisons against fixed-time control require a
+closed-loop traffic simulator.
+
+\subsection{Discussion}
+\label{sec:discussion}
 
 \paragraph{Accuracy and speed.}
 On a T4, only YOLO26m comes close to 25 frames per second, and it does so with 2.4--2.6 times
@@ -1083,9 +1295,11 @@ On SoICT, the original split overstates accuracy on a new camera by 13--16 point
 the ranking of the detectors. Conclusions drawn from it apply to cameras seen in training.
 
 \paragraph{From detections to signal control.}
-The signal-cycle demonstration uses mean per-frame detections as a proxy for demand on each
-approach. Evaluating directional counting would require reference trajectories and counts,
-and evaluating signal control would require delay and queue measurements under matched demand.
+The signal-cycle demonstration (Section~\ref{sec:signal-demo}) uses mean per-frame detections
+as a proxy for demand on each approach and verifies end-to-end phase allocation from live
+detector outputs. Evaluating directional counting would require reference trajectories and
+counts, and evaluating signal control would require delay and queue measurements under matched
+demand.
 
 \paragraph{Limitations.}
 Each configuration was trained once, UA-DETRAC was evaluated on every tenth test frame, score
@@ -1116,10 +1330,10 @@ reorders the detectors. Benchmarks for a new intersection should therefore hold 
 cameras.
 
 These results come from one training run per configuration and, on UA-DETRAC, from every tenth
-test frame. Future work covers the small-vehicle improvement runs of
-Section~\ref{sec:small-vehicle-experiments}, repeated seeds and the full test set, and an
-evaluation of counting against reference counts and of signal control against a fixed-time
-plan in simulation.
+test frame. Future work covers completing the GPU training runs for the four small-vehicle
+improvement variants of Section~\ref{sec:small-vehicle-experiments}, repeated seeds and the full
+test set, and a closed-loop evaluation of counting against reference counts and of the adaptive
+signal planner (Section~\ref{sec:signal-demo}) against a fixed-time baseline in simulation.
 
 \bibliographystyle{unsrt}
 \bibliography{references}
