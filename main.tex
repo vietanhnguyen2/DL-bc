@@ -132,87 +132,72 @@ Signal Control}
 
 \subsection{Background and Motivation}
 
-Adaptive traffic signal control needs a measure of demand on each approach to an
-intersection. Fixed-time plans repeat a pre-timed cycle length and phase split, whereas
-widely used adaptive systems such as SCATS and SCOOT select plans from the traffic volume
-measured by loop sensors \cite{Wei2019TrafficSignalSurvey}. Cameras are the predominant
-sensor for traffic monitoring \cite{Zhou2024TSS}, and vision-based vehicle detection and
-counting has been proposed as a source of this information \cite{Mathur2024VehicleCounting}.
+Adaptive signal control needs an estimate of how much traffic is waiting on each approach of
+an intersection. Fixed-time plans repeat a pre-set cycle length and phase split. Adaptive
+systems such as SCATS and SCOOT choose plans from the traffic volume measured by loop sensors
+\cite{Wei2019TrafficSignalSurvey}. Cameras are now the most common sensor for traffic
+monitoring \cite{Zhou2024TSS}, and detecting and counting vehicles in video has been proposed
+as another way to obtain this measurement \cite{Mathur2024VehicleCounting}.
 
-In a camera-based pipeline, vehicles are detected in each frame, tracked across frames and
-counted. Detection is the first stage, so missed or duplicated vehicles can reach the counts
-and the signal plan; how strongly they do is an empirical question. Small and occluded
-objects are persistent difficulties for detectors in general \cite{Zou2019Detection20Years},
-and both are common in traffic video: vehicles far from the camera appear small, and
-vehicles in queues hide one another.
+A camera-based pipeline detects vehicles in each frame, tracks them across frames and counts
+them. Detection comes first, so a missed or duplicated vehicle can carry through to the counts
+and to the signal plan, although how far it does so is an empirical question. Small and
+occluded objects are hard for detectors in general \cite{Zou2019Detection20Years}, and traffic
+video contains many of both: vehicles far from the camera cover only a few pixels, and vehicles
+in a queue hide one another.
 
-Detector families also differ in how they generate candidates, how they handle object scale
-and how much computation they need (Section~\ref{sec:related}). In practice, a detector
-deployed for adaptive signal control must satisfy two competing requirements at once:
-reliably detecting difficult cases such as small and occluded vehicles in dense traffic,
-while staying fast and lightweight enough for real-time operation. Because no single
-architecture obviously excels on both hard-case accuracy and computational efficiency, this
-tension motivates systematically evaluating which detector families perform best on traffic
-video, comparing their accuracy--speed--resource trade-offs, and seeking targeted
-modifications that improve detection on small and occluded vehicles without adding
-substantial model overhead.
-
-\subsection{Related Surveys and Objectives}
-
-Object detection has been surveyed extensively
-\cite{Zou2019Detection20Years,Liu2018GenericDetectionSurvey}, though broad surveys omit
-domain-specific settings such as traffic vehicles. Traffic-oriented surveys review vehicle
-detection and counting for urban management \cite{Mathur2024VehicleCounting}, vision tasks
-in traffic surveillance \cite{Zhou2024TSS} and deep learning for traffic safety analysis
-\cite{Razi2022TrafficSafety}.
+Object detection has been surveyed many times
+\cite{Zou2019Detection20Years,Liu2018GenericDetectionSurvey}, but these surveys do not focus on
+traffic. Closer to our setting are surveys of vehicle detection and counting for urban traffic
+management \cite{Mathur2024VehicleCounting}, of vision tasks in traffic surveillance
+\cite{Zhou2024TSS} and of deep learning for traffic safety \cite{Razi2022TrafficSafety}.
 % TODO: kiểm chứng đoạn này bằng cách đọc toàn văn các survey (mới đọc phần Introduction)
 %       và ghi search strategy (nguồn, từ khóa, giai đoạn, tiêu chí chọn/loại).
 
-However, choosing a detector for a traffic camera from published papers and surveys
-alone---without conducting controlled comparative experiments---remains difficult for three
-reasons:
-\begin{itemize}[nosep, topsep=4pt]
-  \item published results come from incompatible datasets, splits, input resolutions,
-    backbones, pre-training, training budgets and hardware, so figures reported in separate
-    papers cannot be ranked directly;
-  \item a single overall average precision hides failures on small and occluded vehicles and
-    says nothing about inference latency or memory cost;
-  \item a higher detection score does not by itself guarantee more accurate vehicle counts or
-    better signal control.
-\end{itemize}
+Even with these surveys, choosing a detector for a traffic camera from published results is
+difficult, for three reasons. First, the results come from different datasets, splits, input
+resolutions, backbones, pre-training schemes, training budgets and hardware, so numbers from
+separate papers cannot be ranked against each other
+\cite{Ren2015FasterRCNN,Tian2019FCOS,Carion2020DETR,Jocher2026YOLO26}. Second, a single overall
+average precision hides failures on small \cite{Cheng2023SODA} and occluded
+\cite{Chu2020CrowdDet} objects, which generic surveys list among the persistent difficulties of
+the field \cite{Zou2019Detection20Years}, and it says nothing about latency or memory. Third, a
+higher detection score does not by itself give more accurate vehicle counts or a better signal
+plan, because detection is only the first stage of the counting and control pipeline
+\cite{Mathur2024VehicleCounting,Zhou2024TSS}.
 
-To provide a direct comparison across the major object-detection paradigms, this study
-selects five representative models covering two-stage anchor-based detection (Faster
-R-CNN~\cite{Ren2015FasterRCNN}), one-stage anchor-free detection (FCOS~\cite{Tian2019FCOS})
-paired with its one-stage anchor-based counterpart (RetinaNet~\cite{Lin2017Focal}) on the
-same backbone and pyramid, end-to-end anchor-free transformer detection
-(DETR~\cite{Carion2020DETR}), and the YOLO family (YOLO26m~\cite{Jocher2026YOLO26}), widely
-adopted for its lightweight architecture and fast inference. All five are trained and
-evaluated on UA-DETRAC~\cite{Wen2020UADETRAC} and the SoICT~2024 Traffic Vehicle Detection
-dataset~\cite{SoICT2024Roboflow}. The study's objectives are to determine which detector
-families work effectively on traffic video, quantify the trade-off between accuracy,
-inference latency and resource cost---especially on small and occluded vehicles---and explore
-targeted improvements for hard cases (focusing on small vehicles) without making the models
-substantially heavier at inference. A demonstration further uses frame-level detections to
-plan the signal cycle of a four-approach intersection.
+The detector families also differ in how they generate candidates (region proposals
+\cite{Ren2015FasterRCNN}, dense locations \cite{Tian2019FCOS,Lin2017Focal} or learned object
+queries \cite{Carion2020DETR}), in how they handle object scale
+\cite{Lin2017FPN,Zhu2021DeformableDETR} and in how much computation they need
+\cite{Redmon2016YOLO,Jocher2026YOLO26}. A detector for signal control has to find small and
+occluded vehicles in dense traffic and still run fast enough, and it is not clear that a single
+architecture does both well.
+
+We therefore compare five detectors on traffic video under one protocol. They cover the main
+detection paradigms: Faster R-CNN~\cite{Ren2015FasterRCNN} as a two-stage, anchor-based
+detector; FCOS~\cite{Tian2019FCOS}, which is one-stage and anchor-free, together with
+RetinaNet~\cite{Lin2017Focal}, its anchor-based counterpart on the same backbone and pyramid;
+DETR~\cite{Carion2020DETR}, a transformer that predicts a set of objects directly; and
+YOLO26m~\cite{Jocher2026YOLO26} from the YOLO family, which is designed for fast inference. All
+five are trained and evaluated on UA-DETRAC~\cite{Wen2020UADETRAC} and on the SoICT~2024
+Traffic Vehicle Detection dataset~\cite{SoICT2024Roboflow}. We ask which of them work well on
+traffic video, how accuracy trades off against latency and resource cost, in particular for
+small and occluded vehicles, and whether targeted changes can improve small-vehicle detection
+without making the model much heavier at inference. A demonstration also uses frame-level
+detections to plan the signal cycle of a four-approach intersection.
 
 \subsection{Contributions}
 
 \begin{itemize}[nosep, topsep=4pt]
-  \item Five detectors implemented in PyTorch on a shared data pipeline, training loop and
-    evaluator, so that every model is scored by the same rules (Section~\ref{sec:method}).
-  \item A benchmark of accuracy, latency and memory on UA-DETRAC and SoICT~2024
-    (Section~\ref{sec:experiments}).
-  \item An analysis of UA-DETRAC detection errors by vehicle size and occlusion level
-    (Section~\ref{sec:error-analysis}).
-  \item An audit of the SoICT~2024 split, which finds every test frame within five frames
-    of a training frame from the same camera, and a camera-disjoint split for evaluating
-    held-out cameras (Sections~\ref{sec:data-prep} and~\ref{sec:soict-leakage}).
-  \item Four targeted small-vehicle improvement designs implemented across Faster R-CNN,
-    FCOS, RetinaNet and YOLO26m against matched camera-disjoint baselines, three of which add
-    no inference overhead (Section~\ref{sec:small-vehicle-experiments}).
-  \item A four-approach interactive web demonstration coupling frame-level vehicle detection
-    with a two-phase adaptive traffic signal planner (Section~\ref{sec:signal-demo}).
+  \item A controlled comparison of five detectors implemented in PyTorch on one data pipeline,
+    training loop and evaluator, reporting accuracy, latency and memory on UA-DETRAC and
+    SoICT~2024.
+  \item An analysis of detection errors by vehicle size and occlusion level on UA-DETRAC, with
+    recall used for occlusion because the occlusion groups share false positives.
+  \item An audit of the SoICT~2024 split, which finds every test frame within five frames of a
+    training frame from the same camera, and a camera-disjoint split for evaluating held-out
+    cameras.
 \end{itemize}
 \par\endgroup
 
@@ -1330,7 +1315,7 @@ an $86\,\text{s}$ cycle.
   \label{fig:demo-gui}
 \end{figure}
 
-As noted in Section~\ref{sec:background}, $\bar{N}_d$ is an instantaneous frame-occupancy
+As discussed in Section~\ref{sec:background}, $\bar{N}_d$ is an instantaneous frame-occupancy
 proxy rather than tracked line-crossing flow or physical stopped-queue length. The
 demonstration therefore verifies end-to-end integration from detector outputs to cycle timing,
 whereas quantitative delay and queue comparisons against fixed-time control require a

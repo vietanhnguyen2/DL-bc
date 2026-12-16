@@ -206,6 +206,84 @@ kiểm chứng nếu test hiện tại đã được dùng để chọn hướng
 
 Quy tắc ghi: xem `AGENTS.md` mục 9 ("Cập nhật handoff sau mỗi việc"). Mới nhất ở trên cùng.
 
+### 2026-12-16 22:45 +0700 — Hoàn lại Contributions bản ba mục cũ
+- Yêu cầu: không dùng nhãn in đậm trong Contributions, trả về bản cũ. Đã khôi phục đúng bản ba gạch (so sánh có kiểm soát năm detector; phân
+  tích lỗi theo kích thước/che khuất, so che khuất bằng recall; audit split SoICT), không nhãn đậm, không tham chiếu Section.
+- Quy ước: không dùng `\textbf` để làm nhãn đầu gạch trong báo cáo này. Build đủ chuỗi, không lỗi.
+
+### 2026-12-16 22:43 +0700 — Viết lại Contributions theo kiểu các paper tham khảo
+- Yêu cầu: phần contribution chưa hay. Đọc cách AFlow, MAS-GPT, AgentSquare, MaAS viết đóng góp: mở bằng một câu dẫn, mỗi mục có nhãn
+  đậm ngắn hoặc đánh số, viết bằng "We + động từ" và nêu luôn kết quả chính (không chỉ cụm danh từ như bản cũ).
+- `main.tex` mục 1.2: ba mục với nhãn đậm: "A controlled comparison of five detectors" (kèm: ResNet-50 hơn YOLO26m 3,8–5,4 AP, chỉ YOLO26m gần
+  25 FPS trên T4), "Errors by vehicle size and occlusion" (12,3–18,4 so với 46,2–55,3; recall giảm 2,4–3,7 lần; so nhóm che khuất bằng recall),
+  "An audit of the SoICT 2024 split" (5 frame, 13–16 điểm, đổi thứ tự). Mọi số đã có trong mục 5 và 6, không thêm số mới. Không tham chiếu Section.
+- Kiểm tra: build đủ chuỗi, 25 trang, không lỗi; đối chiếu số với mục 5, 6.
+
+### 2026-12-16 22:41 +0700 — Thêm citation cho đoạn "Even with these surveys…" ở mục 1.1
+- Yêu cầu: đoạn này cite thêm survey hoặc bài nền tảng. Thêm `\cite`: lý do 1 (không so sánh số giữa paper) → Ren2015, Tian2019, Carion2020,
+  Jocher2026; lý do 2 (AP tổng che lỗi) → Cheng2023SODA (xe/vật nhỏ), Chu2020CrowdDet (che khuất/đám đông), Zou2019 (khó khăn bền vững của
+  detection tổng quát); lý do 3 (detection chỉ là giai đoạn đầu) → Mathur2024, Zhou2024; đoạn "họ detector khác nhau": proposals Ren2015, dense
+  Tian2019/Lin2017Focal, query Carion2020, đa tỉ lệ Lin2017FPN/Zhu2021, chi phí Redmon2016/Jocher2026. Tất cả đã có trong `references.bib`; chỉ
+  được đọc abstract/phần mở đầu nên mỗi cite chỉ đỡ cho ý chung ở đúng chỗ đó.
+- Sửa lỗi gõ do lần sửa trước: "and no it is not clear" → "and it is not clear".
+- Kiểm tra: build đủ chuỗi, không lỗi, không citation undefined.
+
+### 2026-12-16 22:39 +0700 — Khôi phục tham chiếu Section trong thân bài theo cách các paper tham khảo viết
+- Yêu cầu: không ai viết "As defined earlier"/"As noted in Section 3", đọc văn phong trong `MyGraduationThesis/papers`.
+  Đã trích văn bản (gs txtwrite) từ MaAS, AFlow, ADAS, G-Designer, AgentSquare, MAS-GPT, DyFlow, survey1 và đếm/đọc các câu tham chiếu.
+  Kết quả: AFlow "As discussed in Section 3.1", "based on problem definition in Section 3.1"; MaAS "As discussed in Section 1", "we discuss … in
+  Section 4.1"; AgentSquare "(as mentioned in Section 2)", "detailed in Section 4.3"; ADAS dùng "(Section 4.2)" dày đặc; G-Designer và DyFlow không
+  dùng tham chiếu section. Không paper nào viết "as defined earlier" hay "described under Methodology". MaAS/AFlow không đặt tham chiếu trong
+  danh sách đóng góp.
+- `main.tex`: khôi phục 20 tham chiếu `Section~\ref` trong thân bài (Mục 2–6), dạng "(Section X)" hoặc "As discussed in Section X"; "As defined
+  earlier" thành "As discussed in Section 3"; bỏ "described under Methodology". Giữ sạch Mục 1 (kể cả Contributions) không có tham chiếu section.
+- Kiểm tra: build đủ chuỗi, 25 trang, không lỗi, không undefined.
+- Mở: nếu người dùng vẫn thấy dạng "(Section X)" không hợp, có thể bỏ ngoặc tại từng chỗ; nên giữ ít nhất các chỗ mang thông tin.
+
+### 2026-12-16 22:36 +0700 — Bỏ mọi tham chiếu "(Section X)" trong văn bản
+- Yêu cầu: đánh giá Mục 1 mới; không viết kiểu "(Sections 4 and 5)" hay trỏ section, cảm giác không ổn. Đã xóa/viết lại cả 24 chỗ
+  `Section~\ref{…}` / `Sections~\ref{…}` trong `main.tex` (Mục 1, 2, 3, 4, 5, 6): bỏ ngoặc chỉ dẫn khi câu vẫn trọn nghĩa;
+  chỗ mang thông tin đổi sang lời ("As defined earlier", "used in the evaluation", "described under Methodology", "the experiments use every
+  10th frame"). Giữ nguyên `Figure~\ref`/`Table~\ref` (click được). Nhãn `sec:*` vẫn còn trong file nhưng không còn được tham chiếu.
+- Mục 1: Contributions không còn ngoặc Section; đổi "no single architecture is known to do both well" thành "it is not clear that a single
+  architecture does both well" (bớt khẳng định).
+- Kiểm tra: build đủ chuỗi, không lỗi, không undefined; không còn `Section~` trong file.
+
+### 2026-12-16 22:33 +0700 — Pull `origin/main` (commit 70362e6 của phamducuong05) và gộp với sửa chưa commit
+- Yêu cầu: pull trước để không ghi đè sửa của người khác, xem họ sửa gì. `git fetch` thấy `main` chậm 1 commit: `70362e6` (22:26, "align
+  five-detector coverage and ordering across report"). Họ sửa `main.tex`, `main.pdf`, `HANDOFF.md`: thêm RetinaNet vào Table 1 và các đoạn
+  mục 2.x; chuyển mục RetinaNet ngay sau FCOS ở mục 4.2; đổi thứ tự dòng DETR/YOLO26m trong bảng training; bổ sung số liệu DETR
+  (recall che khuất 20,9 → 4,2, AP_S 0,6, AP 11,9 và 45,0) vào mục 5.2, 5.4, 5.5, 5.7, 6; nêu rõ 4 model (không DETR) ở SoICT v2 và các
+  lượt xe nhỏ. Không đụng Mục 1.
+- Cách pull: backup `main.tex`, `HANDOFF.md` vào scratchpad; bỏ `main.pdf` local (file sinh ra); `git stash` → `git pull --ff-only` →
+  `git stash pop`. `main.tex` gộp sạch (hai bên sửa vùng khác nhau); `HANDOFF.md` xung đột ở đầu nhật ký, giữ cả hai bên theo thứ tự thời gian.
+- Chưa commit, chưa push. `main.pdf` đã build lại từ bản gộp.
+- Việc người kia còn hỏi: có bỏ thụt đầu dòng (`parskip`) cho mục 2–6 không (hiện chỉ áp dụng Mục 1).
+
+### 2026-12-16 22:32 +0700 — Rút Contributions còn 3 mục
+- Yêu cầu: gộp contribution thành 3 cái nổi bật nhất. Giữ: (1) so sánh có kiểm soát năm detector (gộp "triển khai" và "benchmark"),
+  (2) phân tích lỗi theo kích thước/che khuất (ghi rõ dùng recall cho che khuất), (3) audit split SoICT và split tách camera.
+  Bỏ khỏi danh sách: bốn thiết kế cải thiện xe nhỏ (chưa có kết quả, không nên khai là đóng góp) và demo web chu kỳ đèn (nằm ở mục thực nghiệm).
+- Kiểm tra: build không lỗi, không undefined. Nếu bốn lượt xe nhỏ có kết quả tốt, thêm lại thành đóng góp thứ tư hoặc gộp vào mục (2).
+
+### 2026-12-16 22:30 +0700 — Viết lại mục 1.1 sau khi gộp, giọng tự nhiên, bỏ dấu gạch dài
+- Yêu cầu: gộp cẩn thận, văn phong không giống máy sinh, đọc thêm cách các bài khác viết, không dùng dấu "—" (kiểu "cost—especially").
+  Đã đọc phần Introduction trong mã nguồn arXiv của EfficientDet, RT-DETR, YOLOv10: câu thẳng, mở bằng sự kiện cụ thể kèm số, "For example",
+  "However", "A natural question is", ít từ hoa mỹ, không liệt kê gạch đầu dòng cho lập luận ngắn.
+- `main.tex` mục 1.1 viết lại từ đầu, cùng nội dung và citation: bối cảnh → khó khăn nhỏ/che khuất → survey → ba lý do (đổi gạch đầu dòng
+  thành First/Second/Third) → họ detector khác nhau và yêu cầu kép (bỏ "must satisfy two competing requirements at once", "this tension motivates
+  systematically evaluating") → "We therefore compare five detectors…" kèm câu hỏi nghiên cứu. Bỏ hai chỗ `---`. Còn lại 2 chuỗi `---` chỉ nằm
+  trong comment (danh sách thành viên) nên không hiện ra PDF. Không còn "—"/"–" Unicode.
+- Quét từ hay gặp ở văn máy sinh trong toàn `main.tex`: chỉ còn "systematic" một lần (mục 2). Chưa rà văn phong các mục khác.
+- Kiểm tra: build đủ chuỗi, 24 trang, không lỗi, không citation undefined.
+
+### 2026-12-16 22:27 +0700 — Gộp mục 1.2 vào 1.1
+- Yêu cầu: gộp "Related Surveys and Objectives" vào "Background and Motivation". Bỏ tiêu đề 1.2 cũ; thứ tự đoạn trong 1.1 mới:
+  bối cảnh → khó khăn nhỏ/che khuất → survey liên quan → căng thẳng chính xác–tốc độ → ba lý do không thể chọn detector chỉ từ paper →
+  năm model và mục tiêu. Nội dung giữ nguyên, chỉ đổi thứ tự (đoạn survey đưa lên trước đoạn "Detector families also differ…").
+  Mục `Contributions` thành 1.2. Chưa chỉnh các ghi chú cũ về "mục 1.2" ở các entry nhật ký phía dưới.
+- Kiểm tra: build đủ chuỗi, không lỗi, không citation undefined.
+
 ### 2026-12-16 22:42 +0700 — Bổ sung đóng góp cốt lõi của cả 5 model trong Mục 4.2 (dựa trên ghi chú `Object_Detection/*/Theory.md`)
 - **Yêu cầu:** Nêu rõ điểm đột phá quan trọng nhất của từng model trong Mục 4.2 (đặc biệt Faster R-CNN, FCOS, RetinaNet dựa trên tài liệu `D:\Downloads\Computer_Vision_Final\Computer_Vision_Final\Object_Detection`), giải thích rõ vì sao phương án trước đó kém hiệu quả và cơ chế cốt lõi giải quyết vấn đề gì, đồng thời giữ độ dài gọn gàng.
 - **File đã sửa:** `main.tex` (Mục `4.2.1`–`4.2.5`, dòng 543–716), `main.pdf` (build lại, vẫn 26 trang).
