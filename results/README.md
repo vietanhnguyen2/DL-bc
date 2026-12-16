@@ -6,7 +6,28 @@ Mọi bảng trong mục 5 phải sinh từ thư mục này, không gõ tay số
 python3 results/aggregate_results.py   # chỉ dùng thư viện chuẩn
 ```
 
-Script đọc `raw/` và ghi ra:
+Vẽ hình (cần matplotlib, dùng chung nguồn với bảng):
+
+```bash
+uv run --no-project --with matplotlib python results/plot_results.py
+```
+
+Ghi ra `figures/<tên>.pdf` (chèn vào LaTeX bằng `\includegraphics`) và `.png` (xem nhanh):
+
+| Hình | Mục | Nội dung |
+| --- | --- | --- |
+| `f52_ua_detrac_per_class` | 5.2 | AP từng lớp và AP chung của 5 model trên UA-DETRAC |
+| `f53_ua_detrac_subgroups` | 5.3 | AP theo kích thước (COCO) và mức che khuất, kèm số GT |
+| `f54_soict_v1_per_class`, `f54_soict_camsplit_per_class` | 5.4 | AP từng lớp trên SoICT, split gốc và split tách camera |
+| `f542_soict_leakage` | 5.4.2 | AP, AP50, AP small: split gốc so với split tách camera (dumbbell) |
+| `f55_accuracy_latency` | 5.5 | AP theo latency trên T4 (chấm = trung bình, vạch = p50 đến p99), mốc 25 FPS |
+| `f55_latency_distribution` | 5.5 | Phân bố latency từng ảnh trên UA-DETRAC (p1 đến p99) |
+| `f_appendix_soict_camsplit_val_curves` | Phụ lục / 5.6 | Val AP qua từng checkpoint, cho thấy mức dao động khi chỉ có 1 seed |
+
+Mỗi detector giữ một màu cố định ở mọi hình. Hình accuracy–latency dùng một màu kèm nhãn trực tiếp và
+không có DETR, vì DETR đo trên GPU khác.
+
+Script bảng đọc `raw/` và ghi ra:
 - `summary.md`: mọi bảng dạng Markdown.
 - `csv/*.csv`: dùng cho đồ thị (pgfplots) hoặc kiểm tra.
 - `tables/*.tex`: bảng booktabs, chèn vào báo cáo bằng `\input{results/tables/<tên>.tex}`.
