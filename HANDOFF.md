@@ -206,6 +206,54 @@ kiểm chứng nếu test hiện tại đã được dùng để chọn hướng
 
 Quy tắc ghi: xem `AGENTS.md` mục 9 ("Cập nhật handoff sau mỗi việc"). Mới nhất ở trên cùng.
 
+### 2026-12-16 23:38 +0700 — Bỏ vế "shown as an illustration… not as an evaluation of it" ở gạch 3
+- Yêu cầu: không nói câu đó trong Contributions. Gạch 3 giờ chỉ còn: "A four-approach interactive web demonstration that couples frame-level vehicle detection with a two-phase
+  adaptive traffic signal planner." Phạm vi (demo, chưa đánh giá điều khiển) vẫn được nói ở mục demo và Kết luận của thân bài. Build đủ chuỗi, không lỗi. Chưa commit.
+
+### 2026-12-16 23:36 +0700 — Sửa một chỗ nói quá ở gạch 2 Contributions
+- Câu "They find more small vehicles" khái quát sai: theo mục 5.5 chỉ biến thể anchor nhỏ (Faster R-CNN +5,6, RetinaNet +4,2 AR_S@100) tăng recall xe nhỏ, YOLO26m giảm
+  (AR_S@100 25,6 → 20,9). Đổi thành "Smaller anchors find more small vehicles, but none of the three designs improves the AP on small vehicles." Build đủ chuỗi, không lỗi. Chưa commit.
+
+### 2026-12-16 23:35 +0700 — Sửa một chỗ nói quá ở gạch 2 Contributions
+- Câu "They find more small vehicles" khái quát sai: theo mục 5.5 chỉ biến thể anchor nhỏ (Faster R-CNN +5,6, RetinaNet +4,2 AR_S@100) tăng recall xe nhỏ, YOLO26m giảm
+  (AR_S@100 25,6 → 20,9). Đổi thành "Smaller anchors find more small vehicles, but none of the three designs improves the AP on small vehicles." Build đủ chuỗi, không lỗi. Chưa commit.
+
+### 2026-12-16 23:33 +0700 — Contributions theo thứ tự người dùng chốt: so sánh (chính nhất), cải thiện xe nhỏ (kiểu Cường), demo
+- Yêu cầu: gạch 1 là chính nhất; gạch 2 là các thiết kế cải thiện xe nhỏ theo kiểu của Cường; gạch 3 là demo. Gạch 1 gộp so sánh năm detector, phân tích lỗi theo
+  kích thước/che khuất và audit split SoICT (ý "split gốc phóng đại accuracy vì mọi frame test cách frame train cùng camera không quá năm frame"). Gạch 3: demo web bốn hướng nối
+  detection với planner đèn hai pha, ghi rõ chỉ là minh họa chứ không phải đánh giá điều khiển.
+- Lệch với yêu cầu: người dùng viết "bốn thiết kế (có FCOS), ba cái không tăng chi phí suy luận". Mục 5.5 của Cường (commit 05623b9) chỉ còn **ba** biến thể
+  (Faster R-CNN, RetinaNet, YOLO26m) và nói rõ không sửa FCOS bằng P2 vì tăng FLOPs. Viết "bốn" sẽ mâu thuẫn với thân bài nên gạch 2 ghi ba. Nếu Cường muốn bốn thì phải
+  khôi phục biến thể FCOS P2–P6 và kết quả của nó trong mục 5.5 rồi mới đổi lại câu này.
+- Gạch 2 vẫn nêu kết quả ngắn gọn: "find more small vehicles but do not improve the AP on small vehicles" (số liệu mục 5.5). Contributions vẫn đầu trang 3.
+- Chưa thêm câu nhắc demo vào cuối 1.1 vì sẽ tràn hai dòng sang trang 3. Kiểm tra: build 28 trang, không lỗi. Chưa commit.
+
+### 2026-12-16 23:31 +0700 — Viết lại gạch 2 của Contributions cho dễ hiểu
+- Yêu cầu: gạch về ba chỉnh sửa xe nhỏ khó hiểu (nhiều thuật ngữ: NWD loss, scale jitter, COCO small-vehicle AP). Đổi sang lời thường: "A test of three changes
+  aimed at small vehicles that add no inference cost, one each for Faster R-CNN, RetinaNet and YOLO26m. They use smaller anchors, a box loss that is less sensitive to
+  small shifts of tiny boxes, and random rescaling during training, and each is compared with an unchanged baseline on cameras not seen in training. Smaller anchors
+  find more small vehicles, and the new loss raises the overall AP of YOLO26m by 1.4 points, but none of the three changes improves the AP on small vehicles."
+  Thuật ngữ kỹ thuật (NWD, scale jitter, ngưỡng COCO) để dành cho mục 5.5. Giải thích với người dùng sáu contribution cũ của bản Cường.
+- Kiểm tra: build 28 trang, không lỗi; Contributions vẫn đầu trang 3. Chưa commit. Bản trước lưu `main.before-contrib-plain.tex` (scratchpad).
+
+### 2026-12-16 23:29 +0700 — Contributions: cho phần cải thiện xe nhỏ của Cường một gạch riêng
+- Yêu cầu: sửa Contributions theo ý Cường (anh muốn phần cải thiện của mình thấy rõ; người dùng muốn tối đa 3). Cách làm: gộp "so sánh năm detector" với "phân tích lỗi
+  theo kích thước/che khuất" thành gạch 1 (hai thứ này cùng một benchmark); gạch 2 là phần của Cường ("a study of three small-vehicle modifications…") kèm kết quả
+  thật từ mục 5.5: NWD + scale jitter tăng AP chung của YOLO26m 1,4 điểm (47,0 → 48,4); anchor nhỏ tăng recall xe nhỏ 4,2 đến 5,6 điểm ở RetinaNet và Faster R-CNN;
+  không biến thể nào tăng AP xe nhỏ theo ngưỡng COCO. Gạch 3 (audit split SoICT) giữ nguyên.
+- Không đặt "đã cải thiện xe nhỏ": số liệu không ủng hộ. Bản trước (so sánh / phân tích lỗi gộp cải thiện / audit) lưu ở scratchpad `main.before-contrib-cuong.tex`.
+- Kiểm tra: số trong gạch 2 đối chiếu với mục 5.5; build 28 trang, không lỗi; Contributions vẫn bắt đầu đầu trang 3. Chưa commit.
+
+### 2026-12-16 23:26 +0700 — Sửa Contribution 2 cho khớp mục 5.5 mới của Cường
+- Yêu cầu: contribution viết vậy đã ổn chưa. Đối chiếu với mục 5.5 sau commit 05623b9 của Cường: báo cáo giờ đánh giá **3** biến thể
+  (Faster R-CNN, RetinaNet, YOLO26m; FCOS P2–P6 bị loại vì tăng FLOPs ở P2, DETR không train lại trên SoICT v2) và kết luận "none of the three zero-overhead
+  changes raises strict COCO AP_S". Câu cũ ở Mục 1 ghi bốn biến thể (có FCOS) và "designed from this analysis" nên sai số lượng và không nêu kết quả.
+- `main.tex` mục 1.2, gạch 2: đổi thành "a test of three small-vehicle modifications that add no inference cost, one each for Faster R-CNN, RetinaNet
+  and YOLO26m, against matched baselines on the camera-disjoint split. None of them raises COCO small-vehicle AP." Contributions vẫn bắt đầu đầu trang 3.
+- Chưa sửa (phần Cường): mục 5.5 có `---` (em dash) ở dòng ~1161 ("latency---especially undesirable") trái quy ước không dùng gạch dài, và mục 1.1 cuối còn câu
+  "whether targeted changes can improve small-vehicle detection" (vẫn đúng dạng câu hỏi). Chưa commit.
+- Kiểm tra: build đủ chuỗi, 28 trang, không lỗi.
+
 ### 2026-12-16 23:29 +0700 — Thay toàn bộ dấu gạch dài (`---`) trong nội dung bằng dấu phẩy, ngoặc đơn và dấu hai chấm
 - **Yêu cầu:** Gỡ toàn bộ dấu gạch dài `---` còn sót (nhất là ở Mục 5 và cả Mục 4.2) theo quy ước viết báo cáo của nhóm, thay bằng dấu phẩy, ngoặc đơn hoặc dấu hai chấm.
 - **File đã sửa:** `main.tex` (6 cụm / 10 dấu `---` trong Mục 4.2.2, 4.2.3, 5.3.2, 5.4, 5.5), `main.pdf`, `HANDOFF.md`.

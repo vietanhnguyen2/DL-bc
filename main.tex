@@ -190,15 +190,16 @@ without making the model much heavier at inference.
   \item A controlled comparison of five detectors, Faster R-CNN~\cite{Ren2015FasterRCNN},
     FCOS~\cite{Tian2019FCOS}, RetinaNet~\cite{Lin2017Focal}, DETR~\cite{Carion2020DETR} and
     YOLO26m~\cite{Jocher2026YOLO26}, implemented in PyTorch on one data pipeline, training loop
-    and evaluator, reporting accuracy, latency and memory on UA-DETRAC and SoICT~2024.
-  \item An analysis of detection errors by vehicle size and occlusion level on UA-DETRAC, with
-    recall used for occlusion because the occlusion groups share false positives, and four
-    detector-specific small-vehicle variants, one each for Faster R-CNN, FCOS, RetinaNet and
-    YOLO26m, designed from this analysis and set against matched baselines on the camera-disjoint
-    split.
-  \item An audit of the SoICT~2024 split, which finds every test frame within five frames of a
-    training frame from the same camera, and a camera-disjoint split for evaluating held-out
-    cameras, which we use to measure how much the original split overstates accuracy.
+    and evaluator. It reports accuracy, latency and memory on UA-DETRAC and SoICT~2024, breaks
+    the errors down by vehicle size and occlusion level, and shows with a camera-disjoint split
+    that the original SoICT split overstates accuracy, because every test frame lies within five
+    frames of a training frame from the same camera.
+  \item Three targeted small-vehicle improvement designs, for Faster R-CNN, RetinaNet and
+    YOLO26m, evaluated against matched baselines on the camera-disjoint split without adding
+    inference cost. Smaller anchors find more small vehicles, but none of the three designs
+    improves the AP on small vehicles.
+  \item A four-approach interactive web demonstration that couples frame-level vehicle
+    detection with a two-phase adaptive traffic signal planner.
 \end{itemize}
 \par\endgroup
 
