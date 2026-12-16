@@ -174,6 +174,51 @@ kiểm chứng nếu test hiện tại đã được dùng để chọn hướng
 
 Quy tắc ghi: xem `AGENTS.md` mục 9 ("Cập nhật handoff sau mỗi việc"). Mới nhất ở trên cùng.
 
+### 2026-12-16 19:10 (+0700) — Rút gọn thêm mục 4.5
+- Chỉ sửa mục Evaluation Protocol trong `main.tex` theo yêu cầu. Giữ cách
+  tính điểm và chia nhóm, dẫn sang 5.1 và 5.5 cho ngưỡng và cách đo.
+  TeXcount ghi nhận phần thân mục 4.5 giảm từ 419 xuống 241 từ.
+- Build lại `main.pdf` bằng pdfLaTeX và BibTeX (21 trang), xem trang in 13,
+  kiểm tra phần còn lại của nguồn không đổi. Không có tràn lề hay tham chiếu
+  chưa xác định. Không đổi thí nghiệm, bước tiếp theo vẫn theo mục 9.
+
+### 2026-12-16 19:02 (+0700) — Rút gọn các mục 4.3–4.5
+- Theo yêu cầu, sửa ba mục trong `main.tex` bằng tiếng Anh B1 theo văn phong
+  bản thảo. Giữ số liệu, quy tắc chia tập, đánh giá và đo tốc độ. Mục 4.4
+  dẫn sang mục 5.1 cho cấu hình mặc định. Không đổi thiết kế thí nghiệm.
+- TeXcount ghi nhận phần thân giảm từ 1.166 xuống 825 từ. Đã build lại
+  `main.pdf` bằng pdfLaTeX và BibTeX (21 trang), xem trang in 12–13,
+  kiểm tra tiêu đề, nhãn và phạm vi chỉnh sửa. Không có lỗi tràn lề hay
+  tham chiếu chưa xác định. Còn cảnh báo font và khoảng cách ngoài ba mục.
+- Chỉ cập nhật văn bản và nhật ký này, không chạy benchmark. Bước tiếp
+  theo của báo cáo vẫn theo mục 9.
+
+### 2026-12-16 18:58 (+0700) — Lưu nhận xét vào Markdown
+- Tạo [REPORT_REVIEW.md](REPORT_REVIEW.md) theo yêu cầu, gồm đánh giá,
+  thứ tự ưu tiên, ví dụ sửa câu và nguồn đã đối chiếu ở lượt review trước.
+  Bỏ qua phần TBD. Chỉ thêm mục nhật ký này vào `HANDOFF.md`.
+- Kiểm tra 29 liên kết nội bộ và số cột của 6 bảng Markdown, đều đạt.
+  Không sửa LaTeX hay build lại PDF. Các đề xuất chờ nhóm lựa chọn.
+
+### 2026-12-16 18:52 (+0700) — Nhận xét phần đã viết, bỏ qua TBD
+- Đọc `main.tex`, `references.bib` và kiểm tra văn bản PDF. Chỉ cập nhật
+  nhật ký trong `HANDOFF.md`, chưa sửa báo cáo, build lại hay chạy thí nghiệm.
+- Đối chiếu [SAHI, bảng 1 và 2](https://arxiv.org/pdf/2202.06934#page=3).
+  Bảng 1 dùng AP50 trên VisDrone, số FCOS trong phần diễn giải không khớp
+  với phép trừ trong bảng. Bảng 2 cho xView dùng thêm fine-tuning.
+  [YOLO26, mục 3.2.1](https://arxiv.org/html/2606.03748v1#S3.SS2.SSS1)
+  và [tài liệu Ultralytics](https://docs.ultralytics.com/models/yolo26/)
+  mô tả hai mặc định khác nhau. Nên ghi rõ nhánh suy luận của nhóm.
+- Đề xuất sửa trích dẫn, làm rõ cách tính số xe cho demo và tách cấu hình
+  tham khảo khỏi quy trình thực nghiệm. Nhóm chưa chốt thay đổi nào.
+
+### 2026-12-16 18:42 (+0700) — Đọc và tóm tắt repo báo cáo
+- Theo yêu cầu tóm tắt, kiểm tra danh sách file trên nhánh `edit` và đối chiếu
+  `main.tex` với handoff. Các bảng kết quả và kết luận vẫn để TBD.
+- Chỉ thêm mục nhật ký này vào `HANDOFF.md`. Không build lại PDF, chạy
+  benchmark hay thêm số liệu hoặc quyết định mới.
+- Việc tiếp theo là thu kết quả trên cùng tập frame và GPU theo mục 9.
+
 ### 2026-12-16 17:50 (+0700) — Kiểm tra kết quả benchmark và bổ sung figure
 - Đọc nhánh benchmark của Cao Cường và kiểm tra các đầu nhánh/PR trên remote
   của nhóm. Tài liệu có AP test cuối cho tám lượt, chưa có history theo bước

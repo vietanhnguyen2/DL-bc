@@ -791,117 +791,91 @@ The heads and regression losses also differ.
 \label{sec:data-prep}
 
 \paragraph{UA-DETRAC.}
-The label set is the four UA-DETRAC classes (car, bus, van, others), and only frames that
-have an annotation record are used. The 60 official training videos are grouped into 19 scene
-groups by their median background image, and 8 videos from 6 of these groups form the
-validation set, so that near-identical scenes never fall on different sides of the split; the
-52 remaining videos are used for training and the 40 official test videos for testing.
-At stride 10 the training and validation splits contain 6\,731 and 1\,501
-frames with 49\,885 and 12\,201 boxes, respectively, before ignored-region
-filtering. The official test set contains 56\,167 annotated frames and 675\,774
-boxes. The main benchmark evaluates this set at stride 1.
-The validation set has no sunny video, only 8 videos and 72 boxes of the class others, so it
-serves to select checkpoints and not to draw conclusions per weather or per class. For
-training, ignored regions are filled with grey (0.5) and ground-truth boxes whose area lies at
-least 50\% in the union of the ignored regions are removed; boxes that are truncated by more
-than 50\% are kept, which differs from the benchmark paper. For validation and test, images
-and ground truth are left unchanged and the evaluator applies the ignored-region rule.
+We use only annotated frames and keep all four classes (car, bus, van and others).
+We group the 60 training videos by comparing their median background images.
+We reserve 6 of the 19 scene groups (8 videos) for validation and use the
+remaining 52 videos for training. The validation set has no sunny videos
+and only 72 boxes in the others class. We use it to select checkpoints
+and avoid drawing conclusions by weather or class.
+
+At stride 10, before filtering, the training set has 6\,731 frames and
+49\,885 boxes. The validation set has 1\,501 frames and 12\,201 boxes.
+We test on all 56\,167 annotated frames (stride 1) from the 40 official
+test videos, with 675\,774 boxes.
+
+During training, we fill ignored regions with grey (0.5). We remove a box
+if these regions together cover at least 50\% of its area. We keep boxes
+with over 50\% truncation, unlike the original benchmark. For validation
+and testing, we keep the images and labels unchanged. The evaluator handles
+ignored regions (Section~\ref{sec:eval-protocol}).
 
 \paragraph{SoICT~2024.}
-Training and evaluation use dataset-specific label sets. The original SoICT
-export (v1) contains 4\,804 training, 1\,407 validation and 681 test images.
-The project audit found all seven camera identifiers in every split. Across
-cameras, 65.0--73.8\% of test frames are one frame away from a training frame
-from the same camera, and every test frame is within five frames. The v1
-results therefore measure performance on seen camera views and can be
-affected by near-duplicate content. The camera-disjoint diagnostic split
-(v2) groups \texttt{cam\_01} and \texttt{cam\_02}, which share a viewpoint,
-with \texttt{cam\_04}, \texttt{cam\_09} and \texttt{cam\_10} for training
-(4\,892 images), and holds out \texttt{cam\_06} for validation and
-\texttt{cam\_07} for test (1\,000 images each). The main SoICT benchmark uses v1.
-The leakage diagnostic also evaluates v2.
+The main benchmark uses the original split (v1) with 4\,804 training,
+1\,407 validation and 681 test images. All seven cameras appear in each
+split. Every test frame is within five frames of a training frame from the
+same camera. For 65.0--73.8\% of test frames, depending on the camera,
+the gap is just one frame. These near duplicates may affect the v1 scores.
+
+To test a new view, we also split the data by camera (v2). Training uses
+4\,892 images from \texttt{cam\_01}, \texttt{cam\_02}, \texttt{cam\_04},
+\texttt{cam\_09} and \texttt{cam\_10}. The first two share a view.
+We use 1\,000 images from \texttt{cam\_06} for validation and 1\,000 from
+\texttt{cam\_07} for testing.
 
 \paragraph{Input and augmentation.}
-Images are loaded as RGB tensors in $[0,1]$. The ResNet-based detectors use
-ImageNet normalisation and batch padding. YOLO26m uses the $[0,1]$ input and
-pads to a multiple of 32. The reference presets use the native frame sizes,
-$960 \times 540$ on UA-DETRAC and $1280 \times 720$ on SoICT, before padding.
-The available training augmentations are horizontal flip, colour jitter,
-Gaussian blur and grayscale. The run configuration controls their
-probabilities. Ignored-region masking follows the colour transforms.
+The presets use RGB values in $[0,1]$ at the original image size
+($960\times540$ for UA-DETRAC and $1280\times720$ for SoICT).
+ResNet models use ImageNet normalisation and pad images to the same size
+within each batch. YOLO26m keeps values in $[0,1]$ and pads the width and
+height to multiples of 32. Each training run sets the probability of
+horizontal flips, colour jitter, Gaussian blur and greyscale conversion.
+We mask ignored regions after colour changes.
 
 \subsection{Training Protocol}
 
-The shared trainer supports mixed precision, warm-up followed by cosine decay,
-and checkpoint selection by validation $\mathrm{AP}_{50\text{--}95}$. In the
-reference presets, Faster R-CNN, FCOS and RetinaNet use SGD, YOLO26m uses MuSGD,
-and DETR uses AdamW with separate rates for the backbone and the rest of the
-network. Section~\ref{sec:experimental-setup} lists the repository defaults and evaluation
-overrides. The resolved run configuration records the settings used to train each
-checkpoint.
+We train separately on each dataset with its own classes and select
+checkpoints by validation $\mathrm{AP}_{50\text{--}95}$. The trainer supports
+mixed precision and warm-up followed by cosine decay.
+Section~\ref{sec:experimental-setup} lists the default optimisers, learning
+rates and evaluation settings. We save the actual settings for each run.
 
 \subsection{Evaluation Protocol}
 \label{sec:eval-protocol}
 
 \paragraph{Accuracy.}
-The primary metric is $\mathrm{AP}_{50\text{--}95}$, computed with the 101-point
-interpolation of COCO, at most 100 detections per image, and reported with $\mathrm{AP}_{50}$,
-$\mathrm{AP}_{75}$, the mean recall and the AP of every class. All detectors are scored by the
-same evaluator, which removes detections that lie at least 50\% inside an ignored region and
-ignores ground truth that lies at least 50\% inside one. The overall numbers are computed with
-\texttt{pycocotools} when it is available and the group numbers with an implementation of the
-matching procedure in the project. The repository presets specify confidence
-floors of 0.05, or 0.001 for YOLO26m. A floor filters
-predictions before AP calculation, so sensitivity to this setting remains a
-factor in cross-model comparisons.
+Our main metric is COCO $\mathrm{AP}_{50\text{--}95}$ (101 recall points,
+up to 100 detections per image). We also report $\mathrm{AP}_{50}$,
+$\mathrm{AP}_{75}$, mean recall and AP per class. We skip predictions and
+labels if ignored regions cover at least half the box. We use
+\texttt{pycocotools} when available for overall scores and our own code
+for group scores. Section~\ref{sec:experimental-setup} lists score thresholds.
 
 \paragraph{Groups.}
-Groups are defined on the coordinates of the original frame, so that they do not depend on
-the input resolution of a detector.
-Size groups use the COCO thresholds on the box area: small below $32^2$, medium below
-$96^2$ and large from $96^2$ pixels; the UA-DETRAC thresholds on the square root of the area
-(below 50, up to 150, above 150 pixels) are reported as a secondary result.
-Occlusion groups use the occlusion ratio of a box, the fraction of its area covered by
-the union of the overlap regions marked as covered by another vehicle or by the background:
-none is a ratio of 0, partial a ratio above 0 up to 0.5, and heavy a ratio above 0.5. The
-source of the occlusion (vehicle or background) is reported separately. Because a thin
-occluder covers little of the visible object but a large part of its box, heavy is an upper
-bound.
+COCO groups vehicles by box area $A$ in the original frame.
+Small boxes have $A<32^2$, medium boxes $32^2\leq A<96^2$ and large boxes
+$A\geq96^2$. UA-DETRAC uses $\sqrt{A}$ in pixels (below 50, 50 to 150,
+above 150). It counts 32.5\% of test boxes as small, compared with 6.9\%
+under COCO.
 
-Within a group, the ground truth outside the group is treated as ignored, as in the area-range
-rule of COCO: it is not a positive, missing it costs nothing, and a detection that matches it
-at the IoU threshold is not a false positive. For size groups, an unmatched detection is also
-not a false positive when its own box area lies outside the range of the group. Occlusion is
-a property of the ground truth only, so in the occlusion groups every detection that matches
-no ground truth counts as a false positive. A group AP therefore combines the recall on the
-group with the precision of the whole detector, and group values are compared between
-detectors within a group, not between groups. We report the number of ground-truth boxes of
-every group; for example, the test set has 25\,492 boxes with heavy occlusion and the
-validation set 703, and 6.9\% of the test boxes are small by the COCO threshold against 32.5\%
-by the UA-DETRAC threshold. We draw no wide conclusion from groups with few samples. On SoICT
-only size groups exist, since there is no occlusion attribute, and the pixel thresholds refer
-to $1280 \times 720$ frames. These fixed pixel thresholds describe object sizes
-at each dataset's native resolution.
+Only UA-DETRAC has occlusion labels. We measure the share $r$ of each box
+covered by vehicles or the background, counting overlaps once. We report
+each source separately and group boxes by level of occlusion (none for
+$r=0$, partial for $0<r\leq0.5$, heavy for $r>0.5$). The heavy group
+has 25\,492 test boxes and 703 validation boxes.
+
+We compare detectors within each group. We ignore labels outside the group
+and predictions that match them. Unmatched predictions count as false
+positives in their own size group and in every occlusion group.
 
 \paragraph{Speed and resources.}
-The benchmark records detector latency and evaluates accuracy in the same pass.
-For a cross-model timing comparison, runs use the same GPU, test frames and
-batch size of one. The timed call is the prediction function of the
-detector (normalisation, forward pass and, where the detector has it, decoding and NMS) with
-the image already on the GPU and with GPU synchronisation, after a warm-up of 20 images.
-Reading and decoding the JPEG and the host-to-device copy are not included, so the latency of
-the whole pipeline is higher. Latency is summarised by the mean, the standard deviation, the
-50th, 90th, 95th and 99th percentiles and the throughput in frames per second.
-The benchmark records parameter count and peak allocated GPU memory. Where
-supported, it estimates GFLOPs per image using the PyTorch operation counter
-(two FLOPs per multiply-add, excluding NMS). Peak memory is reset per model.
-Timing comparisons use FP32 and the same hardware and software settings.
+We measure accuracy and latency (p50, p90, p95, p99) together on the same
+GPU and frames. We reset the peak memory counter per model and count two
+FLOPs per multiply-add. Section~\ref{sec:speed-tradeoff} explains the timing
+and resource measurements.
 
 \paragraph{Stability and generalisation.}
-An evaluation of stability would repeat each configuration with the same set of
-training seeds. Uncertainty estimates for video should resample videos or scenes
-to preserve temporal dependence. Models are trained separately for each dataset.
-SoICT v2 provides a separate test of generalisation to unseen camera views.
+To check stability, we would repeat training with the same seeds across
+models and estimate uncertainty by sampling whole videos or scenes.
 
 \section{Experiments}
 \label{sec:experiments}
