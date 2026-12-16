@@ -1,22 +1,22 @@
 # Handoff — báo cáo LaTeX (`main.tex`)
 
-Cập nhật lần cuối: 2026-12-14. File này ghi **đã làm gì, đang ở đâu, làm gì tiếp** cho
+Cập nhật lần cuối: 2026-12-16. File này ghi **đã làm gì, đang ở đâu, làm gì tiếp** cho
 báo cáo trong thư mục này. Nó không thay thế `docs/HANDOFF.md` của repo code
 (https://github.com/vietanhnguyen2/VehicleDetection), nơi ghi tiến độ train/đánh giá.
 `AGENTS.md` trong thư mục này là bản local, có thể lệch bản trong repo; kiểm tra trước khi dựa vào.
 
 ## 1. Trạng thái nhanh
 
-- Báo cáo đề tài *Real-Time Vehicle Detection and Counting for Adaptive Traffic Signal
-  Control*, viết bằng tiếng Anh, người dùng trao đổi bằng tiếng Việt.
-- **Đã viết:** Mục 1 Introduction, 2 Related Work, 3 Background and Problem Definition,
-  4 Methodology. Build ra 15 trang, không lỗi, không citation undefined.
-- **Chưa viết:** Mục 5 Experiments và 6 Conclusion. Người dùng mới yêu cầu đến hết Methodology.
-- **Chưa có số liệu thực nghiệm nào** trong báo cáo, và không được bịa. Repo chưa có kết quả
-  test nào dùng được (xem mục 5 về DETR).
-- Còn **20 chỗ `\tbd{...}`** (chữ đỏ) trong `main.tex`, xem mục 6. Khi nộp phải về 0.
-- Chưa commit gì. Git ở nhánh `main`, `main.tex`, `main.pdf`, `references.bib` đã sửa và
-  `assets/figures/*.pdf` chưa được track.
+- Báo cáo tiếng Anh về *Real-Time Vehicle Detection and Counting for Adaptive Traffic Signal Control*.
+- Mục 5 theo bố cục Cường gửi. Mục 5.1 ghi thiết lập từ VehicleDetection dev
+  và các override của benchmark. Các mục sau mô tả đối chứng và quy trình đo.
+  Bảng và hình kết quả ở trạng thái TBD theo yêu cầu, Conclusion chờ kết quả.
+- Mục 3 có ảnh mẫu từ UA-DETRAC và SoICT. Mục 4.2 trình bày nguyên lý, gán nhãn,
+  loss và suy luận của từng detector, kèm sơ đồ YOLO26m và hình so sánh anchor
+  của RetinaNet với hồi quy theo điểm của FCOS.
+- Các vị trí TBD dành cho kết quả trong mục 5 và kết luận. Bảng thiết lập và
+  hình minh hoạ dữ liệu/kiến trúc dùng các thông tin đã xác minh.
+- Nhánh báo cáo là `main`. Chưa tạo commit cho lần cập nhật 2026-12-16.
 
 ## 2. File và cách build
 
@@ -24,7 +24,7 @@ báo cáo trong thư mục này. Nó không thay thế `docs/HANDOFF.md` của r
 | --- | --- |
 | `main.tex` | Toàn bộ báo cáo, một file. Preamble giữ từ mẫu gốc, thêm `xcolor`, `tikz` và macro `\tbd{}` |
 | `references.bib` | BibTeX, style `unsrt`. Đầu file có ghi chú: nhiều entry viết từ trí nhớ, cần xác minh |
-| `assets/figures/` | 4 figure kiến trúc lấy từ file nguồn arXiv của paper gốc (xem mục 7) |
+| `assets/figures/` | Hình kiến trúc, ảnh mẫu UA-DETRAC và SoICT. Sơ đồ YOLO26m và so sánh RetinaNet–FCOS được vẽ bằng TikZ trong `main.tex` |
 | `.vscode/settings.json` | LaTeX Workshop: recipe `pdflatex + bibtex`, PDF mở cạnh bên (đã validate JSON) |
 
 Build thủ công: `pdflatex` → `bibtex main` → `pdflatex` ×2 (chỉ có `bibtex` trên máy này,
@@ -36,121 +36,180 @@ mình không làm, đọc lại trước khi sửa.
 
 ## 3. Cấu trúc báo cáo
 
-Thể loại đã thống nhất: **nghiên cứu so sánh/benchmark có phần related work sâu như survey**,
-chưa đề xuất phương pháp mới. Không dùng danh sách RQ1, RQ2 trong Introduction (người dùng
-yêu cầu viết theo kiểu các survey thật). Related Work đứng trước Background.
+Báo cáo capstone theo hướng nghiên cứu thực nghiệm với Related Work có tổ chức
+theo các họ detector, kích thước và che khuất. Bốn detector chính bám proposal.
+RetinaNet là baseline bổ sung để đặt cạnh FCOS.
 
-```text
-1 Introduction            1.1 Background and Motivation · 1.2 Related Surveys and Objectives · 1.3 Contributions
-2 Related Work            2.1 Detector Families (Bảng 1) · 2.2 Small Objects, Occlusion and the Traffic Setting
-                          (gộp từ 4 mục cũ thành 4 đoạn \paragraph) · 2.3 Summary
-3 Background and Problem  3.1 Object Detection · 3.2 Evaluation Metrics · 3.3 Datasets · 3.4 Problem Definition
-4 Methodology             4.1 Study Design (Hình 1, sơ đồ TikZ) · 4.2 Detectors (Bảng 2 + 4 figure)
-                          4.3 Data and Pre-processing · 4.4 Training Protocol (Bảng 3) · 4.5 Evaluation Protocol
-5 Experiments             CHƯA VIẾT (gộp Experimental Setup + Results + Discussion thành một mục)
-6 Conclusion              CHƯA VIẾT
-```
+1. **Introduction** — Bài toán, phạm vi, đóng góp hiện tại.
+2. **Related Work** — Các họ detector, xe nhỏ, che khuất và bối cảnh giao thông.
+3. **Background and Problem Definition** — Detection, metric, dữ liệu và ảnh mẫu, count/flow/queue.
+4. **Methodology** — Nguyên lý năm detector, triển khai PyTorch, tiền xử lý, quy tắc chia dữ liệu và đánh giá.
+5. **Experiments** — Thiết lập, UA-DETRAC test đủ frame, subgroup size/occlusion,
+   SoICT seen-camera và leakage diagnostic, speed/resource, bốn lượt cải thiện xe nhỏ và thảo luận.
+6. **Conclusion** — TBD đến khi nhóm chốt kết quả.
 
-Quyết định về cấu trúc do người dùng chốt trong phiên này: bỏ trang abstract; bỏ mục
-Organization; gộp objectives và gap thành một mục; gộp Experimental Setup với Results and
-Discussion thành "Experiments"; bỏ mục "From Detection to Counting" (từng là 4.6); gộp các
-mục 2.2–2.5 cũ thành một.
+Giữ bố cục đã chốt trước đó, gồm Related Work trước Background và một mục
+Experiments gộp thiết lập, kết quả và thảo luận.
 
 ## 4. Nguồn sự thật của các con số trong báo cáo
 
-Các số liệu về project lấy từ repo public, đọc ngày 2026-12-14 bằng `git clone` (không cần
-đăng nhập). Head các nhánh lúc đọc: `dev` 7122306, `feat/detr-from-scratch` ddb9792,
-`feat/retinanet-from-scratch` 2ce10ba, `feat/model-benchmark` 9f7782e.
+Đọc bộ tài liệu trên nhánh
+[`dev` dc2ea4c](https://github.com/vietanhnguyen2/VehicleDetection/tree/dc2ea4c3bde23941c1911be9c3e57a9fb093fb26/docs)
+và đối chiếu các nhánh benchmark và SoICT v2. Một số mốc trong kế hoạch kiến
+trúc và các mục cũ của handoff lệch với README, code, PR đã merge và artifact mới.
 
-| Nội dung trong báo cáo | Nguồn trong repo |
+| Nội dung trong báo cáo | Nguồn kiểm tra |
 | --- | --- |
-| 4 lớp, split 52/8/40 video, 6.731/1.501/56.167 frame, nhóm xe nhỏ/che khuất (D1–D8) | `docs/dataset.md` mục "Quyết định dữ liệu v1", `configs/ua_detrac_split.json` |
-| Quy tắc nhóm trong evaluator (GT ngoài nhóm bị ignore, FP ở nhóm size/che khuất) | `src/evaluation/metrics.py`, `src/evaluation/ignore.py` (trên `dev`) |
-| Recipe FCOS/YOLO26m (SGD/MuSGD lr 0,005, 15.000 iter, seed 42) | `configs/experiments/fcos_r50_fpn.yaml`, `yolo26m.yaml` |
-| Recipe và kiến trúc DETR (AdamW, 20.000 iter, 6+6 lớp, 100 query, DC5) | nhánh `feat/detr-from-scratch`: `configs/experiments/detr_r50.yaml`, `src/models/detr/` |
-| Cách đo tốc độ (batch 1, warm-up 20, có synchronize, không tính đọc JPEG) | nhánh `feat/model-benchmark`: `docs/benchmark_usage.md`, `src/evaluation/model_benchmark.py` |
-| SoICT: 4 lớp, 4.804/1.407/681 ảnh, 1280×720, xe máy ~66% | **chỉ từ comment trong** `configs/experiments/fcos_r50_fpn_soict.yaml` |
-| Logic đèn (2 pha, 10/60/2/3/1 s) | `src/traffic/controller.py`. Mô tả này đã bị xóa khỏi báo cáo cùng mục 4.6 |
+| UA-DETRAC, 52/8/40 video, 56.167 frame test đầy đủ, D1–D8 | `docs/dataset.md`, `configs/ua_detrac_split.json` |
+| SoICT v1, 4.804/1.407/681 ảnh, leakage; v2, 4.892/1.000/1.000 ảnh tách cảnh | README mục 3.2 và `docs/HANDOFF.md` ngày 16/12 |
+| Faster R-CNN, FCOS, RetinaNet, DETR, YOLO26m tự triển khai | `docs/*_usage.md`, `src/detectors/local/`, config từng detector |
+| Thiết lập mục 5.1 | `configs/experiments/*.yaml`, `scripts/build_kaggle_notebook.py`, `scripts/build_kaggle_benchmark_notebook.py` và `src/cli/compare.py` trên `dev` tại `dc2ea4c` |
+| AP/AP50 của Faster R-CNN, FCOS, RetinaNet, YOLO26m | 8 dòng được parse từ bảng các run trong `docs/benchmark_usage.md`. Nguồn của nhóm là file test report từ notebook train |
+| AP/AP50, latency, VRAM và subgroup của DETR | `../benchmark_detr_20261216_071401/` gồm `summary.json`, `summary.csv`, log và hai JSON trong `runs/` |
+| Mean count theo hướng và tham số chu kỳ đèn | `src/gui/pipeline.py`, `src/traffic/controller.py` |
 
-Các nhánh `detr-from-scratch`, `retinanet-from-scratch`, `model-benchmark` **chưa merge vào
-`dev`**. Báo cáo nói rõ điều đó ở những chỗ liên quan; cập nhật khi merge.
+Thông tin chạy nằm trong handoff. Benchmark chính dùng `src.cli.compare`
+với `--split test --test-stride ua_detrac=1 --test-stride soict=1 --device cuda:0`.
+Dùng `--warmup-iters 20 --cudnn-benchmark`, thư mục đầu ra mới, config đã
+resolve và checkpoint được chọn. Trong notebook, đặt giá trị tương ứng
+và giới hạn `devices` về một GPU. Dùng revision có thay đổi batched NMS
+`9ed96bf`, đã có trong `dc2ea4c`.
+
+Hai run DETR là `exp03_detr_r50` và `exp03_detr_r50_soict`. File JSON ghi
+đường dẫn `resolved_config.json` và `best_weights.pth` của
+`detr_r50_b32_80k_lab131_20261209_080701` và `detr_r50_soict_b16_50k_20261214_023032`.
+Các nguồn này từng được dùng cho bảng sơ bộ. Bản nháp hiện tại đặt bảng và
+hình kết quả ở TBD. Chưa có config/weights của hai run DETR hoặc file metrics
+gốc của tám run notebook trong workspace báo cáo.
 
 ## 5. Điều cần biết về trạng thái code (ảnh hưởng nội dung báo cáo)
 
-- **DETR chưa hội tụ:** lượt baseline UA-DETRAC dừng ở 12.000 iteration với mAP val ≈ 0,01%.
-  Nguyên nhân chưa xác định. Không đưa số DETR vào báo cáo cho đến khi giải quyết.
-- **Faster R-CNN** trên `dev` chỉ là adapter Torchvision (ResNet-50-FPN v2, pretrained COCO), chưa
-  có bản tự viết. Quyết định của dự án (2026-12-03) là tự viết cả bốn model.
-- **RetinaNet** là model thứ năm (một thành viên làm, ngoài proposal). Chưa quyết định có vào so sánh.
-- **Khởi tạo không đồng nhất:** FCOS UA-DETRAC không pretrained; FCOS SoICT dùng backbone
-  ImageNet; YOLO26m dùng backbone COCO (lớp 0–10); DETR dùng backbone ImageNet. Báo cáo ghi đây
-  là yếu tố gây nhiễu.
-- **Ngưỡng confidence khi đánh giá khác nhau:** 0,05 (FCOS, Faster R-CNN, DETR) và 0,001 (YOLO26m).
-- Evaluator tính precision/recall? **Không**: chỉ AP, AP50, AP75, AR@100 và AP theo lớp/nhóm.
-- Nhóm xe trên SoICT: chỉ có nhóm kích thước (không có thuộc tính che khuất). Evaluator không
-  tính nhóm illumination.
+- Faster R-CNN tự viết đã vào `dev` qua PR #22, DETR tự viết qua PR #18,
+  benchmark notebook qua PR #23. Adapter thư viện dùng làm tham chiếu.
+- RetinaNet được xác nhận là baseline bổ sung từ 07/12.
+- Lượt DETR dừng sớm ở 12.000 iteration là một lượt trước đó. Artifact ngày
+  16/12 đến từ hai checkpoint khác, có kết quả test sơ bộ.
+- Các lượt UA-DETRAC sơ bộ dùng stride 10 và 5.625 frame. Benchmark chính
+  chốt dùng stride 1, đủ 56.167 frame của 40 video test. SoICT v1 có 681 ảnh
+  test và camera chung với train. Theo cập nhật của Cường, diagnostic v2 đã
+  chạy xong. Workspace báo cáo chưa có checkpoint, config hay metrics của lượt này.
+- Tám test report notebook dùng batch 4. DETR đo riêng FP32, batch 1 trên RTX PRO
+  6000 Blackwell. Ngưỡng lọc score 0,05 cho bốn kiến trúc và 0,001 cho YOLO26m.
+  Mỗi cấu hình hiện có một checkpoint. GFLOPs DETR đo lỗi và JSON lưu null.
+- Latency Kaggle 14/12 của FCOS/RetinaNet dùng NMS CPU cũ. Cần cùng bản code
+  sau thay đổi NMS, cùng GPU và cùng tập frame để xếp hạng về tốc độ.
+- Demo hiện thực một chu kỳ theo số xe trung bình trong frame mỗi hướng.
+  Chưa có sai số đếm qua vạch, hàng chờ hoặc số liệu thời gian chờ với đèn cố định.
 
-## 6. Danh sách `\tbd{}` còn lại (20)
+## 6. Quyết định và thí nghiệm còn mở
 
-Tìm bằng `grep -n "tbd{" main.tex`. Phân loại:
+Chưa chốt recipe và ngân sách tuning dùng cho so sánh cuối, số seed, phân tích
+sensitivity theo ngưỡng score, và xác minh metadata từ các resolved config
+của đúng từng lượt train. Cần thu test artifacts và thống nhất phép đo trước
+khi viết kết luận so sánh cuối.
 
-**Quyết định chỉ nhóm chốt được:** mục tiêu so sánh (recipe riêng / cùng compute / cùng latency);
-RetinaNet có vào so sánh không; backbone cuối của Faster R-CNN và khởi tạo của nó; stride train
-5 hay 10; cách dùng hai dataset (train riêng, gộp nhãn, đánh giá chéo); độ phân giải đầu vào;
-recipe và ngân sách tuning từng model; số seed; một ngưỡng confidence chung; có chuẩn hóa
-ngưỡng kích thước giữa UA-DETRAC (960×540) và SoICT (1280×720) không.
-
-**Phụ thuộc code chưa xong:** cập nhật khi Faster R-CNN tự viết và DETR được merge; DETR chưa hội tụ.
-
-**Cần kiểm dữ liệu:** số liệu SoICT đối chiếu với trang Kaggle; frame của cùng một camera có nằm
-ở nhiều split của SoICT không (tên file có dạng `cam_01_00785_...`).
-
-**Ghi chú tự kiểm (không nên nằm đỏ trong bản cuối):** đối chiếu `pycocotools` với bản tính nhóm
-của project trên cùng prediction; có thêm precision/recall tại ngưỡng cố định không; có thêm nhóm illumination không.
-
-Đề xuất đã nêu với người dùng, chưa làm: chuyển nhóm cuối sang `TODO.md`, và gom nhóm đầu thành
-một danh sách kèm giá trị đề xuất (ví dụ stride 10, 3 seed, ngưỡng confidence 0,001) để nhóm duyệt một lần.
+Cường đang chạy bốn cấu hình cải thiện xe nhỏ. Chưa có định danh, thay đổi
+hay resolved config của từng lượt trong dev, nên mục 5.6 giữ chỗ cho bốn
+variant và baseline có đối chứng. Khi điền, ghi yếu tố thay đổi, cặp đối
+chứng, AP_S, AP tổng và chi phí suy luận. Cần holdout độc lập cho kết luận
+kiểm chứng nếu test hiện tại đã được dùng để chọn hướng cải tiến.
 
 ## 7. Độ tin cậy của nguồn và figure
 
-- 5 entry cốt lõi (`Ren2015FasterRCNN`, `Tian2019FCOS`, `Carion2020DETR`, `Redmon2016YOLO`,
-  `Wen2020UADETRAC`) **viết từ trí nhớ**, chưa đối chiếu bản gốc; thiếu DOI/volume/pages.
+- Đã đối chiếu cơ chế Faster R-CNN, FCOS, DETR, RetinaNet, FPN và RoIAlign
+  với tài liệu gốc khi cập nhật mục 4.2. Đã bổ sung volume, số bài và DOI cho
+  UA-DETRAC. Một số entry cũ vẫn thiếu metadata xuất bản.
 - `Mathur2024VehicleCounting` chỉ có họ tác giả; cần tên đầy đủ và tên hội nghị.
-- `Jocher2026YOLO26` dựa trên trang tài liệu Ultralytics; **bài arXiv của YOLO26 chưa được mở**.
-  Mọi mô tả YOLO26 (head một-một, ProgLoss, STAL, MuSGD) cần ghi là "theo tài liệu của framework".
+- Đã đọc bản arXiv [YOLO26, mục 3](https://arxiv.org/html/2606.03748v1#S3).
+  Các chi tiết 16 px và trọng số theo bước tối ưu được xác nhận tại
+  `src/training/yolo26m/target_assignment.py` và `src/detectors/local/yolo26m.py`
+  ở revision của nhóm.
 - Các tài liệu related work khác (FPN, Deformable DETR, SAHI, SODA-D, Repulsion Loss,
   CrowdDet, Soft-NMS, các survey) mới được đọc qua abstract/introduction. Câu nhận định về
   survey khác chỉ nằm trong phạm vi đó.
 - **Chưa có chiến lược tìm kiếm** (nguồn, từ khóa, khoảng thời gian, tiêu chí đưa vào/loại) ở
   Related Work, trái với AGENTS.md mục 6. Có `% TODO` tại `main.tex` (mục 2 và mục 1.2).
-- Bốn figure ở `assets/figures/` là hình của paper gốc (Faster R-CNN, FCOS, DETR, YOLO v1),
-  caption đã ghi "reproduced from". Cần kiểm tra quy định của trường/hội nghị về dùng lại hình
-  trước khi nộp. YOLO26m chưa có figure kiến trúc đã xác minh.
-- SoICT chưa đọc được tự động (trang Kaggle render bằng JS).
+- Các hình Faster R-CNN, FCOS và DETR được ghi nguồn trong caption. Mục 4.2 dùng
+  sơ đồ YOLO26m vẽ lại theo triển khai. Asset YOLO v1 vẫn được lưu trong repo.
+- `ua_detrac_sample.png` lấy panel hàng 3 cột 1 của Figure 2 trong
+  [bản paper do đồng tác giả đăng](https://www.albany.edu/faculty/mchang2/files/2020_01_CVIU_DETRAC.pdf#page=3).
+  `soict_2024_sample.jpg` là ảnh gốc ID `00inYdnTq3P7wFFgWEV7` trên
+  [Roboflow soict2024](https://universe.roboflow.com/soict-dg20o/soict2024) (CC BY 4.0).
+  Đây là ảnh dùng minh họa, không dùng để chọn hoặc đánh giá checkpoint. Thống kê
+  split SoICT vẫn dùng audit trong repo của nhóm.
 
 ## 8. Điểm chưa nhất quán đã biết
 
-- Sau khi bỏ mục 4.6, báo cáo vẫn nhắc đếm xe/đèn: ô "Counting (planned)" trong Hình 1; vài câu
-  trong Introduction (khoảng dòng 183–208) và Problem Definition ("what the detection results
-  imply for counting"); định nghĩa frame-level count, flow count, queue length ở mục 3.4;
-  đoạn "From detection to counting and control" trong Related Work. **Người dùng chưa quyết định**
-  bỏ hẳn phần này hay giữ phần liên hệ ngắn. Proposal và AGENTS.md vẫn nêu đếm xe và điều khiển
-  đèn thích ứng, nên bỏ hẳn cần nhóm đồng ý.
-- Thứ tự Contributions đã đề xuất đổi (benchmark và phân tích lỗi trước taxonomy), chưa làm.
-- Methodology viết "meant to be implemented from scratch" cho cả bốn model; sửa khi Faster R-CNN và DETR có bản chính thức.
+- **Related Work:** còn thiếu nhật ký tìm kiếm có nguồn, từ khóa và tiêu chí
+  đưa vào/loại. Nhiều nhận định và mục BibTeX kế thừa chưa đối chiếu toàn văn.
+- **Kết quả:** cần thu metrics ở stride 1 cho UA-DETRAC và đo cùng phần cứng
+  sau cập nhật NMS. Các bảng và hình kết quả đang có chỗ trống TBD.
+- **Trang bìa:** phần danh sách hiển thị có 5 tên, còn metadata LaTeX có 6.
+  Cần xác nhận danh sách nộp với nhóm.
 
 ## 9. Việc tiếp theo
 
-1. Hỏi người dùng: hướng xử lý đếm xe/đèn (mục 8) và danh sách quyết định ở mục 6.
-2. Viết Mục 5 Experiments, chỉ khi có kết quả thật; nếu chưa có, viết khung với bảng/hình
-   chưa điền và ghi rõ. Mọi bảng phải sinh từ metrics đã lưu, không nhập tay.
-3. Viết Mục 6 Conclusion theo đúng phần đã chứng minh, kèm limitations.
-4. Xác minh `references.bib` (mục 7) và thêm chiến lược tìm kiếm vào Related Work.
-5. Dọn `\tbd{}` về 0; sửa mục 8; commit vào git (tạo nhánh theo `CONTRIBUTING.md` nếu đưa vào repo code).
+1. Lấy các resolved config, metrics và checkpoint IDs của toàn bộ run. Đo lại
+   các mô hình trên cùng benchmark revision, GPU và bộ frame.
+2. Thu artifact của diagnostic SoICT đã chạy và bốn lượt cải thiện xe nhỏ.
+   Hoàn tất phân tích size × occlusion, chọn các crop đối chiếu và ghép kết quả.
+3. Xác minh tài liệu tham khảo, bổ sung chiến lược tìm kiếm của Related Work
+   và kiểm quy định dùng lại hình trước khi nộp.
+4. Xác nhận danh sách tác giả và mức đánh giá counting/control cần nộp.
 
 ## 10. Nhật ký
 
 Quy tắc ghi: xem `AGENTS.md` mục 9 ("Cập nhật handoff sau mỗi việc"). Mới nhất ở trên cùng.
+
+### 2026-12-16 17:43 (+0700) — Dọn chi tiết nội bộ khỏi báo cáo
+- Theo yêu cầu người dùng, bỏ tên repo, nhánh, mã commit, link GitHub của
+  nhóm và cờ CLI khỏi `main.tex`. Giữ các thông số huấn luyện, phép đo và
+  những chỗ TBD trong báo cáo. Ghi nguồn và cách chạy ở mục 4 của handoff.
+- Kiểm tra: build PDF 21 trang, không lỗi tham chiếu hay tràn lề. Kiểm văn
+  bản trong PDF để xác nhận các chuỗi nội bộ đã được bỏ.
+
+### 2026-12-16 17:37 (+0700) — Thiết kế lại Experiments theo bố cục Cường gửi
+- Đối chiếu YAML, builder notebook và benchmark trên VehicleDetection `dev`
+  tại `dc2ea4c`. Đưa preset, override notebook, cấu hình chọn checkpoint,
+  stride, score floor và điều kiện đo vào mục 5.1 của `main.tex`.
+- Viết lại mục 5 với UA-DETRAC đủ 56.167 frame, subgroup và hình crop minh
+  hoạ, SoICT v1, diagnostic camera-disjoint, timing trên cùng GPU có DETR
+  và bản NMS cập nhật, cùng bốn lượt cải thiện đang train.
+- Để toàn bộ số liệu bảng, hình kết quả và Conclusion ở TBD theo yêu cầu.
+  Giữ RetinaNet làm đối chứng bổ sung trong bảng tốc độ. Dùng AP gap SoICT
+  như chênh lệch protocol và nêu giới hạn một detector, một camera test.
+- Kiểm tra: build PDF 21 trang bằng pdflatex/BibTeX, xem bố cục các bảng
+  và hình trong mục 5. Xác nhận sáu bảng và hai hình kết quả chỉ có TBD,
+  không có box tràn lề hoặc tham chiếu/citation chưa phân giải.
+- Việc tiếp theo: thu effective config, checkpoint và metrics để điền bảng
+  và hình sau khi nhóm chốt.
+
+### 2026-12-16 17:19 (+0700) — Mở rộng lý thuyết detector và bổ sung hình dataset
+- Theo yêu cầu người dùng, viết lại mục 4.2 của `main.tex` với năm tiểu mục.
+  Bổ sung FPN, cơ chế dự đoán, gán nhãn, loss và suy luận, cùng sơ đồ YOLO26m
+  và hình so sánh hồi quy box RetinaNet–FCOS. Bỏ chữ nghiêng nhấn thuật ngữ
+  trong phần định nghĩa và evaluation groups.
+- Thêm ảnh UA-DETRAC và SoICT trong `assets/figures/`, figure hai panel ở mục
+  3.3 và nguồn tương ứng trong `references.bib`. Nguồn, lựa chọn hình và mức
+  xác minh nằm ở mục 7 của handoff.
+- Kiểm tra: build PDF 19 trang bằng pdflatex/BibTeX, xem các trang có ảnh và
+  sơ đồ mới, kiểm tra tham chiếu, citation và mục lục. Không có box tràn
+  lề hoặc citation chưa phân giải. Còn cảnh báo font bìa tiếng Việt của mẫu cũ.
+- Việc tiếp theo: các thí nghiệm và đối chiếu tài liệu còn mở ở mục 9.
+
+### 2026-12-16 17:05 (+0700) — Rà soát docs và viết tiếp báo cáo
+- Đọc tài liệu workspace, proposal, tài liệu trên VehicleDetection dev tại dc2ea4c
+  và đối chiếu các nhánh liên quan theo yêu cầu đọc docs để viết báo cáo.
+- Sửa Introduction, Background và Methodology trong main.tex theo trạng thái
+  code hiện tại. Viết Experiments và Conclusion bằng tiếng Anh với nguồn kết
+  quả nêu ở mục 4. Gộp demo chu kỳ đèn vào Experiments.
+- Bảng AP sơ bộ dùng test report được ghi lại trong docs và JSON DETR. Bảng
+  latency, VRAM, occlusion được sinh từ JSON DETR. SoICT v1 là seen-camera,
+  có mô tả thiết kế v2. Các ứng viên ablation chưa được chạy.
+- Kiểm tra: build PDF 16 trang bằng pdflatex/BibTeX. Kiểm tra sơ đồ và các
+  bảng trên bản render, đối chiếu lại số liệu với nguồn. Không có tham chiếu
+  hoặc citation chưa phân giải. Còn cảnh báo font tiếng Việt của mẫu bìa.
+- Việc tiếp theo: xem mục 9.
 
 ### 2026-12-14 23:29 (+07) — Viết handoff và quy tắc cập nhật
 - Yêu cầu: "viết handoff đi", sau đó "mỗi khi làm xong cái gì đều phải cập nhật handoff gồm thời
