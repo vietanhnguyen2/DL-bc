@@ -1,26 +1,23 @@
 # Handoff — báo cáo LaTeX (`main.tex`)
 
-Cập nhật lần cuối: 2026-12-16. File này ghi **đã làm gì, đang ở đâu, làm gì tiếp** cho
+Cập nhật lần cuối: 2026-12-16 (bản sửa gọn chữ, nhánh `docs/report-revision`). File này ghi **đã làm gì, đang ở đâu, làm gì tiếp** cho
 báo cáo trong thư mục này. Nó không thay thế `docs/HANDOFF.md` của repo code
 (https://github.com/vietanhnguyen2/VehicleDetection), nơi ghi tiến độ train/đánh giá.
 `AGENTS.md` trong thư mục này là bản local, có thể lệch bản trong repo; kiểm tra trước khi dựa vào.
 
 ## 1. Trạng thái nhanh
 
-- Báo cáo tiếng Anh về *Real-Time Vehicle Detection and Counting for Adaptive Traffic Signal Control*.
-- Mục 5 theo bố cục Cường gửi. Mục 5.1 ghi thiết lập từ VehicleDetection dev
-  và các override của benchmark. Các mục sau mô tả đối chứng và quy trình đo.
-  Từ 2026-12-16 18:11, các bảng kết quả đã điền đủ bốn model từ thư mục Drive `[DL] Results`
-  của Cao Cường (lượt benchmark Kaggle T4 ngày 14/12) và thư mục benchmark DETR; ô chưa có số
-  ghi `--` (leakage SoICT, bốn lượt xe nhỏ, bốn figure), Conclusion vẫn TBD.
-- Mục 3 có ảnh mẫu từ UA-DETRAC và SoICT. Mục 4.2 trình bày nguyên lý, gán nhãn,
-  loss và suy luận của từng detector, kèm sơ đồ YOLO26m và hình so sánh anchor
-  của RetinaNet với hồi quy theo điểm của FCOS.
-- Các vị trí TBD dành cho kết quả trong mục 5 và kết luận. Bảng thiết lập và
-  hình minh hoạ dữ liệu/kiến trúc dùng các thông tin đã xác minh.
-- Mục 5.3 và mục 5.5 có thêm khung hình subgroup AP và quá trình hội tụ.
-  Biểu đồ AP sơ bộ của bốn model được xuất riêng để xem trước.
-- Nhánh báo cáo là `main`. Chưa tạo commit cho lần cập nhật 2026-12-16.
+- Báo cáo tiếng Anh về *Real-Time Vehicle Detection and Counting for Adaptive Traffic Signal Control*,
+  21 trang, đủ 6 mục, không có trang Abstract (đã chốt bỏ).
+- Bản 2026-12-16 viết lại toàn bộ cho gọn (khoảng −35% số chữ): mỗi paper chỉ cite một lần mỗi đoạn,
+  bỏ các đoạn lặp giữa mục 1–5, số liệu chia tập/cấu hình/nhóm đánh giá chuyển thành bảng
+  (Bảng 2, 4, 5, 6), mục 5.1 Experimental Setup cũ gộp vào mục 4, mục 5 bỏ câu mệnh lệnh.
+- Bảng 5 (training) lấy từ `resolved_config.json` thật của từng run, không còn là giá trị notebook.
+- Mục 5 đã điền leakage SoICT (4 detector), RetinaNet trong mọi bảng/hình kết quả,
+  Hình 10 ví dụ xe nhỏ (thiếu DETR vì trọng số UA-DETRAC hỏng). Conclusion đã viết.
+- Còn `\tbd` duy nhất: kết quả cải tiến xe nhỏ (mục 5.5.1). Chưa có mô tả demo đếm xe/chia pha đèn.
+- Hình kết quả sinh bằng `scripts/make_figures.py` (số trong `assets/data/*.json`) và
+  `scripts/make_small_vehicle_examples.py` (cần ảnh UA-DETRAC test).
 
 ## 2. File và cách build
 
