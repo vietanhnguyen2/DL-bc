@@ -3,6 +3,7 @@
   "detectors": [
     "Faster R-CNN",
     "FCOS",
+    "RetinaNet",
     "DETR",
     "YOLO26m"
   ],
@@ -11,13 +12,15 @@
       "num_gt": 2972,
       "Faster R-CNN": 16.5,
       "FCOS": 12.3,
+      "RetinaNet": 15.4,
       "DETR": 0.6,
       "YOLO26m": 18.4
     },
     "Medium": {
       "num_gt": 43296,
       "Faster R-CNN": 35.9,
-      "FCOS": 38.0,
+      "FCOS": 38,
+      "RetinaNet": 34.3,
       "DETR": 7.1,
       "YOLO26m": 34.2
     },
@@ -25,6 +28,7 @@
       "num_gt": 17287,
       "Faster R-CNN": 55.3,
       "FCOS": 54.3,
+      "RetinaNet": 54.9,
       "DETR": 20.6,
       "YOLO26m": 46.2
     }
@@ -32,8 +36,9 @@
   "detrac_size_ap": {
     "Small": {
       "num_gt": 18853,
-      "Faster R-CNN": 19.0,
+      "Faster R-CNN": 19,
       "FCOS": 18.4,
+      "RetinaNet": 17.7,
       "DETR": 2.1,
       "YOLO26m": 19.6
     },
@@ -41,13 +46,15 @@
       "num_gt": 38483,
       "Faster R-CNN": 46.5,
       "FCOS": 49.7,
+      "RetinaNet": 45.9,
       "DETR": 12.1,
       "YOLO26m": 42.8
     },
     "Large": {
       "num_gt": 6219,
       "Faster R-CNN": 55.7,
-      "FCOS": 54.0,
+      "FCOS": 54,
+      "RetinaNet": 55,
       "DETR": 24.2,
       "YOLO26m": 45.8
     }
@@ -57,6 +64,7 @@
       "num_gt": 53923,
       "Faster R-CNN": 45.5,
       "FCOS": 46.4,
+      "RetinaNet": 44.8,
       "DETR": 12.5,
       "YOLO26m": 40.7
     },
@@ -64,6 +72,7 @@
       "num_gt": 7160,
       "Faster R-CNN": 27.9,
       "FCOS": 23.9,
+      "RetinaNet": 24.2,
       "DETR": 2.3,
       "YOLO26m": 23.9
     },
@@ -71,6 +80,7 @@
       "num_gt": 2472,
       "Faster R-CNN": 2.1,
       "FCOS": 1.6,
+      "RetinaNet": 1.9,
       "DETR": 0.3,
       "YOLO26m": 1.9
     }
@@ -80,13 +90,15 @@
       "num_gt": 53923,
       "Faster R-CNN": 57.7,
       "FCOS": 63.1,
+      "RetinaNet": 61.1,
       "DETR": 20.9,
       "YOLO26m": 56.9
     },
     "Partial": {
       "num_gt": 7160,
-      "Faster R-CNN": 49.0,
+      "Faster R-CNN": 49,
       "FCOS": 52.8,
+      "RetinaNet": 52,
       "DETR": 12.9,
       "YOLO26m": 50.9
     },
@@ -94,6 +106,7 @@
       "num_gt": 2472,
       "Faster R-CNN": 19.2,
       "FCOS": 25.9,
+      "RetinaNet": 20.8,
       "DETR": 4.2,
       "YOLO26m": 15.4
     }
@@ -103,16 +116,18 @@
       "num_gt": 7960,
       "Faster R-CNN": 23.4,
       "FCOS": 19.9,
+      "RetinaNet": 20,
       "DETR": 1.6,
       "YOLO26m": 21.2
     },
     "Background": {
       "num_gt": 1545,
-      "Faster R-CNN": 15.0,
+      "Faster R-CNN": 15,
       "FCOS": 9.6,
+      "RetinaNet": 11.6,
       "DETR": 1.2,
       "YOLO26m": 9.3
     }
   },
-  "source": "Kaggle T4 summary.json 2026-12-14 (Faster R-CNN, FCOS, YOLO26m); benchmark_detr_20261216_071401 (DETR)"
+  "source": "Kaggle T4 summary.json 2026-12-14 (Faster R-CNN, FCOS, YOLO26m); benchmark_detr_20261216_071401 (DETR); RetinaNet from exp05_retinanet_r50_fpn.json of the same Kaggle T4 benchmark"
 }

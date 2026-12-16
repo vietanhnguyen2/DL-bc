@@ -29,6 +29,7 @@ OUT = ROOT / "assets" / "figures"
 COLORS = {"Faster R-CNN": "#257de0", "FCOS": "#f47230", "DETR": "#00b894",
           "YOLO26m": "#f2a600", "RetinaNet": "#8a8a8a"}
 MAIN = ["Faster R-CNN", "FCOS", "DETR", "YOLO26m"]
+BARS = ["Faster R-CNN", "FCOS", "RetinaNet", "DETR", "YOLO26m"]  # bar charts of Section 5
 TEXT_W = 6.5  # inches, close to the text width of the report
 
 plt.rcParams.update({
@@ -81,15 +82,15 @@ def fig_main_benchmark():
     d = load("ua_detrac_main_benchmark.json")["detectors"]
     idx = {"AP$_{\\mathregular{50\u201395}}$": 0, "AP$_{50}$": 1, "AP$_{75}$": 2,
            "Car": 3, "Bus": 4, "Van": 5, "Others": 6}
-    left = {g: {k: d[k][idx[g]] for k in MAIN} for g in ["AP$_{\\mathregular{50\u201395}}$", "AP$_{50}$", "AP$_{75}$"]}
-    right = {g: {k: d[k][idx[g]] for k in MAIN} for g in ["Car", "Bus", "Van", "Others"]}
+    left = {g: {k: d[k][idx[g]] for k in BARS} for g in ["AP$_{\\mathregular{50\u201395}}$", "AP$_{50}$", "AP$_{75}$"]}
+    right = {g: {k: d[k][idx[g]] for k in BARS} for g in ["Car", "Bus", "Van", "Others"]}
     fig, axes = plt.subplots(1, 2, figsize=(TEXT_W, 2.55), gridspec_kw={"width_ratios": [3, 4]}, sharey=True)
-    grouped_bars(axes[0], list(left), left, MAIN, 85)
-    grouped_bars(axes[1], list(right), right, MAIN, 85)
+    grouped_bars(axes[0], list(left), left, BARS, 85)
+    grouped_bars(axes[1], list(right), right, BARS, 85)
     panel_title(axes[0], "Overall")
     panel_title(axes[1], "Per-class AP$_{\\mathregular{50\u201395}}$")
     axes[0].set_ylabel("AP (points)")
-    legend_top(fig, MAIN)
+    legend_top(fig, BARS)
     fig.tight_layout(w_pad=1.0)
     fig.savefig(OUT / "ua_detrac_main_benchmark.pdf")
     plt.close(fig)
@@ -99,14 +100,14 @@ def fig_subgroups():
     s = load("ua_detrac_subgroups.json")
     size, occ = s["coco_size_ap"], s["occlusion_recall_ar100"]
     fig, axes = plt.subplots(1, 2, figsize=(TEXT_W, 2.6))
-    grouped_bars(axes[0], list(size), size, MAIN, 72,
+    grouped_bars(axes[0], list(size), size, BARS, 72,
                  [f"$n$ = {size[g]['num_gt']:,}".replace(",", " ") for g in size])
-    grouped_bars(axes[1], list(occ), occ, MAIN, 72,
+    grouped_bars(axes[1], list(occ), occ, BARS, 72,
                  [f"$n$ = {occ[g]['num_gt']:,}".replace(",", " ") for g in occ])
     panel_title(axes[0], "COCO size: AP$_{\\mathregular{50\u201395}}$")
     panel_title(axes[1], "Occlusion level: recall AR@100")
     axes[0].set_ylabel("Points")
-    legend_top(fig, MAIN)
+    legend_top(fig, BARS)
     fig.tight_layout(w_pad=1.5)
     fig.savefig(OUT / "ua_detrac_subgroups.pdf")
     plt.close(fig)
@@ -162,8 +163,10 @@ def fig_accuracy_latency():
     fig, axes = plt.subplots(1, 2, figsize=(TEXT_W, 2.9))
     for ax, (key, title, xl, yl) in zip(axes, panels):
         pts = lat[key]
-        open_set = set()
+        open_set = {n for n, p in pts.items() if p["condition"] == "other_gpu"}
         scatter_panel(ax, {n: {"ap": p["ap"], "p50": p["p50"]} for n, p in pts.items()}, "p50", open_set)
+        ax.axvline(40, ls="--", lw=0.8, color="#777777", zorder=1)
+        ax.text(41, yl[1], "25 FPS", fontsize=7.5, color="#555555", ha="left", va="top")
         ax.set_xlim(*xl)
         ax.set_ylim(*yl)
         ax.set_xlabel("Median latency per image (ms)", fontsize=9)
@@ -171,7 +174,7 @@ def fig_accuracy_latency():
     axes[0].set_ylabel(AP_LABEL, fontsize=9)
     open_handle = Line2D([], [], marker="o", ls="", ms=7.5, mfc="white", mec="#555555", mew=1.4,
                          label="other GPU")
-    detector_legend(fig, ORDER)
+    detector_legend(fig, ORDER, extra=[open_handle])
     fig.tight_layout(w_pad=2.0)
     fig.savefig(OUT / "accuracy_latency.pdf")
     plt.close(fig)
