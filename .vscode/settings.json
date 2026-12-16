@@ -6,7 +6,7 @@
   "latex-workshop.latex.tools": [
     {
       "name": "pdflatex",
-      "command": "/Library/TeX/texbin/pdflatex",
+      "command": "pdflatex",
       "args": [
         "-synctex=1",
         "-interaction=nonstopmode",
@@ -16,7 +16,7 @@
     },
     {
       "name": "bibtex",
-      "command": "/Library/TeX/texbin/bibtex",
+      "command": "bibtex",
       "args": [
         "%DOCFILE%"
       ]

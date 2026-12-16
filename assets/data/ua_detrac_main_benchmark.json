@@ -11,7 +11,7 @@
   ],
   "detectors": {
     "Faster R-CNN": [
-      45.0,
+      45,
       71.9,
       51.4,
       59.2,
@@ -22,16 +22,25 @@
     "FCOS": [
       45.7,
       68.5,
-      54.0,
+      54,
       59.9,
       55.6,
       42.7,
       24.6
     ],
+    "RetinaNet": [
+      44.1,
+      69.6,
+      48.6,
+      58.5,
+      55.8,
+      41.1,
+      21.2
+    ],
     "DETR": [
       11.9,
       32.3,
-      6.0,
+      6,
       21.2,
       14.1,
       11.5,
@@ -49,6 +58,7 @@
   },
   "source": {
     "Faster R-CNN, FCOS, YOLO26m": "Kaggle T4 benchmark summary.json, 2026-12-14 (Drive: [DL] Results/Benchmark/2026-12-14_kaggle_T4x2_fp32_cudnn)",
+    "RetinaNet": "Kaggle T4 benchmark 2026-12-14, exp05_retinanet_r50_fpn.json (DL-bc feat/experiment-results: results/raw/benchmark_2026-12-14/)",
     "DETR": "benchmark_detr_20261216_071401/runs/exp03_detr_r50.json (RTX PRO 6000 Blackwell session)"
   }
 }
