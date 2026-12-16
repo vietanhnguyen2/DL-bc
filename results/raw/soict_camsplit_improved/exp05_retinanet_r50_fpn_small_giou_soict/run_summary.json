@@ -1,0 +1,16 @@
+{
+  "experiment_id": "exp05_retinanet_r50_fpn_small_giou_soict",
+  "run_name": "retinanet_small_giou_soict_v2_kaggle",
+  "architecture": "retinanet",
+  "variant": "resnet50_fpn",
+  "global_step": 15000,
+  "stop_reason": "early_stopping",
+  "monitor_metric": "map",
+  "best_metric": 0.36020104738818076,
+  "mean_train_losses": {
+    "classification": 0.15803518779973189,
+    "regression": 0.19826369991650183,
+    "total": 0.3562988877137502
+  },
+  "num_validations": 10
+}

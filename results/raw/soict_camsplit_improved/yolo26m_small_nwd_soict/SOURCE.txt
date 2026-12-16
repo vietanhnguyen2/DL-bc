@@ -1,0 +1,3 @@
+Kaggle notebook: https://www.kaggle.com/code/phmcnghihi/notebook5aea1aa99f
+Downloaded 2026-12-16 with: kaggle kernels output phmcnghihi/notebook5aea1aa99f
+Baseline (same split, same recipe apart from the changes in resolved_config.json): raw/soict_camsplit/yolo26m_soict_coco_backbone

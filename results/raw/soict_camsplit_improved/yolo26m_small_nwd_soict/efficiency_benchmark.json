@@ -1,0 +1,42 @@
+{
+  "experiment_id": "yolo26m_small_nwd_soict",
+  "architecture": "yolo26m",
+  "variant": "m",
+  "dataset": "soict",
+  "split": "test",
+  "weights": "best_weights.pth",
+  "batch_size": 1,
+  "precision": "fp32",
+  "score_thresh": 0.001,
+  "input_hw": [
+    720,
+    1280
+  ],
+  "total_params": 21779056,
+  "total_params_m": 21.78,
+  "trainable_params": 21779056,
+  "weights_size_mb": 83.58,
+  "gflops": 157.362,
+  "peak_vram_allocated_mb": 365.0,
+  "peak_vram_reserved_mb": 424.0,
+  "num_timed_images": 200,
+  "latency_mean_ms": 73.9259,
+  "latency_std_ms": 1.6158,
+  "latency_min_ms": 69.6432,
+  "latency_max_ms": 78.0576,
+  "latency_p50_ms": 73.9666,
+  "latency_p90_ms": 76.0685,
+  "latency_p95_ms": 76.4061,
+  "latency_p99_ms": 77.0135,
+  "fps_mean": 13.53,
+  "fps_p50": 13.52,
+  "hardware": {
+    "device": "cuda",
+    "torch_version": "2.11.0+cu130",
+    "cuda_version": "13.0",
+    "cudnn_benchmark": true,
+    "python": "3.13.16",
+    "gpu_name": "Tesla T4",
+    "gpu_total_memory_mb": 14911.7
+  }
+}

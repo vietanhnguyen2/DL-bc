@@ -97,6 +97,35 @@ Latency/FPS/VRAM are only comparable between rows with the same GPU.
 | soict_v1 | RetinaNet | T4 | 36.39 | 377.0 | 188.8 | 20.8 | 185.8 | 206.1 | 241.6 | 5.3 | 367 | 420 | 0.589 | 0.913 | 681 |
 | soict_v1 | YOLO26m | T4 | 21.78 | 157.4 | 73.0 | 3.4 | 72.5 | 79.1 | 81.2 | 13.7 | 346 | 428 | 0.615 | 0.898 | 681 |
 
+## 5.6 Small-object improvements (camera-disjoint SoICT, vs. baseline of the same architecture)
+
+Each improvement run uses the baseline recipe of raw/soict_camsplit/ plus the listed changes (seed 42, 15k iterations max). APs50 / ARs100 = AP@0.5 / AR@100 on COCO small boxes (area < 32^2, 2,160 GT).
+
+| Model | Changes | Run | AP | AP50 | AP75 | APs | APm | APl | AR100 | APs50 | ARs100 | AP DETRAC-small | Val AP (best) | Stop | Step |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Faster R-CNN | small anchors, GIOU+NWD, scale jitter 0.8-1.25 | baseline | 0.451 | 0.804 | 0.464 | 0.086 | 0.426 | 0.599 | 0.561 | 0.438 | 0.115 | 0.217 | 0.390 | early_stopping | 15000 |
+| Faster R-CNN | small anchors, GIOU+NWD, scale jitter 0.8-1.25 | improved | 0.438 | 0.787 | 0.451 | 0.065 | 0.415 | 0.574 | 0.557 | 0.192 | 0.171 | 0.224 | 0.394 | early_stopping | 15000 |
+| RetinaNet | small anchors, GIOU | baseline | 0.426 | 0.772 | 0.435 | 0.080 | 0.384 | 0.575 | 0.569 | 0.446 | 0.123 | 0.215 | 0.388 | early_stopping | 13500 |
+| RetinaNet | small anchors, GIOU | improved | 0.404 | 0.753 | 0.403 | 0.071 | 0.379 | 0.543 | 0.564 | 0.242 | 0.165 | 0.197 | 0.360 | early_stopping | 15000 |
+| YOLO26m | NWD (w=0.5), scale jitter 0.8-1.25 | baseline | 0.470 | 0.798 | 0.502 | 0.081 | 0.431 | 0.598 | 0.610 | 0.222 | 0.256 | 0.221 | 0.411 | early_stopping | 12000 |
+| YOLO26m | NWD (w=0.5), scale jitter 0.8-1.25 | improved | 0.484 | 0.811 | 0.518 | 0.063 | 0.433 | 0.638 | 0.596 | 0.186 | 0.209 | 0.243 | 0.421 | max_iterations | 15000 |
+
+Difference improved - baseline:
+
+| Model | Changes | dAP | dAP50 | dAP75 | dAPs | dAPm | dAPl | dAR100 | dAPs50 | dARs100 | dAP DETRAC-small | dVal AP |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Faster R-CNN | small anchors, GIOU+NWD, scale jitter 0.8-1.25 | -0.013 | -0.016 | -0.013 | -0.021 | -0.010 | -0.024 | -0.004 | -0.245 | +0.056 | +0.007 | +0.004 |
+| RetinaNet | small anchors, GIOU | -0.022 | -0.018 | -0.032 | -0.009 | -0.005 | -0.032 | -0.006 | -0.204 | +0.042 | -0.018 | -0.028 |
+| YOLO26m | NWD (w=0.5), scale jitter 0.8-1.25 | +0.014 | +0.013 | +0.016 | -0.018 | +0.002 | +0.039 | -0.014 | -0.036 | -0.047 | +0.022 | +0.010 |
+
+Cost. Improved runs: efficiency_benchmark.json written by the training notebook (200 test images, T4). Baseline: benchmark_2026-12-14 on the original SoICT split (T4, src.cli.compare). Two different timing scripts, so latency is indicative only; parameters and GFLOPs are comparable.
+
+| Model | Params improved (M) | Params baseline (M) | GFLOPs improved | GFLOPs baseline | Latency improved (ms) | Latency baseline (ms) |
+|---|---|---|---|---|---|---|
+| Faster R-CNN | 41.37 | 41.37 | 381.2 | 381.2 | 171.2 | 160.9 |
+| RetinaNet | 36.39 | 36.39 | 377.0 | 377.0 | 180.7 | 188.8 |
+| YOLO26m | 21.78 | 21.78 | 157.4 | 157.4 | 73.9 | 73.0 |
+
 ## Run inventory
 
 | Group | Model | experiment_id | Init | Stop | Step | Val AP best | Test imgs | Test stride | Score thresh | Source |
@@ -105,6 +134,9 @@ Latency/FPS/VRAM are only comparable between rows with the same GPU.
 | soict_camsplit | FCOS | exp02_fcos_r50_fpn_soict | ImageNet (backbone) | max_iterations | 15000 | 0.427 | 1000 | 1 | 0.05 | raw/soict_camsplit/exp02_fcos_r50_fpn_soict/eval_test_best.json |
 | soict_camsplit | RetinaNet | exp05_retinanet_r50_fpn_soict | ImageNet (backbone) | early_stopping | 13500 | 0.388 | 1000 | 1 | 0.05 | raw/soict_camsplit/exp05_retinanet_r50_fpn_soict/eval_test_best.json |
 | soict_camsplit | YOLO26m | yolo26m_soict_coco_backbone | COCO (backbone) | early_stopping | 12000 | 0.411 | 1000 | 1 | 0.001 | raw/soict_camsplit/yolo26m_soict_coco_backbone/eval_test_best.json |
+| soict_camsplit_improved | Faster R-CNN | faster_rcnn_r50_fpn_small_nwd_soict | ImageNet (backbone) | early_stopping | 15000 | 0.394 | 1000 | 1 | 0.05 | raw/soict_camsplit_improved/faster_rcnn_r50_fpn_small_nwd_soict/eval_test_best.json |
+| soict_camsplit_improved | RetinaNet | exp05_retinanet_r50_fpn_small_giou_soict | ImageNet (backbone) | early_stopping | 15000 | 0.360 | 1000 | 1 | 0.05 | raw/soict_camsplit_improved/exp05_retinanet_r50_fpn_small_giou_soict/eval_test_best.json |
+| soict_camsplit_improved | YOLO26m | yolo26m_small_nwd_soict | COCO (backbone) | max_iterations | 15000 | 0.421 | 1000 | 1 | 0.001 | raw/soict_camsplit_improved/yolo26m_small_nwd_soict/eval_test_best.json |
 | soict_v1 | Faster R-CNN | faster_rcnn_r50_fpn_imagenet_soict | ImageNet (backbone) | max_iterations | 24000 | 0.599 | 681 | 1 | 0.05 | raw/benchmark_2026-12-14/faster_rcnn_r50_fpn_imagenet_soict.json |
 | soict_v1 | DETR | exp03_detr_r50_soict | ImageNet (backbone) | None | None | -- | 681 | 1 | 0.05 | raw/benchmark_detr_2026-12-16/exp03_detr_r50_soict.json |
 | soict_v1 | FCOS | exp02_fcos_r50_fpn_soict | ImageNet (backbone) | max_iterations | 24000 | 0.612 | 681 | 1 | 0.05 | raw/benchmark_2026-12-14/exp02_fcos_r50_fpn_soict.json |

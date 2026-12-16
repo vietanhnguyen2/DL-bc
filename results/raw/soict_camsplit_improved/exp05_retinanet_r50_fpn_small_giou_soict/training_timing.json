@@ -1,0 +1,23 @@
+{
+  "experiment_id": "exp05_retinanet_r50_fpn_small_giou_soict",
+  "architecture": "retinanet",
+  "variant": "resnet50_fpn",
+  "global_step_start": 1,
+  "global_step_end": 50,
+  "iterations": 50,
+  "total_seconds": 47.442969818999956,
+  "mean_seconds_per_iteration": 0.9488593963799992,
+  "min_seconds_per_iteration": 0.7137346549999961,
+  "max_seconds_per_iteration": 7.1971351869999864,
+  "devices": [
+    "cuda (Tesla T4)"
+  ],
+  "batch_size": 4,
+  "num_workers": 0,
+  "includes_data_loading_and_startup": true,
+  "excluded_work": [
+    "validation",
+    "checkpointing",
+    "logging"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "experiment_id": "faster_rcnn_r50_fpn_small_nwd_soict",
+  "run_name": "faster_rcnn_small_nwd_soict_v2_kaggle",
+  "architecture": "faster_rcnn",
+  "variant": "resnet50_fpn_local",
+  "global_step": 15000,
+  "stop_reason": "early_stopping",
+  "monitor_metric": "map",
+  "best_metric": 0.39393660553881515,
+  "mean_train_losses": {
+    "loss_objectness": 0.01209443994727626,
+    "loss_rpn_box_reg": 0.010108933669282123,
+    "loss_classifier": 0.21236322859823703,
+    "loss_box_reg": 0.12987812601383775,
+    "total": 0.364444728243351
+  },
+  "num_validations": 10
+}

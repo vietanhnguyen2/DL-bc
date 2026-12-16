@@ -1,0 +1,4 @@
+Model,Params improved (M),Params baseline (M),GFLOPs improved,GFLOPs baseline,Latency improved (ms),Latency baseline (ms)
+Faster R-CNN,41.37,41.37,381.2,381.2,171.2,160.9
+RetinaNet,36.39,36.39,377.0,377.0,180.7,188.8
+YOLO26m,21.78,21.78,157.4,157.4,73.9,73.0

@@ -43,6 +43,7 @@ Script bảng đọc `raw/` và ghi ra:
 | `train_v1/<experiment_id>/` | Config, run_summary và eval lúc train của 8 run trên | `vd-trained-models-v3.zip` (Kaggle dataset `models`) |
 | `benchmark_detr_2026-12-16/` | 2 run DETR (UA-DETRAC, SoICT split gốc): cùng định dạng benchmark, cùng tập test | Drive nhóm `benchmark_detr_20261216_071401`, đo trên **RTX PRO 6000 Blackwell** (xem `SOURCE.txt`) |
 | `soict_camsplit/<experiment_id>/` | 4 run SoICT train lại theo split tách camera: chỉ có số chính xác | 4 notebook Kaggle của các thành viên (link trong `SOURCE.txt`), tải ngày 2026-12-16 |
+| `soict_camsplit_improved/<experiment_id>/` | 3 run cải tiến xe nhỏ trên split tách camera (Faster R-CNN, RetinaNet, YOLO26m): eval test/val, config, lịch sử train, `efficiency_benchmark.json` | 3 notebook Kaggle (link trong `SOURCE.txt`), T4, tải ngày 2026-12-16 |
 
 ## Các nhóm run
 
@@ -51,6 +52,7 @@ Script bảng đọc `raw/` và ghi ra:
 | `ua_detrac` | 5 (có DETR) | |
 | `soict_v1` (split Roboflow gốc, 4.804/1.407/681 ảnh) | 5 (có DETR) | |
 | `soict_camsplit` (dataset `phamduccuong05/soict-camera-split`, test 1000 ảnh) | 4 | DETR chưa train lại |
+| `soict_camsplit_improved` (cùng split, so với baseline cùng kiến trúc ở `soict_camsplit`) | 3 | FCOS, DETR; chưa có run trên UA-DETRAC |
 
 ## Lưu ý trước khi viết kết luận
 
@@ -79,3 +81,26 @@ Script bảng đọc `raw/` và ghi ra:
    `run_summary.json`, nên chưa biết cách khởi tạo, iter dừng và best val. Tên thư mục gốc là
    `detr_r50_b32_80k_lab131_20261209_080701`. Eval trên toàn bộ 56.167 frame test cho AP 0,118, gần
    bằng bản stride 10 (0,119): với model này, lấy 1/10 frame không làm lệch kết quả.
+
+## Lưu ý về các run cải tiến xe nhỏ (mục 5.6 trong `summary.md`)
+
+Bảng `t56_small_improvements*` so mỗi run cải tiến với run baseline cùng kiến trúc của `soict_camsplit`
+(cùng dataset, cùng 1.000 ảnh test, cùng seed 42, cùng giới hạn 15.000 iter).
+
+| Run | Thay đổi so với baseline (đọc từ `resolved_config.json`) |
+| --- | --- |
+| Faster R-CNN | anchor preset `small`, loss hộp ROI `giou_nwd` (NWD weight 0,5, C = 12,8, loss weight 2), scale jitter 0,8–1,25 với p = 0,5 |
+| RetinaNet | anchor base 16–256 (thay vì 32–512), loss hộp GIoU thay smooth L1, không scale jitter |
+| YOLO26m | thêm NWD (weight 0,5, C = 12,8), scale jitter 0,8–1,25 với p = 0,5 |
+
+1. **Mỗi run đổi 2–3 thứ cùng lúc, chưa có ablation**, nên chưa tách được thay đổi nào gây ra chênh lệch.
+2. **Xe nhỏ theo ngưỡng COCO (< 32², 2.160 GT) giảm ở cả 3 run:** APs −0,009 đến −0,021, APs50 giảm mạnh
+   (Faster R-CNN 0,438 → 0,192, RetinaNet 0,446 → 0,242). ARs100 lại tăng ở Faster R-CNN (+0,056) và RetinaNet (+0,042):
+   tìm thêm được xe nhỏ nhưng độ chính xác của các phát hiện nhỏ kém đi. Theo ngưỡng kích thước UA-DETRAC thì
+   Faster R-CNN +0,007, YOLO26m +0,022, RetinaNet −0,018.
+3. **AP chung:** chỉ YOLO26m tăng (+0,014, nhờ APl +0,039); Faster R-CNN −0,013, RetinaNet −0,022.
+   Mọi chênh lệch đều nhỏ hơn mức dao động ±0,05 của val AP (lưu ý 6), lại chỉ có 1 seed: chưa đủ để kết luận cải tiến có hiệu quả.
+4. **Ngân sách train không hoàn toàn bằng nhau:** YOLO26m cải tiến chạy hết 15.000 iter, baseline dừng sớm ở 12.000;
+   RetinaNet cải tiến 15.000 so với 13.500.
+5. **Chi phí:** số tham số và GFLOPs không đổi. Latency của run cải tiến lấy từ `efficiency_benchmark.json` (200 ảnh, T4),
+   còn baseline lấy từ benchmark split gốc (`src.cli.compare`). Hai script đo khác nhau, nên latency chỉ để tham khảo.

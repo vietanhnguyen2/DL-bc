@@ -1,0 +1,23 @@
+{
+  "experiment_id": "yolo26m_small_nwd_soict",
+  "architecture": "yolo26m",
+  "variant": "m",
+  "global_step_start": 1,
+  "global_step_end": 50,
+  "iterations": 50,
+  "total_seconds": 49.42103256100006,
+  "mean_seconds_per_iteration": 0.9884206512200012,
+  "min_seconds_per_iteration": 0.729923719999988,
+  "max_seconds_per_iteration": 9.093648088999998,
+  "devices": [
+    "cuda (Tesla T4)"
+  ],
+  "batch_size": 4,
+  "num_workers": 0,
+  "includes_data_loading_and_startup": true,
+  "excluded_work": [
+    "validation",
+    "checkpointing",
+    "logging"
+  ]
+}
