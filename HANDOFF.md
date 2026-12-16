@@ -16,6 +16,8 @@ báo cáo trong thư mục này. Nó không thay thế `docs/HANDOFF.md` của r
   của RetinaNet với hồi quy theo điểm của FCOS.
 - Các vị trí TBD dành cho kết quả trong mục 5 và kết luận. Bảng thiết lập và
   hình minh hoạ dữ liệu/kiến trúc dùng các thông tin đã xác minh.
+- Mục 5.3 và mục 5.5 có thêm khung hình subgroup AP và quá trình hội tụ.
+  Biểu đồ AP sơ bộ của bốn model được xuất riêng để xem trước.
 - Nhánh báo cáo là `main`. Chưa tạo commit cho lần cập nhật 2026-12-16.
 
 ## 2. File và cách build
@@ -81,6 +83,17 @@ Hai run DETR là `exp03_detr_r50` và `exp03_detr_r50_soict`. File JSON ghi
 Các nguồn này từng được dùng cho bảng sơ bộ. Bản nháp hiện tại đặt bảng và
 hình kết quả ở TBD. Chưa có config/weights của hai run DETR hoặc file metrics
 gốc của tám run notebook trong workspace báo cáo.
+
+Biểu đồ `assets/figures/detector_accuracy_preview.pdf` lấy tám cặp AP từ
+`docs/benchmark_usage.md` trên nhánh benchmark của Cao Cường (`c629759`).
+Mỗi panel dùng một bộ test và hiển thị AP trên thang 0–100. UA-DETRAC là
+lượt stride 10 có 5.625 frame. SoICT v1 dùng 681 ảnh camera đã thấy.
+Nhánh và notebook trên Git không có `training_history.jsonl` đã chạy.
+Tài liệu nhắc đến archive `vd-trained-models-v3.zip` có history ngoài Git.
+Để vẽ hội tụ, cần trích các dòng `event=validation`, `global_step` và
+`metrics.map` từ history của từng run. Đối chiếu validation split, batch
+size và cấu hình train trước khi so sánh. So sánh thời gian train thực tế
+cần log elapsed time và điều kiện phần cứng tương đương.
 
 ## 5. Điều cần biết về trạng thái code (ảnh hưởng nội dung báo cáo)
 
@@ -160,6 +173,18 @@ kiểm chứng nếu test hiện tại đã được dùng để chọn hướng
 ## 10. Nhật ký
 
 Quy tắc ghi: xem `AGENTS.md` mục 9 ("Cập nhật handoff sau mỗi việc"). Mới nhất ở trên cùng.
+
+### 2026-12-16 17:50 (+0700) — Kiểm tra kết quả benchmark và bổ sung figure
+- Đọc nhánh benchmark của Cao Cường và kiểm tra các đầu nhánh/PR trên remote
+  của nhóm. Tài liệu có AP test cuối cho tám lượt, chưa có history theo bước
+  trong các file được push hoặc output notebook lưu trong Git.
+- Sinh biểu đồ AP xem trước ngoài báo cáo từ các số đã ghi trong tài liệu.
+  Thêm hai figure TBD vào `main.tex` cho subgroup AP và validation AP theo
+  optimiser update. Giữ số liệu trong báo cáo ở TBD theo yêu cầu trước đó.
+- Kiểm tra: build PDF 22 trang, không tràn lề hoặc lỗi citation/tham chiếu.
+  Xem biểu đồ riêng và bản dàn trang hai hình TBD mới.
+- Việc tiếp theo: lấy history từng run từ archive/Kaggle. Dùng JSON benchmark
+  cùng GPU sau cập nhật NMS cho biểu đồ accuracy–latency.
 
 ### 2026-12-16 17:43 (+0700) — Dọn chi tiết nội bộ khỏi báo cáo
 - Theo yêu cầu người dùng, bỏ tên repo, nhánh, mã commit, link GitHub của

@@ -1032,7 +1032,7 @@ misses involve low confidence, inaccurate localisation, or suppression.
 Suppression attribution requires checking the candidates before and
 after NMS on the same frame.
 
-\begin{table}[!htbp]
+\begin{table}[H]
   \centering
   \small
   \begin{tabular}{@{}llrrrrr@{}}
@@ -1059,6 +1059,19 @@ after NMS on the same frame.
   \label{tab:ua-detrac-subgroups}
 \end{table}
 
+Figure~\ref{fig:subgroup-comparison} compares detectors within each
+COCO size and UA-DETRAC occlusion group. The ground-truth counts in
+Table~\ref{tab:ua-detrac-subgroups} provide context for groups with
+few vehicles.
+
+\begin{figure}[H]
+  \centering
+  \fbox{\parbox[c][24mm][c]{0.78\linewidth}{\centering TBD}}
+  \caption{AP$_{50\text{--}95}$ by detector on UA-DETRAC, with separate
+  panels for COCO size groups and annotated occlusion levels.}
+  \label{fig:subgroup-comparison}
+\end{figure}
+
 For Figure~\ref{fig:small-vehicle-cases}, select cases from distinct held-out
 videos, including a correctly localised distant vehicle, a small vehicle
 missed by at least one detector, and a small occluded vehicle. Run every
@@ -1066,7 +1079,7 @@ detector on each full frame. Show the same crop and score labelling for
 all models, with the corresponding ground-truth boxes as a reference.
 Report sequence and frame IDs so each example can be recovered.
 
-\begin{figure}[!htbp]
+\begin{figure}[H]
   \centering
   \fbox{\parbox[c][24mm][c]{0.78\linewidth}{\centering TBD}}
   \caption{Matched small-vehicle examples on UA-DETRAC. Each example will
@@ -1191,6 +1204,23 @@ latency from the same dataset, checkpoint and benchmark pass.
   \caption{AP$_{50\text{--}95}$ versus mean detector latency, with separate
   panels for UA-DETRAC and SoICT v1.}
   \label{fig:accuracy-latency}
+\end{figure}
+
+\paragraph{Training progress.}
+Figure~\ref{fig:validation-convergence} tracks validation
+AP$_{50\text{--}95}$ at each recorded checkpoint, with one panel per
+dataset and the observed update count on the horizontal axis. Compare
+runs on the same validation split and report their batch sizes alongside
+the curves. If the effective batch sizes differ, also report the number
+of training images processed. A wall-clock comparison requires elapsed
+training logs collected under matched hardware and timing conditions.
+
+\begin{figure}[H]
+  \centering
+  \fbox{\parbox[c][24mm][c]{0.78\linewidth}{\centering TBD}}
+  \caption{Validation AP$_{50\text{--}95}$ against optimiser updates.
+  Each panel compares detectors trained and validated on the same dataset.}
+  \label{fig:validation-convergence}
 \end{figure}
 
 \subsection{Small-Vehicle Improvements and Discussion}
