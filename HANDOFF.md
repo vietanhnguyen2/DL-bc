@@ -206,6 +206,37 @@ kiểm chứng nếu test hiện tại đã được dùng để chọn hướng
 
 Quy tắc ghi: xem `AGENTS.md` mục 9 ("Cập nhật handoff sau mỗi việc"). Mới nhất ở trên cùng.
 
+### 2026-12-16 22:42 +0700 — Bổ sung đóng góp cốt lõi của cả 5 model trong Mục 4.2 (dựa trên ghi chú `Object_Detection/*/Theory.md`)
+- **Yêu cầu:** Nêu rõ điểm đột phá quan trọng nhất của từng model trong Mục 4.2 (đặc biệt Faster R-CNN, FCOS, RetinaNet dựa trên tài liệu `D:\Downloads\Computer_Vision_Final\Computer_Vision_Final\Object_Detection`), giải thích rõ vì sao phương án trước đó kém hiệu quả và cơ chế cốt lõi giải quyết vấn đề gì, đồng thời giữ độ dài gọn gàng.
+- **File đã sửa:** `main.tex` (Mục `4.2.1`–`4.2.5`, dòng 543–716), `main.pdf` (build lại, vẫn 26 trang).
+- **Nội dung đã cập nhật (đối chiếu cả `Theory.md` lẫn code `VehicleDetection`):**
+  - `4.2.1 Faster R-CNN`: làm rõ nút thắt Selective Search (chạy ngoài mạng, không học được) và đóng góp cốt lõi **RPN học được, dùng chung feature map + định nghĩa lại việc tìm box thành tinh chỉnh anchor cố định**, nối liền mạch với cơ chế gán nhãn 2 lần độc lập.
+  - `4.2.2 FCOS`: làm rõ hạn chế của anchor-based (nhiều siêu tham số scale/ratio/IoU, nhân bội prediction tại mỗi vị trí) và đóng góp cốt lõi **anchor-free dự đoán trực tiếp từng điểm trên FPN + gán nhãn phân tầng theo kích thước trước khi tính loss + nhánh centerness**.
+  - `4.2.3 RetinaNet`: nêu rõ vì sao one-stage trước đó thua two-stage là do **mất cân bằng foreground–background cực lớn** (two-stage né gián tiếp qua RPN + sampling cân bằng; còn cross-entropy thường và cả $\alpha$-weighted CE vẫn bị tổng gradient của hàng chục nghìn easy negative áp đảo vì không phân biệt easy vs hard negative), từ đó làm nổi bật đóng góp cốt lõi **Focal Loss** với hệ số điều biến $(1-p_*)^\gamma$ ($\alpha=0.25, \gamma=2$, prior bias $\pi=0.01$ khớp code `retinanet.py`).
+  - `4.2.4 DETR`: nêu rõ đóng góp cốt lõi **direct end-to-end set prediction** (self-attention toàn ảnh + Hungarian bipartite matching loại bỏ hoàn toàn anchor và NMS).
+  - `4.2.5 YOLO26m`: nêu rõ đóng góp cốt lõi **dual-head training (one-to-many + one-to-one) dưới Progressive Loss + STAL**, giữ tín hiệu giám sát dày khi train nhưng suy luận 1 lượt không cần NMS và hỗ trợ vật thể nhỏ.
+- **Kiểm tra:** Build đủ 4 lượt (`pdflatex → bibtex → pdflatex ×2`) trên MiKTeX 25.12: `RC=0`, 26 trang (không tăng trang), 0 lỗi, 0 citation/reference undefined, 0 Overfull `\hbox`; đã render soi trực quan trang 8–10 (PDF trang 9–11).
+- **Quyết định còn mở:** Giữ nguyên.
+- **Việc tiếp theo:** Người dùng xem lại toàn bộ Mục 4.2 trên `main.pdf`.
+
+### 2026-12-16 22:39 +0700 — Chi tiết hóa cơ chế gán nhãn 2 lần của Faster R-CNN (4.2.1) và gán nhãn phân tầng theo kích thước của FCOS (4.2.2)
+- **Yêu cầu:** Nói rõ Faster R-CNN phải gán nhãn 2 lần (RPN + RoI head) và FCOS gán nhãn riêng từng tầng FPN theo từng khoảng kích thước trước khi tính loss.
+- **File đã sửa:** `main.tex` (Mục `4.2.1 Faster R-CNN` và `4.2.2 FCOS`, dòng 543–605), `main.pdf` (build lại 26 trang).
+- **Nội dung đã bổ sung (đối chiếu trực tiếp với code `VehicleDetection`):**
+  - `4.2.1 Faster R-CNN`: tách rõ **lần gán nhãn 1 (RPN, class-agnostic)** trên anchor P2–P6 ($\mathrm{IoU} \ge 0.7$ dương + anchor IoU cao nhất mỗi GT, $<0.3$ nền, bỏ qua phần giữa; lấy mẫu tối đa 256 anchor, tối đa 50% dương để tính objectness + smooth L1) và **lần gán nhãn 2 (RoI head, class-specific)** trên proposal + GT ($\mathrm{IoU} \ge 0.5$ nhận nhãn lớp xe và target hồi quy, $<0.5$ là nền; lấy mẫu tối đa 512 RoI, tối đa 25% dương, RoIAlign $7\times7$ từ P2–P5).
+  - `4.2.2 FCOS`: nêu rõ trước khi tính loss, mỗi tầng $P_k$ (stride $s_k$) chỉ gán các GT có $\max(\ell,t,r,b)$ nằm trong khoảng kích thước riêng của tầng đó — $(0,64)$, $(64,128)$, $(128,256)$, $(256,512)$, $(512,\infty)$ pixel tương ứng cho P3–P7 — kết hợp center sampling bán kính $1.5\,s_k$ và ưu tiên box diện tích nhỏ nhất khi chồng lấn; chỉ sau bước gán nhãn phân tầng này mới tính focal loss, BCE centerness và centerness-weighted GIoU loss.
+- **Kiểm tra:** Build đủ 4 lượt (`pdflatex → bibtex → pdflatex ×2`) trên MiKTeX 25.12: `RC=0`, 26 trang, 0 lỗi, 0 citation/reference undefined, 0 Overfull `\hbox`; đã render kiểm tra trực quan trang 8–9 (PDF trang 9–10).
+- **Quyết định còn mở:** Giữ nguyên.
+- **Việc tiếp theo:** Người dùng xem lại Mục 4.2 trên `main.pdf`.
+
+### 2026-12-16 22:36 +0700 — Làm rõ vai trò của finest stride và receptive field trong Mục 4.2 (`Detectors`)
+- **Yêu cầu:** Giải thích chi tiết hơn ngay tại Mục 4.2 (trước `Table~\ref{tab:detectors}`) về lý do stride nhỏ có thể tốt hơn cho vật thể nhỏ và nói rõ vai trò của receptive field.
+- **File đã sửa:** `main.tex` (Mục 4.2 `Detectors`, dòng 491–515), `main.pdf` (build lại 25 trang).
+- **Nội dung đã bổ sung:** Thêm đoạn phân tích rõ (1) mật độ lấy mẫu không gian theo stride $s$ ($1$ vị trí đặc trưng cho mỗi $s \times s$ pixel), (2) receptive field nhỏ hơn ở tầng nông giúp bám sát vật thể nhỏ thay vì bị trộn lẫn với nền đường/xe lân cận, trong khi nhánh top-down của FPN / bidirectional neck của YOLO26m bổ sung ngữ cảnh từ các tầng sâu có receptive field lớn, (3) trường hợp ngược lại ở stride 32 ($C_5$ của DETR) có lưới thưa + receptive field rộng dễ làm mờ xe nhỏ $<32^2$ px, và (4) đánh đổi chi phí tính toán/bộ nhớ (giảm nửa stride tăng 4 lần số điểm không gian) cùng lưu ý stride không phải yếu tố quyết định duy nhất (liên kết tới Mục 5.7).
+- **Kiểm tra:** Build đủ 4 lượt (`pdflatex → bibtex → pdflatex ×2`) trên MiKTeX 25.12: `RC=0`, 25 trang, 0 lỗi, 0 citation/reference undefined, 0 Overfull `\hbox`; đã render kiểm tra trực quan trang 7–8 (PDF trang 8–9).
+- **Quyết định còn mở:** Giữ nguyên.
+- **Việc tiếp theo:** Người dùng xem lại Mục 4.2 trên `main.pdf`.
+
 ### 2026-12-16 22:22 +0700 — Rà soát toàn bộ báo cáo, bổ sung đủ 5 detector (gồm RetinaNet) và đồng bộ thứ tự/số liệu 5 model
 - **Yêu cầu:** Kiểm tra toàn bộ báo cáo để mọi bảng/mục nhắc đến bộ detector đều có đủ cả 5 model (`Faster R-CNN`, `FCOS`, `RetinaNet`, `DETR`, `YOLO26m`), nhất là các phần đầu (như Table 1 thiếu RetinaNet), chỉ giữ nguyên 4 model (không có DETR) cho phần SoICT v2 camera-disjoint (Mục 5.3.2) và phần cải tiến xe nhỏ (Mục 5.5).
 - **File đã sửa:** `main.tex`, `main.pdf`.

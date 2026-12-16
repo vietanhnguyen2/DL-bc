@@ -494,8 +494,25 @@ evaluator; network, target assignment, loss and post-processing are detector-spe
 R-CNN refines candidate regions, RetinaNet refines anchor boxes, FCOS and YOLO26m predict
 from feature-map locations, and DETR predicts from learned queries. Faster R-CNN, FCOS and
 RetinaNet use a feature pyramid network (FPN) \cite{Lin2017FPN}, whose top-down pathway adds
-semantically strong coarse features to finer ones. A pyramid level $P_k$ has one location per
-$2^k$ input pixels, so the finest stride bounds how densely a small vehicle is sampled.
+semantically strong coarse features to finer ones.
+
+The finest feature stride in Table~\ref{tab:detectors} directly affects small-vehicle
+detection through both spatial sampling density and receptive field size. A feature map at
+stride $s$ (such as pyramid level $P_k$ with $s = 2^k$) places one feature location per
+$s \times s$ input pixels. A smaller stride therefore samples small vehicles (area $< 32^2$
+pixels) across more grid locations, preserving finer boundary and localisation cues, while its
+shallower backbone features have a smaller receptive field that aligns more closely with a
+small vehicle rather than averaging it with surrounding road or neighbouring cars. Because
+shallow maps alone carry weaker semantics, the top-down pathway of FPN \cite{Lin2017FPN} (and
+the bidirectional neck of YOLO26m) injects high-level context from deeper,
+large-receptive-field levels into these finer-stride maps. Conversely, a coarse single-scale
+map such as DETR's stride-32 $C_5$ combines sparse spatial sampling with a wide receptive
+field, so a distant vehicle spans at most one feature cell and can be overwhelmed by
+background context. Using a smaller finest stride can thus improve small-vehicle detection,
+though at higher computational and memory cost (halving the stride quadruples the number of
+spatial locations) and without guaranteeing higher accuracy on its own, since label
+assignment, anchor geometry and training recipe also strongly influence small-object recall
+(Section~\ref{sec:discussion}).
 
 \begin{table}[!htbp]
   \centering
@@ -525,14 +542,28 @@ $2^k$ input pixels, so the finest stride bounds how densely a small vehicle is s
 
 \subsubsection{Faster R-CNN}
 
-The region proposal network (RPN) places anchors at every location of FPN levels P2--P6 and
-predicts an objectness score and four box offsets per anchor; anchors are labelled positive
-or negative by IoU with the ground truth, and proposals are filtered by NMS
-(Figure~\ref{fig:fasterrcnn}) \cite{Ren2015FasterRCNN}. Each proposal is assigned to one of
-P2--P5 by size, and RoIAlign \cite{He2017MaskRCNN} samples a $7\times7$ feature grid from it.
-A two-layer head predicts class probabilities, including background, and class-specific box
-refinements, followed by class-wise NMS. The stride-4 P2 map gives small vehicles the finest
-features of the five detectors, but a vehicle can only be detected if the RPN proposes it.
+Earlier two-stage detectors relied on external, non-learnable proposal generators (such as
+Selective Search) that remained a speed bottleneck even after convolutional features were
+shared across regions. Faster R-CNN~\cite{Ren2015FasterRCNN} eliminates this bottleneck with a
+learnable Region Proposal Network (RPN) that shares convolutional features with the detection
+head and reframes box discovery as refining fixed reference anchors rather than regressing
+regions from scratch (Figure~\ref{fig:fasterrcnn}).
+
+Because the network has two distinct stages, training performs target assignment \emph{twice}
+independently. In the first stage (class-agnostic), the RPN places anchors across FPN levels
+P2--P6 (base sizes 32--512 pixels, aspect ratios $\{0.5, 1.0, 2.0\}$) and predicts objectness
+and four box offsets per anchor: anchors with $\mathrm{IoU} \ge 0.7$ to any ground-truth box
+(plus the highest-IoU anchor per box) are positive, those below 0.3 are background and those in
+between are ignored; up to 256 anchors per image (at most 50\% positive) are sampled for RPN
+objectness and smooth L1 losses, and top decoded proposals are filtered by NMS. In the second
+stage (class-specific), proposals (augmented with ground-truth boxes during training) undergo a
+second assignment: candidates with $\mathrm{IoU} \ge 0.5$ receive the matched vehicle class and
+box-refinement target, while those below 0.5 are background. Up to 512 RoIs per image (at most
+25\% positive) are sampled, routed to P2--P5 by box size, pooled to $7\times7$ via
+RoIAlign~\cite{He2017MaskRCNN}, and passed to a two-FC head trained with cross-entropy and
+smooth L1 losses (followed by class-wise NMS at inference). The stride-4 P2 map gives small
+vehicles the finest features of the five detectors, but a vehicle can only be detected if the
+RPN proposes it.
 
 \begin{figure}[!htbp]
   \centering
@@ -544,19 +575,31 @@ features of the five detectors, but a vehicle can only be detected if the RPN pr
 
 \subsubsection{FCOS}
 
-At every location $(x,y)$ of P3--P7, FCOS \cite{Tian2019FCOS} predicts class scores, a
-centerness score and the distances to the four sides of a box $(x_1,y_1,x_2,y_2)$
-(Figure~\ref{fig:fcos}):
+Anchor-based detectors depend on hand-crafted anchor scales, aspect ratios and IoU matching
+thresholds that must be tuned to object shapes and multiply predictions at every spatial
+location. FCOS~\cite{Tian2019FCOS} removes anchor boxes altogether by formulating detection as
+per-location dense prediction across FPN levels P3--P7 (strides 8--128), pairing
+scale-partitioned pyramid assignment with a lightweight centerness branch that suppresses
+low-quality boxes predicted far from object centres (Figure~\ref{fig:fcos}):
 \begin{equation}
   (\ell,t,r,b) = (x-x_1,\ y-y_1,\ x_2-x,\ y_2-y), \qquad
   c^* = \sqrt{\frac{\min(\ell,r)}{\max(\ell,r)}\,\frac{\min(t,b)}{\max(t,b)}}.
 \end{equation}
-Each level handles a range of box sizes. A location is positive only if it lies in the central
-region of a box assigned to its level, and the smallest box wins when several overlap.
-Training uses focal loss for classes, binary cross-entropy for centerness and
-centerness-weighted GIoU loss for boxes. Inference ranks boxes by the geometric mean of class
-and centerness scores before class-wise NMS. On the stride-8 P3 grid, which locations can
-supervise a very small box depends on where the box falls relative to the grid.
+
+Before computing the loss, FCOS assigns targets independently at each pyramid level so that
+every level handles a distinct object size range. A location $(x,y)$ on level $P_k$ (stride
+$s_k$) can match a ground-truth box only if $\max(\ell,t,r,b)$ falls within that level's
+regression range---$(0,64)$, $(64,128)$, $(128,256)$, $(256,512)$ and $(512,\infty)$ pixels for
+P3 through P7, respectively---so finer levels supervise small vehicles and coarser levels
+supervise larger ones. Within that size range, a location is positive only if it lies inside
+the box's central sampling window (radius $1.5\,s_k$ around the centre, clipped to the box);
+when multiple valid boxes overlap, the smallest-area box wins, and all other locations on that
+level are labelled background. Only after this per-level assignment are the losses computed:
+focal loss for classification across all valid locations, and binary cross-entropy for
+centerness plus centerness-weighted GIoU loss on positives. Inference ranks detections by the
+geometric mean of class and centerness scores before class-wise NMS. Because P3 supervises
+small vehicles on a stride-8 grid under a $1.5\,s_3$ central window, how many positive points
+cover a very small box depends strongly on its grid alignment.
 
 \begin{figure}[!htbp]
   \centering
@@ -568,19 +611,31 @@ supervise a very small box depends on where the box falls relative to the grid.
 
 \subsubsection{RetinaNet}
 
-RetinaNet \cite{Lin2017Focal} shares the backbone and P3--P7 levels of FCOS but predicts from
-nine anchors per location (three scales $\times$ three aspect ratios). Anchors with IoU of at
-least 0.5 to a ground-truth box are foreground, those below 0.4 background, and those in
-between are ignored; the best-matching anchor of each box is kept positive. Focal loss
-down-weights the many easy background anchors,
+Before RetinaNet~\cite{Lin2017Focal}, dense one-stage detectors trailed two-stage models in
+accuracy. RetinaNet showed that the main cause was not the absence of region proposals, but
+\emph{extreme foreground--background class imbalance} across tens of thousands of dense anchors
+during training. Two-stage detectors sidestep this imbalance indirectly because the RPN
+discards most easy background regions and the second stage samples a balanced minibatch; in a
+dense one-stage detector, standard cross-entropy---and even $\alpha$-weighted cross-entropy,
+which rebalances positives against negatives without separating easy negatives from hard
+ones---remains overwhelmed by the cumulative gradient of vast numbers of easy background
+anchors. RetinaNet's key contribution is \emph{Focal Loss}, which adds a modulating factor
+$(1-p_*)^\gamma$ to suppress well-classified easy anchors ($p_* \to 1$) and focus training on
+hard, misclassified examples:
 \begin{equation}
   \operatorname{FL}(p_*) = -\alpha_*(1-p_*)^\gamma\log p_*,
 \end{equation}
-where $p_*$ is the predicted probability of the correct label and $\alpha_*$ its class weight.
-Boxes are regressed with smooth L1 loss and filtered by class-wise NMS.
-Figure~\ref{fig:dense-box-geometry} contrasts the two dense parameterisations: a small vehicle
-is supervised in RetinaNet only if an anchor overlaps it enough, and in FCOS only if a grid
-location falls inside it.
+where $p_*$ is the predicted probability of the true label ($\alpha = 0.25$, $\gamma = 2$),
+paired with a small initial foreground prior bias ($\pi = 0.01$) to keep early updates stable.
+
+Sharing the ResNet-50 backbone and P3--P7 FPN of FCOS, RetinaNet places nine anchors per
+location (three scales $\times$ three aspect ratios): anchors with $\mathrm{IoU} \ge 0.5$ (plus
+the best-matching anchor of each ground-truth box) are foreground, those below 0.4 are
+background and those in between are ignored. Classification uses Focal Loss across all
+non-ignored anchors, while positive anchors regress normalised box offsets with smooth L1 loss
+followed by class-wise NMS at inference. Figure~\ref{fig:dense-box-geometry} contrasts the two
+dense parameterisations: a small vehicle is supervised in RetinaNet only if an anchor overlaps
+it enough, and in FCOS only if a grid location falls inside it.
 
 \begin{figure}[!htbp]
   \centering
@@ -616,19 +671,23 @@ location falls inside it.
 
 \subsubsection{DETR}
 
-DETR \cite{Carion2020DETR} flattens a stride-32 ResNet-50 feature map into tokens with
-positional encodings, and a six-layer transformer encoder relates them across the image. A
-six-layer decoder turns 100 learned queries into one class distribution, including a
-no-object class, and one normalised box each (Figure~\ref{fig:detr}). Training matches queries
-to objects with the Hungarian algorithm under the cost
+Unlike CNN detectors that depend on hand-crafted anchors, heuristic IoU matching and
+non-maximum suppression (NMS), DETR~\cite{Carion2020DETR} reformulates detection as direct
+end-to-end set prediction: global transformer attention reasons over the whole image while
+bipartite matching enforces unique one-to-one predictions, removing both anchors and NMS.
+Specifically, DETR flattens a stride-32 ResNet-50 feature map into tokens with positional
+encodings, relates them through a six-layer encoder, and uses a six-layer decoder to map 100
+learned queries into one class distribution (including no-object) and one normalised box each
+(Figure~\ref{fig:detr}). Training matches queries to ground-truth objects via the Hungarian
+algorithm under the cost
 \begin{equation}
   C_{ij} = -\lambda_{\mathrm{cls}}\hat p_i(c_j^*)
            +\lambda_1\lVert\hat b_i-b_j^*\rVert_1
            -\lambda_{\mathrm{G}}\operatorname{GIoU}(\hat b_i,b_j^*),
 \end{equation}
-applies class and box losses to matched queries and the no-object target to the rest, with
-auxiliary losses at every decoder layer. Inference keeps queries above the score threshold
-without NMS. Its stride-32 map is the coarsest of the five detectors.
+applying class and box losses to matched queries and the no-object target to the rest, with
+auxiliary losses at every decoder layer. Inference simply thresholds query scores without NMS,
+though its single stride-32 map is the coarsest of the five detectors.
 
 \begin{figure}[!htbp]
   \centering
@@ -640,15 +699,18 @@ without NMS. Its stride-32 map is the coarsest of the five detectors.
 
 \subsubsection{YOLO26m}
 
-YOLO26m \cite{Jocher2026YOLO26} extracts features at strides 8, 16 and 32 and fuses them
-with a top-down and bottom-up neck. Two heads predict class logits and four point-to-edge
-distances at every location (Figure~\ref{fig:yolo}): a one-to-many head that assigns several
-positive locations per object and a one-to-one head that assigns at most one. Both rank
-candidate locations by class confidence and box quality. The small-target-aware assignment
-widens any box side shorter than 16 pixels to 16 pixels when selecting candidates, while
-regression still uses the original box. Progressive Loss lowers the weight of the one-to-many
-head from 0.8 to 0.1 during training. Inference runs only the one-to-one head and keeps the
-top-scoring boxes without NMS.
+Conventional single-pass YOLO detectors rely on NMS post-processing, whereas training a purely
+one-to-one head from scratch sacrifices dense supervision signal. YOLO26m~\cite{Jocher2026YOLO26}
+bridges rich training supervision and fast NMS-free inference through dual-head training
+controlled by Progressive Loss, together with small-target-aware label assignment (STAL). Its
+backbone and bidirectional neck fuse features at strides 8, 16 and 32 and feed two dense
+anchor-free heads predicting class logits and four edge distances at every location
+(Figure~\ref{fig:yolo}): a one-to-many head that assigns several positive locations per object
+and a one-to-one head that assigns at most one, both ranking candidates by class confidence and
+box quality. During candidate selection, STAL widens any ground-truth box side shorter than 16
+pixels to 16 pixels so tiny vehicles still receive positive matches, while regression targets
+retain the true box. Progressive Loss anneals the one-to-many head weight from 0.8 to 0.1
+during training, and inference runs only the one-to-one head with top-$k$ filtering and no NMS.
 
 \begin{figure}[!htbp]
   \centering
