@@ -1,0 +1,78 @@
+{
+  "description": "Detector latency in ms per image, batch 1, FP32, image on GPU, JPEG decoding excluded. 'condition' says whether a row is comparable with the Tesla T4 reference rows. Conditions: t4 = Tesla T4 with GPU or no NMS; t4_cpu_nms = Tesla T4 with NMS on the CPU; other_gpu = RTX PRO 6000.",
+  "source": "Kaggle T4 summary.json 2026-12-14; DETR from benchmark_detr_20261216_071401 (RTX PRO 6000 Blackwell)",
+  "ua_detrac": {
+    "Faster R-CNN": {
+      "p50": 96.1192,
+      "p95": 100.8876,
+      "p99": 103.3478,
+      "ap": 44.99865,
+      "condition": "t4"
+    },
+    "FCOS": {
+      "p50": 124.2145,
+      "p95": 136.0808,
+      "p99": 142.1177,
+      "ap": 45.69028,
+      "condition": "t4_cpu_nms"
+    },
+    "RetinaNet": {
+      "p50": 107.1648,
+      "p95": 113.6825,
+      "p99": 118.7828,
+      "ap": 44.14786,
+      "condition": "t4_cpu_nms"
+    },
+    "YOLO26m": {
+      "p50": 41.2163,
+      "p95": 43.605,
+      "p99": 44.9112,
+      "ap": 40.27959,
+      "condition": "t4"
+    },
+    "DETR": {
+      "p50": 22.1809,
+      "p95": 23.2844,
+      "p99": 23.4876,
+      "ap": 11.897868,
+      "condition": "other_gpu"
+    }
+  },
+  "soict_v1": {
+    "Faster R-CNN": {
+      "p50": 160.7627,
+      "p95": 167.773,
+      "p99": 170.8616,
+      "ap": 58.5456,
+      "condition": "t4"
+    },
+    "FCOS": {
+      "p50": 198.6529,
+      "p95": 211.383,
+      "p99": 225.9849,
+      "ap": 59.97359,
+      "condition": "t4_cpu_nms"
+    },
+    "RetinaNet": {
+      "p50": 185.8381,
+      "p95": 206.0644,
+      "p99": 241.5806,
+      "ap": 58.92449,
+      "condition": "t4_cpu_nms"
+    },
+    "YOLO26m": {
+      "p50": 72.5013,
+      "p95": 79.1194,
+      "p99": 81.2183,
+      "ap": 61.46494,
+      "condition": "t4"
+    },
+    "DETR": {
+      "p50": 26.1385,
+      "p95": 27.6398,
+      "p99": 27.7686,
+      "ap": 44.960635,
+      "condition": "other_gpu"
+    }
+  }
+}

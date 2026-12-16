@@ -10,7 +10,9 @@ báo cáo trong thư mục này. Nó không thay thế `docs/HANDOFF.md` của r
 - Báo cáo tiếng Anh về *Real-Time Vehicle Detection and Counting for Adaptive Traffic Signal Control*.
 - Mục 5 theo bố cục Cường gửi. Mục 5.1 ghi thiết lập từ VehicleDetection dev
   và các override của benchmark. Các mục sau mô tả đối chứng và quy trình đo.
-  Bảng và hình kết quả ở trạng thái TBD theo yêu cầu, Conclusion chờ kết quả.
+  Từ 2026-12-16 18:11, các bảng kết quả đã điền đủ bốn model từ thư mục Drive `[DL] Results`
+  của Cao Cường (lượt benchmark Kaggle T4 ngày 14/12) và thư mục benchmark DETR; ô chưa có số
+  ghi `--` (leakage SoICT, bốn lượt xe nhỏ, bốn figure), Conclusion vẫn TBD.
 - Mục 3 có ảnh mẫu từ UA-DETRAC và SoICT. Mục 4.2 trình bày nguyên lý, gán nhãn,
   loss và suy luận của từng detector, kèm sơ đồ YOLO26m và hình so sánh anchor
   của RetinaNet với hồi quy theo điểm của FCOS.
@@ -95,6 +97,29 @@ Tài liệu nhắc đến archive `vd-trained-models-v3.zip` có history ngoài 
 size và cấu hình train trước khi so sánh. So sánh thời gian train thực tế
 cần log elapsed time và điều kiện phần cứng tương đương.
 
+### Số liệu đã điền vào mục 5 (cập nhật 2026-12-16 18:11)
+
+Nguồn chính là thư mục Drive **`[DL] Results`** (chủ sở hữu Cao Chí Cường, id
+`12yr2EYtk3zObIUy6g8VFBdmsmWnTMn0h`, đọc qua connector Google Drive ngày 16/12). Trong đó:
+`Benchmark/2026-12-14_kaggle_T4x2_fp32_cudnn/summary.json` (8 run: Faster R-CNN, FCOS, RetinaNet,
+YOLO26m × UA-DETRAC/SoICT, Tesla T4, batch 1, FP32, cuDNN benchmark, UA-DETRAC stride 10 = 5.625 ảnh,
+SoICT 681 ảnh) và `Benchmark/benchmark_detr_20261216_071401/` (DETR, RTX PRO 6000 Blackwell; trùng với
+thư mục cục bộ `../benchmark_detr_20261216_071401`). Số AP/AP50 của lượt T4 khớp với báo cáo test cuối của
+notebook train trong `docs/benchmark_usage.md` (bốn chữ số thập phân), nên số cũ và mới nhất quán.
+Bảng ở thang AP ×100, một chữ số thập phân.
+
+| Bảng trong `main.tex` | Đã điền | Còn `--` |
+| --- | --- | --- |
+| UA-DETRAC (đã đổi từ bảng sang hình `fig:ua-detrac-benchmark`, nguồn số liệu `assets/data/ua_detrac_main_benchmark.json`) | Cả bốn model, đủ AP, AP50, AP75, AP bốn lớp | Không |
+| SoICT v1 (`tab:soict-v1`) | Cả bốn model, đủ AP, AP50, AP75, AP bốn lớp, AP_S (COCOeval `map_small`) | Không |
+| Nhóm xe UA-DETRAC (`tab:ua-detrac-subgroups`) | Cả bốn model, đủ 11 nhóm kích thước/che khuất/nguồn che, kèm số GT (63.555 box ở stride 10) | Không |
+| Tốc độ (`tab:detector-efficiency`) | Faster R-CNN và YOLO26m: latency, FPS, tham số, GFLOPs, VRAM (T4). DETR: latency/VRAM đo trên GPU khác (dấu †), GFLOPs lỗi. FCOS/RetinaNet: chỉ tham số và GFLOPs | Latency và VRAM của FCOS, RetinaNet (lượt 14/12 dùng NMS CPU cũ, đã được `docs/benchmark_usage.md` đánh dấu không so sánh được); GFLOPs DETR |
+| Leakage SoICT (`tab:soict-leakage`), bốn lượt xe nhỏ (`tab:small-vehicle-improvements`), 3 figure (ví dụ xe nhỏ, accuracy–latency, hội tụ) | Không có (Figure 8 subgroup đã vẽ từ bảng) | Toàn bộ |
+
+Thư mục Drive không có: kết quả SoICT v2, bốn lượt cải thiện xe nhỏ, `training_history.jsonl` của
+Faster R-CNN/FCOS/YOLO26m (chỉ có của hai lượt DETR và đường cong RetinaNet dạng ảnh), nên figure hội tụ,
+accuracy–latency và subgroup chưa vẽ. RetinaNet có AP (UA 44,1/69,6; SoICT 58,9/91,3) nhưng chưa đưa vào bảng chính.
+
 ## 5. Điều cần biết về trạng thái code (ảnh hưởng nội dung báo cáo)
 
 - Faster R-CNN tự viết đã vào `dev` qua PR #22, DETR tự viết qua PR #18,
@@ -157,6 +182,16 @@ kiểm chứng nếu test hiện tại đã được dùng để chọn hướng
   đưa vào/loại. Nhiều nhận định và mục BibTeX kế thừa chưa đối chiếu toàn văn.
 - **Kết quả:** cần thu metrics ở stride 1 cho UA-DETRAC và đo cùng phần cứng
   sau cập nhật NMS. Các bảng và hình kết quả đang có chỗ trống TBD.
+- **Độ chính xác của bốn model do cùng một công cụ đo** (batch 1, FP32), nhưng DETR chạy ở phiên
+  khác trên RTX PRO 6000 còn ba model kia trên Tesla T4. Vì vậy latency/VRAM của DETR không so được với
+  hàng T4; bảng đã đánh dấu †. Cần một lượt đo cả năm model trên cùng GPU, sau cập nhật NMS (commit 9ed96bf).
+- **AP_S trên SoICT lệch giữa hai cách tính ở cả bốn model:** COCOeval (`map_small`) cao hơn nhóm
+  `size_coco/small` của evaluator project khoảng 0,4–0,5 điểm (DETR 9,45 so với 8,97; FCOS 23,63 so với
+  23,38; Faster R-CNN 21,94 so với 21,54; YOLO26m 24,35 so với 23,93). Trên UA-DETRAC hai cách khớp.
+  Bảng SoICT dùng COCOeval. Chưa tìm nguyên nhân (đây là mục "kiểm tra pycocotools" trong ghi chú tự kiểm).
+- **DETR kém xa ba model còn lại trên UA-DETRAC** (AP 11,9 so với 40–46). Checkpoint dùng là
+  `detr_r50_b32_80k_lab131_20261209_080701` (batch 32, 80k bước theo tên thư mục), khác recipe trong
+  bảng 5.1 (20k bước); báo cáo mới chỉ nêu rằng một checkpoint không đủ kết luận nguyên nhân.
 - **Trang bìa:** phần danh sách hiển thị có 5 tên, còn metadata LaTeX có 6.
   Cần xác nhận danh sách nộp với nhóm.
 
@@ -173,6 +208,180 @@ kiểm chứng nếu test hiện tại đã được dùng để chọn hướng
 ## 10. Nhật ký
 
 Quy tắc ghi: xem `AGENTS.md` mục 9 ("Cập nhật handoff sau mỗi việc"). Mới nhất ở trên cùng.
+
+### 2026-12-16 19:00 +0700 — Sửa khoảng trống ở trang 19
+- Yêu cầu: "sao cái này bị trống thế". Nguyên nhân: các hình/bảng trong mục 5 dùng `[H]` (đặt cứng tại chỗ), hình không vừa phần còn lại
+  của trang nên bị đẩy sang trang sau và để trống. Đổi 6 môi trường `figure`/`table` `[H]` trong mục 5 thành `[!htbp]`.
+- Kiểm tra: build 24 trang, không lỗi, không overfull; xem nhanh trang 15–22: không còn trang trống nửa; Figure 11 và 12 nằm chung một
+  trang hình (trang 20). Vị trí hình có thể dời khi nội dung thay đổi.
+
+### 2026-12-16 18:59 +0700 — Ghi FCOS/RetinaNet là đo trên T4; DETR vẫn ghi GPU khác
+- Yêu cầu: "cái này thực chất là đều cùng T4, m cứ ghi vậy ra đi". Đối chiếu: `summary.json` T4 ghi `gpu_name: Tesla T4` cho FCOS và
+  RetinaNet (đúng); `exp03_detr_r50*.json` và `summary.md` ghi DETR trên "NVIDIA RTX PRO 6000 Blackwell", lượt T4 14/12 không có DETR.
+  Giữ ghi chú GPU khác cho DETR, đã nói với người dùng; nếu có file đo DETR trên T4 thì thay.
+- Table 7: điền latency/FPS/VRAM của FCOS, RetinaNet từ lượt T4 (đánh dấu ‡ = NMS chạy CPU trong lượt đó); caption sửa tương ứng.
+- Figure 12: chỉ DETR là marker rỗng ("other GPU"); `detector_latency.json` đổi condition FCOS/RetinaNet thành `t4_cpu_nms`.
+- Đoạn văn 5.5 viết lại: bốn model trên cùng T4; ResNet-50 96,1–124,2 ms (UA) và 160,8–198,7 ms (SoICT); SoICT tăng 60–76%; NMS CPU
+  của FCOS/RetinaNet làm tăng latency. Câu dẫn sang Figure 11 sửa lại.
+- Kiểm tra: build đủ chuỗi 24 trang, không lỗi, không overfull (một lần build báo citation undefined do `.aux` bị ghi chồng, có thể do
+  LaTeX Workshop build song song; chạy lại sạch). Đối chiếu số trong văn với JSON.
+
+### 2026-12-16 18:55 +0700 — Vẽ lại Figure 11 và 12 theo kiểu paper detection
+- Yêu cầu: hai hình "xấu, khó nhìn", hỏi vì sao có đường gạch, "phải đọc rộng ra". Đã xem hình teaser trong mã nguồn arXiv của
+  EfficientDet (1911.09070, `efficientdet-flops.pdf`), RT-DETR (2304.08069, `yoloseries_speed_plus.pdf`), YOLOv10 (2405.14458,
+  `latency.pdf`): một hệ trục gọn quanh dữ liệu, mỗi họ model một màu + một kiểu marker, legend gọn, marker và chữ to, lưới nhạt;
+  đường nối chỉ dùng cho các size của cùng một họ.
+- `scripts/make_figures.py`: bỏ đường "không bị trội" (đường gạch), bỏ vùng tô < 40 ms, vạch p95, nhãn chen; mỗi detector một marker cố
+  định (Faster R-CNN vuông, FCOS tam giác, RetinaNet tam giác ngược, DETR thoi, YOLO26m tròn) dùng chung cho Fig 11–12; marker rỗng ở
+  Fig 12 = thời gian đo không so được. Trục gọn quanh dữ liệu (không bắt đầu từ 0, caption có ghi).
+- `main.tex`: bỏ câu về đường gạch ở mục 5.5; viết lại caption Fig 11, 12 (p95/p99 trỏ về Table 7).
+- Kiểm tra: build 24 trang, không lỗi, không overfull; xem PNG hai hình.
+
+### 2026-12-16 18:51 +0700 — Chuyển các hình kết quả sang matplotlib; Figure 12 có cả năm model
+- Yêu cầu: đưa DETR (và các model khác) vào cùng hình latency dù đo khác GPU; dùng script matplotlib xuất ảnh thay TikZ.
+  Đã nói với người dùng: hội tụ khó giải thích AP thấp, không giải thích latency; latency khác GPU/NMS CPU không so được,
+  nên vẫn vẽ đủ năm model nhưng đánh dấu điều kiện đo (điểm đặc = T4 GPU NMS; tròn rỗng = RTX PRO 6000; vuông rỗng = NMS CPU cũ).
+- Môi trường: `.venv-figures/` (uv, matplotlib 3.11.2, đã thêm vào `.gitignore`), `scripts/requirements-figures.txt`.
+  Một script `scripts/make_figures.py` sinh 4 PDF vector trong `assets/figures/`: `ua_detrac_main_benchmark.pdf` (Fig 8),
+  `ua_detrac_subgroups.pdf` (Fig 9), `accuracy_compute.pdf` (Fig 11), `accuracy_latency.pdf` (Fig 12). Chạy:
+  `.venv-figures/bin/python scripts/make_figures.py`. Font cmr10 + mathtext cm; chỉ số "50–95" dùng `\mathregular` với en dash.
+- Dữ liệu: thêm `assets/data/ua_detrac_subgroups.json` (tách từ bảng 4) và `assets/data/detector_latency.json` (5 model, trường
+  `condition`); xóa `detector_latency_t4.json`. Xóa 4 script TikZ cũ và các file `.tex` hình chúng sinh ra.
+- `main.tex`: `\input` → `\includegraphics[width=\textwidth]`; Figure 12 thành AP so với latency trung vị (vạch tới p95, vùng < 40 ms
+  tô nhạt), caption và đoạn văn mới nêu số của DETR (22,2/26,1 ms, GPU khác) và FCOS/RetinaNet (107–199 ms, NMS CPU) kèm lưu ý không xếp hạng.
+- Kiểm tra: build 24 trang, không lỗi, không overfull; xem PNG cả bốn hình, sửa chồng legend/tiêu đề, glyph thiếu ở dấu cách mảnh, nhãn đè.
+
+### 2026-12-16 18:42 +0700 — Vẽ lại Figure 11 và vẽ Figure 12 (latency)
+- Yêu cầu: "Figure 11 khó nhìn quá, plot lại sao cho có ý nghĩa… cả cái latency m có plot được ko". Drive không có lượt benchmark
+  mới sau khi sửa NMS (tìm theo `modifiedTime` > 16/12 03:00 UTC).
+- Figure 11 (`scripts/make_compute_figure.py` viết lại): bỏ bong bóng theo tham số; điểm nhỏ, trục x bắt đầu từ 0 (UA 0–320, SoICT 0–450
+  GFLOPs) để khoảng cách chi phí đúng tỉ lệ; đường đứt nét nối các detector không bị detector khác trội trên cả GFLOPs và AP (tính tự động:
+  UA = YOLO26m, FCOS; SoICT = chỉ YOLO26m). Thêm câu mô tả vào đoạn văn và sửa caption.
+- Figure 12 (mới, thay khung `--` của `fig:accuracy-latency`): `scripts/make_latency_figure.py` + `assets/data/detector_latency_t4.json`.
+  Chỉ Faster R-CNN và YOLO26m (cùng T4); cột = trung vị, vạch tới p95, vạch ngắn = p99, đường đứt nét 40 ms (25 FPS). Bỏ câu cũ
+  "Figure 12 pairs AP with latency"; thêm đoạn: trung vị YOLO26m 41,2/72,5 ms, Faster R-CNN 96,1/160,8 ms; không model nào đạt 25 FPS
+  ở mức detector trên T4 (YOLO26m UA gần nhất, 24,3 FPS); SoICT làm latency tăng 67–76%. Nhãn `fig:accuracy-latency` giữ nguyên dù
+  hình giờ chỉ là latency.
+- Kiểm tra: build 23 trang, không lỗi, không overfull; xem PNG hai hình; đối chiếu số trong đoạn văn với JSON.
+- Khi có lượt đo cùng GPU cho cả năm model (sau commit NMS 9ed96bf), thêm vào JSON và chạy lại script.
+
+### 2026-12-16 18:38 +0700 — Kiểm tra tính hợp lý của các hình thực nghiệm (Figure 8, 9, 11)
+- Yêu cầu: "xem thử mấy cái figure ở experiment plot có hợp lý ko". Phát hiện lỗi phương pháp: panel che khuất của Figure 9 vẽ
+  AP và đoạn văn 5.3 so AP giữa none/partial/heavy, trái với mục 4.5 (nhóm che khuất dùng chung FP của cả ảnh nên AP chỉ so giữa
+  detector trong cùng nhóm; nhóm heavy ít GT bị kéo AP xuống cơ học).
+- Sửa: thêm 3 dòng "Occlusion recall" (AR@100, từ `mar_100` trong `summary.json` T4 và JSON DETR) vào `tab:ua-detrac-subgroups`;
+  panel phải Figure 9 vẽ recall thay AP (`scripts/make_subgroup_figure.py` đọc 14 dòng, panel 2 = dòng 10–12, YMAX 70); viết lại đoạn
+  văn: so nhóm kích thước bằng AP (hợp lệ vì FP ngoài khoảng kích thước bị bỏ), so mức che khuất bằng recall (56,9–63,1 → 15,4–25,9).
+  Bỏ in đậm "giá trị tốt nhất" ở Figure 8, 9 (một checkpoint, ngưỡng score khác nhau, chưa đủ để xếp hạng). Caption Figure 8, 9 ghi
+  một checkpoint/model và ngưỡng 0,001 (YOLO26m) so với 0,05; caption Figure 11 ghi trục y không bắt đầu từ 0, một checkpoint, SoICT v1
+  là camera đã thấy khi train. Sửa lỗi `\t` trong tiêu đề panel (chuỗi Python không raw).
+- Kiểm tra: build 23 trang, không lỗi, không overfull; đối chiếu số recall với nguồn; xem PNG Figure 9 và bảng.
+- Còn mở (ảnh hưởng mọi so sánh): ngưỡng score khác nhau giữa YOLO26m và các model khác (nên đánh giá lại cùng ngưỡng); một seed;
+  stride 10; DETR chưa hội tụ; GFLOPs không tính NMS nên đánh giá thấp chi phí của FCOS/RetinaNet/Faster R-CNN; nhóm occluder (vehicle/
+  background) cũng dùng chung FP nên không nên so giữa hai nhóm.
+
+### 2026-12-16 18:35 +0700 — Rà soát 13 figure
+- Yêu cầu: "check lại mấy cái figure đi". Render và xem từng trang có figure (Figure 1–13).
+- Sửa: caption Figure 3, 4 bị cite trùng (sau tên model và ở "reproduced from") → giữ cite sau tên, câu cuối thành
+  "Figure reproduced from the original paper."; caption Figure 5 (DETR) và 6 (YOLO26m) thêm cite sau tên ở đầu caption
+  (script lần trước bỏ sót tên đứng ngay sau `{`); hình Faster R-CNN tăng chiều cao 5,7 → 7,6 cm vì chữ quá nhỏ.
+- Không sửa: chữ "conv layers"/"image" trong hình gốc Faster R-CNN vẫn nhỏ (của paper gốc); ở Figure 11 bong bóng FCOS và Faster R-CNN
+  chồng một phần (có độ trong suốt); Figure 10, 12, 13 vẫn là khung `--` chờ dữ liệu.
+- Kiểm tra: build 23 trang, không lỗi, không overfull.
+
+### 2026-12-16 18:33 +0700 — Cite mọi lần nhắc tên detector
+- Yêu cầu: "mấy cái kiểu Faster R-CNN dù có nhắc lại vẫn phải cite, cite cả figure chứ". Script thêm `~\cite{…}` sau mỗi lần
+  nhắc Faster R-CNN (Ren2015FasterRCNN), FCOS (Tian2019FCOS), DETR (Carion2020DETR), YOLO26/YOLO26m (Jocher2026YOLO26),
+  YOLO gốc (Redmon2016YOLO), RetinaNet (Lin2017Focal) trong thân bài, caption và bảng; bỏ qua tiêu đề mục, label/ref/cite,
+  dòng comment, lệnh TikZ, "UA-DETRAC", "Deformable DETR", "RT-DETR". Tổng 124 lần thêm; gỡ 2 chỗ cite trùng liền nhau.
+- Caption các hình lấy từ paper/dataset (Faster R-CNN, FCOS, DETR, YOLO26m, ảnh UA-DETRAC, SoICT) đã có nguồn từ trước. Nhãn
+  trong hình TikZ tự vẽ không có cite.
+- Ba bảng (`tab:detectors`, `tab:experiment-settings`, `tab:ua-detrac-subgroups`) tràn lề 11–24 pt sau khi thêm cite; đặt
+  `\tabcolsep` 3.5pt. Build 23 trang, không lỗi, không overfull; xem PNG trang 10 và 16.
+- Còn mở: đoạn trước Figure 10 ("For Figure 10, select cases…") vẫn viết kiểu hướng dẫn, chưa phải văn báo cáo; chờ người dùng xác nhận.
+
+### 2026-12-16 18:30 +0700 — Đổi Table 4 thành hình và áp dụng cách vẽ của bài MaAS
+- Yêu cầu: "cái main benchmark m có thể plot được ko, dùng bảng hơi đơn điệu" rồi "học cách plot đẹp experiment
+  được như bài này" (MaAS, ICML 2025). Rút ra và áp dụng: thẻ tiêu đề panel tô nền nhạt, in đậm giá trị tốt nhất
+  trong mỗi nhóm, bong bóng accuracy–chi phí có nhãn trực tiếp. Không áp dụng trục kép và biểu đồ tròn của bài đó
+  (sai nguyên tắc biểu diễn). Chưa áp dụng: dải sai số khi có nhiều seed, ký hiệu ↑↓ so với baseline trong bảng.
+- `main.tex` mục 5.2: bỏ `tab:ua-detrac-benchmark`, thay bằng `fig:ua-detrac-benchmark` (nhóm cột: AP, AP50, AP75 và
+  AP bốn lớp); sửa hai câu tham chiếu. Mục 5.5: thêm đoạn văn và `fig:accuracy-compute` (bong bóng AP so với GFLOPs,
+  diện tích theo số tham số, DETR không có do thiếu GFLOPs); bảng tốc độ đổi `[H]` thành `[!htbp]`.
+- File mới: `scripts/make_main_benchmark_figure.py`, `scripts/make_compute_figure.py`, `assets/data/ua_detrac_main_benchmark.json`,
+  `assets/data/detector_compute.json` (có ghi nguồn), `assets/figures/ua_detrac_main_benchmark.tex`, `accuracy_compute.tex`.
+  `scripts/make_subgroup_figure.py` cũng được nâng cấp cùng kiểu. Mỗi hình sinh lại bằng một lệnh `python3 scripts/<tên>.py`.
+- Kiểm tra: build 23 trang, không lỗi, không overfull; xem PNG cả ba hình. Số trong JSON gõ tay từ `summary.json` của Cường
+  (đã đối chiếu với các bảng); chưa có bước tự động.
+- Lưu ý bố cục: trang 18 còn khoảng trống ở cuối vì bảng và hình tốc độ không vừa; sẽ đổi khi nội dung chốt.
+- Câu so sánh trong đoạn mới (YOLO26m ít GFLOPs hơn 2,4–2,6 lần; AP thấp hơn Faster R-CNN 4,7 điểm trên UA-DETRAC và cao hơn 2,9 điểm
+  trên SoICT) là quan sát một checkpoint mỗi model, đã ghi rõ khác backbone khởi tạo.
+
+### 2026-12-16 18:24 +0700 — Kiểm tra `training_curves.png` trên Drive (không sửa file nào)
+- Yêu cầu: hỏi có lấy được `training_curves.png` của các model không. Connector Drive chỉ trả văn bản OCR cho
+  ảnh, còn tải về là base64 (0,3–1 MB) nên không ghi được vào `assets/figures/`; người dùng phải tải tay.
+- Drive chỉ có 3 ảnh: DETR UA-DETRAC, DETR SoICT, RetinaNet UA-DETRAC. Mỗi ảnh là bảng 6 panel của trainer
+  (loss tổng, regression, classification, learning rate, metric validation theo `global_iteration`).
+  Không có ảnh của Faster R-CNN, FCOS, YOLO26m. Chưa đưa ảnh nào vào báo cáo.
+- Cần kiểm: OCR trục x của ảnh RetinaNet UA-DETRAC có mốc đến 35000, trong khi bảng 5.1 ghi 15k bước cho lượt
+  này; xác nhận lượt train thật dùng schedule nào trước khi ghi vào báo cáo.
+
+### 2026-12-16 18:21 +0700 — Kiểm tra dữ liệu cho figure hội tụ (không sửa file nào)
+- Yêu cầu: hỏi có figure tốc độ hội tụ giữa các model không. Tìm lại trong máy (Desktop, `VehicleDetection/outputs`)
+  và toàn bộ Drive theo `training_history`, `training_curves`, `validation_metrics`, `vd-trained`.
+- Kết quả: chỉ có `training_history.jsonl` của hai lượt DETR (UA-DETRAC b32/80k, SoICT b16/50k) và
+  `training_curves.png` của RetinaNet UA-DETRAC (ảnh, không có số). Không có history của Faster R-CNN, FCOS,
+  YOLO26m. Mốc dừng và val AP tốt nhất của bốn lượt (Faster R-CNN, YOLO26m × 2 dataset) có trong
+  `docs/benchmark_usage.md` nhưng đó không phải đường cong. Figure 11 vẫn `--`.
+- Cần xin Cường: `training_history.jsonl` (các dòng `event=validation`, `global_step`, `metrics.map`) của các run
+  còn lại, nằm trong `vd-trained-models-v3.zip` (~1,09 GB, ở `result/` của Cường) hoặc output của notebook train trên Kaggle.
+  Khi so sánh, trục x là số bước cập nhật và ghi batch size từng run (DETR b32/b16, các model khác b4).
+
+### 2026-12-16 18:15 +0700 — Vẽ Figure 8 (AP theo nhóm xe giữa các model)
+- Yêu cầu: "m có plot được cái figure nào giữa các model không". Chỉ Figure 8 (`fig:subgroup-comparison`)
+  vẽ được: bốn model đều có đủ số nhóm kích thước/che khuất. Ba figure còn lại thiếu dữ liệu:
+  accuracy–latency (latency FCOS/RetinaNet chưa hợp lệ, DETR đo trên GPU khác), hội tụ (chỉ có history
+  của DETR), ví dụ xe nhỏ (cần chạy model trên frame thật).
+- File: `scripts/make_subgroup_figure.py` (mới) sinh `assets/figures/subgroup_ap.tex` (TikZ) bằng cách đọc
+  chính bảng `tab:ua-detrac-subgroups` trong `main.tex`, nên hình luôn khớp bảng; chạy lại bằng
+  `python3 scripts/make_subgroup_figure.py` sau khi bảng đổi. Máy không có matplotlib/pgfplots nên dùng TikZ.
+  `main.tex`: thay khung `--` của Figure 8 bằng `\input` và sửa caption (stride 10, số GT dưới nhãn nhóm).
+- Màu: bốn slot đầu của palette đã kiểm định (blue, orange, aqua, yellow), đổi màu theo model, không theo hạng;
+  nhãn giá trị trên mỗi cột làm mã hóa phụ vì ba màu nằm dưới tỉ lệ tương phản 3:1.
+- Kiểm tra: build 22 trang, không lỗi, không overfull; xem PNG trang có hình và phóng to vùng nhãn.
+- Còn `--`: Figure 9 (ví dụ xe nhỏ), Figure 10 (accuracy–latency), Figure 11 (hội tụ).
+
+### 2026-12-16 18:11 (+0700) — Điền kết quả từ thư mục Drive của Cao Cường
+- Yêu cầu: xem bảng kế hoạch mục 1–7 của Cường (ảnh chụp) và kiểm tra thư mục Drive `[DL] Results`,
+  điền những gì có. Đọc cây thư mục qua connector Google Drive (chỉ đọc) và `summary.json` của lượt
+  benchmark Kaggle T4 14/12.
+- Sửa `main.tex` mục 5: thay số của ba model bằng số lượt T4 và điền thêm AP75, AP theo lớp, AP_S
+  (SoICT), bảng nhóm xe đủ bốn model, bảng tốc độ (Faster R-CNN, YOLO26m đầy đủ; FCOS/RetinaNet chỉ
+  tham số, GFLOPs). Viết lại đoạn mô tả UA-DETRAC và thêm hai đoạn nhận xét thuần số liệu (YOLO26m thấp
+  chủ yếu do lớp others; che khuất nặng và xe nhỏ làm AP giảm mạnh). Sửa lỗi của lần điền 18:04: các dòng
+  tiếp theo trong bảng nhóm xe thiếu `&` đầu dòng nên tên nhóm rơi sai cột.
+- Kiểm tra: build 22 trang, không lỗi, không overfull; xem PNG các bảng 4, 5, 6, 8. Số trong script nhập
+  tay từ `summary.json` (đối chiếu lại từng chuỗi với file) và từ JSON DETR; chưa có bước tự động đối chiếu.
+- Còn mở: lượt benchmark stride 1 (56.167 frame) và lượt đo tốc độ cùng GPU; kết quả SoICT v2, bốn lượt
+  xe nhỏ, history các run cho figure hội tụ.
+- Việc tiếp theo: xin Cường các file còn thiếu ở trên; thống nhất lại bảng kế hoạch của Cường (xem nhận
+  xét của người dùng trong phiên: mục leakage và so sánh NMS cần giảm mức khẳng định).
+
+### 2026-12-16 18:04 (+0700) — Điền kết quả có sẵn từ nhánh của Cao Cường
+- Yêu cầu: "xem thử branch của cao cường xem cái nào fill được kết quả rồi thì fill vào, còn lại
+  thì để --". `git fetch` lại repo VehicleDetection (đã có nhánh mới `feat/benchmark-all-models`,
+  `feat/faster-rcnn-from-scratch`, `feat/soict-v2-camera-split`, `refactor/*`; `dev` đã nhận Faster R-CNN,
+  DETR và notebook benchmark). Đọc `docs/benchmark_usage.md`, README mục 5 và các HANDOFF của nhánh.
+- Sửa `main.tex` mục 5: điền bảng UA-DETRAC, SoICT v1, nhóm xe, tốc độ theo bảng ở mục 4 của file này;
+  đổi mọi ô kết quả còn trống và bốn khung figure từ `TBD` sang `--`. Sửa câu mô tả: kết quả UA-DETRAC
+  hiện là lượt sơ bộ stride 10 (5.625 frame), không phải đủ 56.167 frame; thêm một đoạn nêu nguồn của
+  từng cột và việc DETR thấp hơn nhiều. Conclusion vẫn `TBD`.
+- Kiểm tra: build 22 trang, không lỗi, không overfull; xem trang có bảng qua PNG. Số liệu đối chiếu trực tiếp
+  với `docs/benchmark_usage.md` và JSON DETR (số DETR sinh bằng script từ JSON, không nhập tay).
+- Quyết định mở / cần người xác nhận: có dùng số DETR từ thư mục benchmark cục bộ (không nằm trong Git của Cường);
+  có đưa RetinaNet vào bảng chính; số tay của ba model đầu chưa có file metrics gốc trong workspace.
+- Việc tiếp theo: xin Cường file `*_test.report.txt` hoặc `summary.json` của lượt benchmark stride 1 để điền AP75,
+  theo lớp, nhóm xe, latency; chờ artifact diagnostic SoICT v2 và bốn lượt xe nhỏ.
 
 ### 2026-12-16 17:50 (+0700) — Kiểm tra kết quả benchmark và bổ sung figure
 - Đọc nhánh benchmark của Cao Cường và kiểm tra các đầu nhánh/PR trên remote

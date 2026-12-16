@@ -176,10 +176,10 @@ matter most here, small and occluded vehicles, and it says nothing about the lat
 memory needed to obtain it. Finally, a better detection score does not by itself
 guarantee better counting or better signal control, and that link has to be examined.
 
-This study evaluates Faster R-CNN, DETR, FCOS and YOLO26m on UA-DETRAC
+This study evaluates Faster R-CNN~\cite{Ren2015FasterRCNN}, DETR~\cite{Carion2020DETR}, FCOS~\cite{Tian2019FCOS} and YOLO26m~\cite{Jocher2026YOLO26} on UA-DETRAC
 \cite{Wen2020UADETRAC} and the SoICT~2024 Traffic Vehicle Detection
-dataset~\cite{SoICT2024Roboflow}. RetinaNet is an additional baseline for comparison
-with FCOS. The report examines accuracy, inference latency and resource use, with
+dataset~\cite{SoICT2024Roboflow}. RetinaNet~\cite{Lin2017Focal} is an additional baseline for comparison
+with FCOS~\cite{Tian2019FCOS}. The report examines accuracy, inference latency and resource use, with
 particular attention to small and occluded vehicles.
 A four-approach demonstration uses frame-level detections to plan a signal cycle.
 
@@ -208,7 +208,7 @@ hardware, so they are not comparable across papers.
 \label{sec:rw-families}
 
 \paragraph{Two-stage detectors.}
-Faster R-CNN introduces a Region Proposal Network (RPN) that shares full-image convolutional
+Faster R-CNN~\cite{Ren2015FasterRCNN} introduces a Region Proposal Network (RPN) that shares full-image convolutional
 features with the detection network, which makes region proposals nearly free, and merges
 the RPN and Fast R-CNN into a single network \cite{Ren2015FasterRCNN}. The authors report
 5 frames per second on a GPU for a VGG-16 model, including all steps
@@ -219,19 +219,19 @@ extra cost, and were used inside a basic Faster R-CNN \cite{Lin2017FPN}.
 \paragraph{Dense one-stage detectors.}
 Focal loss reshapes the cross-entropy loss to down-weight well-classified examples, so that
 the many easy negatives of a dense detector do not dominate training; the resulting
-RetinaNet is reported to match the speed of earlier one-stage detectors while exceeding the
-accuracy of two-stage ones \cite{Lin2017Focal}. FCOS removes anchor boxes and proposals
+RetinaNet~\cite{Lin2017Focal} is reported to match the speed of earlier one-stage detectors while exceeding the
+accuracy of two-stage ones \cite{Lin2017Focal}. FCOS~\cite{Tian2019FCOS} removes anchor boxes and proposals
 altogether and predicts boxes per pixel, which also removes the anchor-related
 hyper-parameters; non-maximum suppression (NMS) remains its only post-processing step
 \cite{Tian2019FCOS}.
 
 \paragraph{Transformer detectors.}
-DETR views detection as direct set prediction. A set-based global loss with bipartite
+DETR~\cite{Carion2020DETR} views detection as direct set prediction. A set-based global loss with bipartite
 matching forces unique predictions, and a transformer encoder-decoder turns a fixed set of
 learned object queries into the final predictions, which removes hand-designed components
 such as NMS and anchor generation \cite{Carion2020DETR}. Deformable DETR attends only to a
 small set of sampling points around a reference point; it addresses the slow convergence
-and limited feature resolution of DETR, and its abstract reports better results than DETR
+and limited feature resolution of DETR~\cite{Carion2020DETR}, and its abstract reports better results than DETR~\cite{Carion2020DETR}
 ``especially on small objects'' with ten times fewer training epochs \cite{Zhu2021DeformableDETR}.
 RT-DETR is a real-time end-to-end detector without NMS built around a hybrid encoder that
 separates intra-scale interaction from cross-scale fusion; its authors report 108 and 74
@@ -239,9 +239,9 @@ frames per second for the ResNet-50 and ResNet-101 variants on a T4 GPU
 \cite{Zhao2023RTDETR}.
 
 \paragraph{YOLO family.}
-The original YOLO frames detection as a regression problem from full images to boxes and
+The original YOLO~\cite{Redmon2016YOLO} frames detection as a regression problem from full images to boxes and
 class probabilities with a single network evaluation, and reports 45 frames per second for
-the base model \cite{Redmon2016YOLO}. The documentation of YOLO26 lists an optional
+the base model \cite{Redmon2016YOLO}. The documentation of YOLO26~\cite{Jocher2026YOLO26} lists an optional
 one-to-one head that makes inference NMS-free (the default one-to-many head still uses NMS),
 the removal of Distribution Focal Loss, the training changes ProgLoss and STAL
 (small-target-aware label assignment), and the MuSGD optimizer \cite{Jocher2026YOLO26}.
@@ -256,19 +256,19 @@ documented, not as independently verified.
     \toprule
     Detector & Prediction unit & Duplicate handling & Multi-scale handling \\
     \midrule
-    Faster R-CNN & Proposals from an RPN, then per-region classification and box
+    Faster R-CNN~\cite{Ren2015FasterRCNN} & Proposals from an RPN, then per-region classification and box
     refinement \cite{Ren2015FasterRCNN} & NMS on proposals, IoU threshold 0.7 in the
     original \cite{Ren2015FasterRCNN} & Pyramids of reference boxes on one shared feature
     map \cite{Ren2015FasterRCNN}; feature pyramid added by FPN \cite{Lin2017FPN} \\
-    FCOS & Every location of every feature level predicts class, center-ness and the
+    FCOS~\cite{Tian2019FCOS} & Every location of every feature level predicts class, center-ness and the
     distances $(l,t,r,b)$ to the box sides \cite{Tian2019FCOS} & NMS, the only
     post-processing \cite{Tian2019FCOS} & Feature levels P3--P7 of a feature pyramid
     \cite{Tian2019FCOS} \\
-    DETR & A fixed set of learned object queries decoded by a transformer
+    DETR~\cite{Carion2020DETR} & A fixed set of learned object queries decoded by a transformer
     \cite{Carion2020DETR} & None: set-based loss with bipartite matching
     \cite{Carion2020DETR} & Backbone feature map; limited feature resolution addressed by
     Deformable DETR \cite{Zhu2021DeformableDETR} \\
-    YOLO26 & Dense prediction from a single network pass \cite{Redmon2016YOLO,Jocher2026YOLO26}
+    YOLO26~\cite{Jocher2026YOLO26} & Dense prediction from a single network pass \cite{Redmon2016YOLO,Jocher2026YOLO26}
     & One-to-one head enables inference without NMS
     \cite{Jocher2026YOLO26} & STAL is listed for small targets \cite{Jocher2026YOLO26} \\
     \bottomrule
@@ -297,7 +297,7 @@ dedicated label assignment \cite{Jocher2026YOLO26}.
 
 A different line works around the detector. SAHI slices the image at inference time and
 optionally fine-tunes on slices, and it can wrap any detector; its authors report AP gains
-of 6.8\%, 5.1\% and 5.3\% for FCOS, VFNet and TOOD on VisDrone and xView from slicing
+of 6.8\%, 5.1\% and 5.3\% for FCOS~\cite{Tian2019FCOS}, VFNet and TOOD on VisDrone and xView from slicing
 inference alone \cite{Akyon2022SAHI}. Cheng et al. survey small object detection and release
 SODA-D, a driving-scene dataset with 24\,828 images and 278\,433 instances in nine classes
 \cite{Cheng2023SODA}.
@@ -321,7 +321,7 @@ function of overlap instead of deleting them, and reports gains on PASCAL VOC an
 These works share a diagnosis: when objects overlap, duplicate suppression and box
 regression confuse neighbouring instances, and the remedies act on the loss, the assignment
 or the suppression step. This links occlusion to the architectural difference in
-Table~\ref{tab:rw-families}. Detectors without NMS, such as DETR and YOLO26 with its
+Table~\ref{tab:rw-families}. Detectors without NMS, such as DETR~\cite{Carion2020DETR} and YOLO26~\cite{Jocher2026YOLO26} with its
 one-to-one head, handle overlapping detections differently from NMS-based ones, so whether
 that difference shows up in occluded vehicles is something an occlusion-stratified
 comparison can test. The cited evidence is mostly from pedestrian benchmarks, and vehicles in
@@ -368,7 +368,7 @@ $D = \{(b_i, c_i, s_i)\}_i$ with confidence scores $s_i \in [0,1]$. Detections b
 threshold $\tau$ are discarded. Class-wise non-maximum suppression (NMS) keeps the
 highest-scoring box, suppresses lower-scoring boxes of the same class above an overlap
 threshold, and repeats the procedure on the remaining boxes. Set-prediction models such as
-DETR use one-to-one matching during training to discourage duplicate detections
+DETR~\cite{Carion2020DETR} use one-to-one matching during training to discourage duplicate detections
 \cite{Carion2020DETR}.
 
 The overlap of two boxes is measured by intersection over union,
@@ -526,12 +526,12 @@ training protocol.
 The five detectors are implemented in PyTorch behind a shared data pipeline,
 training loop and evaluator. Their network, target assignment, loss and
 post-processing are detector-specific. The main architectural difference is what
-each model starts from when predicting a box. Faster R-CNN refines candidate
-regions, FCOS and YOLO26m predict from feature-map points, RetinaNet refines anchor
-boxes directly, and DETR predicts from learned queries. Table~\ref{tab:detectors}
+each model starts from when predicting a box. Faster R-CNN~\cite{Ren2015FasterRCNN} refines candidate
+regions, FCOS~\cite{Tian2019FCOS} and YOLO26m~\cite{Jocher2026YOLO26} predict from feature-map points, RetinaNet~\cite{Lin2017Focal} refines anchor
+boxes directly, and DETR~\cite{Carion2020DETR} predicts from learned queries. Table~\ref{tab:detectors}
 summarises the configurations.
 
-Faster R-CNN, FCOS and RetinaNet use a feature pyramid network (FPN) to provide
+Faster R-CNN~\cite{Ren2015FasterRCNN}, FCOS~\cite{Tian2019FCOS} and RetinaNet~\cite{Lin2017Focal} use a feature pyramid network (FPN) to provide
 several spatial resolutions. Its top-down pathway upsamples coarse features and
 combines them with finer backbone features through lateral connections
 \cite{Lin2017FPN}. Pyramid levels are denoted by $P_k$, where a step on the map
@@ -543,20 +543,21 @@ must predict or score candidate boxes.
   \centering
   \small
   \renewcommand{\arraystretch}{1.25}
+  \setlength{\tabcolsep}{3.5pt}
   \begin{tabular}{@{}l>{\raggedright\arraybackslash}p{5.2cm}
     >{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{3.6cm}@{}}
     \toprule
     Detector & Architecture & Initialisation & Post-processing \\
     \midrule
-    Faster R-CNN & ResNet-50, FPN P2--P6, RPN and RoIAlign head &
+    Faster R-CNN~\cite{Ren2015FasterRCNN} & ResNet-50, FPN P2--P6, RPN and RoIAlign head &
     ImageNet V1 backbone in the reported configurations & RPN and class-wise NMS \\
-    FCOS & ResNet-50 FPN P3--P7, dense point-based head with centerness
+    FCOS~\cite{Tian2019FCOS} & ResNet-50 FPN P3--P7, dense point-based head with centerness
     & Optional ImageNet V1 backbone & Class-wise NMS \\
     RetinaNet \cite{Lin2017Focal} & ResNet-50, FPN P3--P7, anchor-based classification and regression heads
     & Optional ImageNet V1 backbone & Class-wise NMS \\
-    DETR & ResNet-50 C5, transformer encoder--decoder with 100 queries
+    DETR~\cite{Carion2020DETR} & ResNet-50 C5, transformer encoder--decoder with 100 queries
     & ImageNet-pre-trained backbone, random transformer initialisation & Score filtering \\
-    YOLO26m & Pyramid at strides 8, 16 and 32 with two dense heads
+    YOLO26m~\cite{Jocher2026YOLO26} & Pyramid at strides 8, 16 and 32 with two dense heads
     & COCO backbone weights in the default preset & One-to-one head and top-$k$ selection \\
     \bottomrule
   \end{tabular}
@@ -566,7 +567,7 @@ must predict or score candidate boxes.
 
 \subsubsection{Faster R-CNN}
 
-Faster R-CNN first proposes regions likely to contain any object. It then
+Faster R-CNN~\cite{Ren2015FasterRCNN} first proposes regions likely to contain any object. It then
 classifies and refines the surviving regions. Both stages use the same backbone
 features (Figure~\ref{fig:fasterrcnn}) \cite{Ren2015FasterRCNN}.
 
@@ -589,16 +590,15 @@ how many annotated vehicles are covered by the candidates that reach the box hea
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[height=5.7cm]{assets/figures/fasterrcnn_architecture.pdf}
-  \caption{Original Faster R-CNN, showing the shared feature map, region proposal
-  network and per-region detection head. Reproduced from Ren et al.
-  \cite{Ren2015FasterRCNN}.}
+  \includegraphics[height=7.6cm]{assets/figures/fasterrcnn_architecture.pdf}
+  \caption{Original Faster R-CNN~\cite{Ren2015FasterRCNN}, showing the shared feature map, region proposal
+  network and per-region detection head. Figure reproduced from the original paper.}
   \label{fig:fasterrcnn}
 \end{figure}
 
 \subsubsection{FCOS}
 
-FCOS performs dense prediction on FPN levels P3--P7. A head shared across these
+FCOS~\cite{Tian2019FCOS} performs dense prediction on FPN levels P3--P7. A head shared across these
 levels predicts class scores, a centerness score and four distances per feature
 point (Figure~\ref{fig:fcos}). For a point $(x,y)$ inside a ground-truth box
 $(x_1,y_1,x_2,y_2)$, the distances to the left, top, right and bottom edges give
@@ -630,14 +630,14 @@ depend on the box's position relative to that grid.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.92\textwidth]{assets/figures/fcos_architecture.pdf}
-  \caption{Shared FCOS heads predict boxes and scores at each level of the feature pyramid.
-  Figure reproduced from Tian et al. \cite{Tian2019FCOS}.}
+  \caption{Shared FCOS~\cite{Tian2019FCOS} heads predict boxes and scores at each level of the feature pyramid.
+  Figure reproduced from the original paper.}
   \label{fig:fcos}
 \end{figure}
 
 \subsubsection{DETR}
 
-DETR treats detections as an unordered set. A convolutional backbone generates a
+DETR~\cite{Carion2020DETR} treats detections as an unordered set. A convolutional backbone generates a
 feature map, which is projected and flattened into a sequence of spatial tokens.
 Positional encodings preserve spatial information for the transformer encoder,
 whose self-attention relates tokens across the image. The decoder processes
@@ -671,14 +671,14 @@ R50 variant (Section~\ref{sec:experimental-setup}).
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.98\textwidth]{assets/figures/detr_architecture.pdf}
-  \caption{DETR decodes learned object queries using the encoded image features.
-  Figure reproduced from Carion et al. \cite{Carion2020DETR}.}
+  \caption{DETR~\cite{Carion2020DETR} decodes learned object queries using the encoded image features.
+  Figure reproduced from the original paper.}
   \label{fig:detr}
 \end{figure}
 
 \subsubsection{YOLO26m}
 
-YOLO26m processes each image in one network pass. Its convolutional backbone
+YOLO26m~\cite{Jocher2026YOLO26} processes each image in one network pass. Its convolutional backbone
 produces features at strides 8, 16 and 32. The neck combines these features
 through top-down and bottom-up connections. Both detection branches operate on
 the resulting three maps. At each grid point, each branch predicts class logits
@@ -697,7 +697,7 @@ between feature-map points.
 Progressive Loss shifts the weight from the one-to-many branch to the
 one-to-one branch during training. In the local implementation its one-to-many
 weight decreases from 0.8 to 0.1 over successful optimiser updates. Training
-uses MuSGD and the default preset initialises the backbone from the YOLO26m COCO
+uses MuSGD and the default preset initialises the backbone from the YOLO26m~\cite{Jocher2026YOLO26} COCO
 checkpoint. During inference, the implementation runs the one-to-one branch,
 decodes its distances, and selects the top-scoring detections without NMS
 (Figure~\ref{fig:yolo}) \cite{Jocher2026YOLO26}.
@@ -721,7 +721,7 @@ decodes its distances, and selects the top-scoring detections without NMS
     \draw[flow, dashed] (neck.north) |- (many.west);
     \draw[flow] (one) -- (out);
   \end{tikzpicture}
-  \caption{YOLO26m detection path used in this study, based on Jocher et al.
+  \caption{YOLO26m~\cite{Jocher2026YOLO26} detection path used in this study, drawn from the description by Jocher et al.
   \cite{Jocher2026YOLO26}. Training uses both heads. The solid path is used
   for inference.}
   \label{fig:yolo}
@@ -729,7 +729,7 @@ decodes its distances, and selects the top-scoring detections without NMS
 
 \subsubsection{RetinaNet}
 
-RetinaNet uses the same ResNet-50 backbone and P3--P7 levels as FCOS. Its
+RetinaNet~\cite{Lin2017Focal} uses the same ResNet-50 backbone and P3--P7 levels as FCOS~\cite{Tian2019FCOS}. Its
 prediction unit is an anchor box. The implementation places nine anchors at
 each spatial position, combining three scales with three aspect ratios.
 Separate classification and regression towers score each anchor and predict
@@ -748,9 +748,9 @@ For a correct binary label with probability $p_*$ and class weight $\alpha_*$,
 The local version regresses positive anchors using smooth L1 loss and
 applies class-wise NMS after decoding.
 
-Figure~\ref{fig:dense-box-geometry} compares the box targets of RetinaNet and
-FCOS at one feature-map location. Small-vehicle supervision depends on
-anchor coverage in RetinaNet and eligible grid points in FCOS. Their shared
+Figure~\ref{fig:dense-box-geometry} compares the box targets of RetinaNet~\cite{Lin2017Focal} and
+FCOS~\cite{Tian2019FCOS} at one feature-map location. Small-vehicle supervision depends on
+anchor coverage in RetinaNet~\cite{Lin2017Focal} and eligible grid points in FCOS~\cite{Tian2019FCOS}. Their shared
 backbone and pyramid support a comparison with matched training settings.
 The heads and regression losses also differ.
 
@@ -783,7 +783,7 @@ The heads and regression losses also differ.
   \caption{Dense box regression at a single feature-map location. The shaded
   rectangle is a ground-truth box. The left panel shows three illustrative
   anchor shapes. The right panel shows the four
-  FCOS regression targets for the same point.}
+  FCOS~\cite{Tian2019FCOS} regression targets for the same point.}
   \label{fig:dense-box-geometry}
 \end{figure}
 
@@ -823,7 +823,7 @@ The leakage diagnostic also evaluates v2.
 
 \paragraph{Input and augmentation.}
 Images are loaded as RGB tensors in $[0,1]$. The ResNet-based detectors use
-ImageNet normalisation and batch padding. YOLO26m uses the $[0,1]$ input and
+ImageNet normalisation and batch padding. YOLO26m~\cite{Jocher2026YOLO26} uses the $[0,1]$ input and
 pads to a multiple of 32. The reference presets use the native frame sizes,
 $960 \times 540$ on UA-DETRAC and $1280 \times 720$ on SoICT, before padding.
 The available training augmentations are horizontal flip, colour jitter,
@@ -834,8 +834,8 @@ probabilities. Ignored-region masking follows the colour transforms.
 
 The shared trainer supports mixed precision, warm-up followed by cosine decay,
 and checkpoint selection by validation $\mathrm{AP}_{50\text{--}95}$. In the
-reference presets, Faster R-CNN, FCOS and RetinaNet use SGD, YOLO26m uses MuSGD,
-and DETR uses AdamW with separate rates for the backbone and the rest of the
+reference presets, Faster R-CNN~\cite{Ren2015FasterRCNN}, FCOS~\cite{Tian2019FCOS} and RetinaNet~\cite{Lin2017Focal} use SGD, YOLO26m~\cite{Jocher2026YOLO26} uses MuSGD,
+and DETR~\cite{Carion2020DETR} uses AdamW with separate rates for the backbone and the rest of the
 network. Section~\ref{sec:experimental-setup} lists the repository defaults and evaluation
 overrides. The resolved run configuration records the settings used to train each
 checkpoint.
@@ -851,7 +851,7 @@ same evaluator, which removes detections that lie at least 50\% inside an ignore
 ignores ground truth that lies at least 50\% inside one. The overall numbers are computed with
 \texttt{pycocotools} when it is available and the group numbers with an implementation of the
 matching procedure in the project. The repository presets specify confidence
-floors of 0.05, or 0.001 for YOLO26m. A floor filters
+floors of 0.05, or 0.001 for YOLO26m~\cite{Jocher2026YOLO26}. A floor filters
 predictions before AP calculation, so sensitivity to this setting remains a
 factor in cross-model comparisons.
 
@@ -910,8 +910,8 @@ SoICT v2 provides a separate test of generalisation to unseen camera views.
 \label{sec:experimental-setup}
 
 \paragraph{Detector configurations.}
-The main accuracy experiments cover Faster R-CNN R50-FPN, FCOS R50-FPN,
-DETR R50 and YOLO26m. RetinaNet R50-FPN is a supplementary baseline
+The main accuracy experiments cover Faster R-CNN~\cite{Ren2015FasterRCNN} R50-FPN, FCOS~\cite{Tian2019FCOS} R50-FPN,
+DETR~\cite{Carion2020DETR} R50 and YOLO26m~\cite{Jocher2026YOLO26}. RetinaNet~\cite{Lin2017Focal} R50-FPN is a supplementary baseline
 for the timing comparison. Table~\ref{tab:experiment-settings} gives the
 reference training settings for each detector and dataset. Each result
 is associated with the effective training settings and selected checkpoint
@@ -920,21 +920,22 @@ of its run.
 \begin{table}[!htbp]
   \centering
   \small
+  \setlength{\tabcolsep}{3.5pt}
   \begin{tabular}{@{}l>{\raggedright\arraybackslash}p{3.4cm}
     >{\raggedright\arraybackslash}p{4.0cm}ll@{}}
     \toprule
     Detector & Notebook backbone initialisation & Optimiser and base LR
       & UA-DETRAC & SoICT \\
     \midrule
-    Faster R-CNN & ImageNet V1 & SGD, $5{\times}10^{-3}$
+    Faster R-CNN~\cite{Ren2015FasterRCNN} & ImageNet V1 & SGD, $5{\times}10^{-3}$
       & 36k / 3k / 1k & 24k / 2k / 500 \\
-    FCOS & ImageNet V1 & SGD, $5{\times}10^{-3}$
+    FCOS~\cite{Tian2019FCOS} & ImageNet V1 & SGD, $5{\times}10^{-3}$
       & 15k / 1.5k / 500 & 15k / 1.5k / 500 \\
-    DETR & ImageNet V1 & AdamW, $10^{-4}$ main, $10^{-5}$ backbone
+    DETR~\cite{Carion2020DETR} & ImageNet V1 & AdamW, $10^{-4}$ main, $10^{-5}$ backbone
       & 20k / 2k / 500 & 20k / 2k / 500 \\
-    YOLO26m & COCO, backbone layers 0--10 & MuSGD, $5{\times}10^{-3}$
+    YOLO26m~\cite{Jocher2026YOLO26} & COCO, backbone layers 0--10 & MuSGD, $5{\times}10^{-3}$
       & 15k / 1.5k / 500 & 24k / 2k / 500 \\
-    RetinaNet & ImageNet V1 & SGD, $5{\times}10^{-3}$
+    RetinaNet~\cite{Lin2017Focal} & ImageNet V1 & SGD, $5{\times}10^{-3}$
       & 15k / 1.5k / 500 & 15k / 1.5k / 500 \\
     \bottomrule
   \end{tabular}
@@ -947,13 +948,13 @@ of its run.
 The training notebooks default to seed 42, batch size 4 for training
 and validation, mixed-precision training, weight decay $10^{-4}$, and
 a warm-up schedule followed by cosine decay. The default early-stopping
-patience is five validations, except for YOLO26m on SoICT, which uses ten.
+patience is five validations, except for YOLO26m~\cite{Jocher2026YOLO26} on SoICT, which uses ten.
 Training augmentation uses horizontal flip
 with probability 0.5 and colour jitter with probability 0.8 and strength
 0.2 for brightness, contrast and saturation. The ResNet notebooks
 initialise the backbone from ImageNet V1, leave three backbone stages
 trainable, and freeze its batch-normalisation statistics. The standalone
-UA-DETRAC FCOS preset uses random initialisation. Some training runs
+UA-DETRAC FCOS~\cite{Tian2019FCOS} preset uses random initialisation. Some training runs
 use longer schedules than the reference settings. Record the training
 configuration, seed, weights and validation history. Select the checkpoint by validation
 AP$_{50\text{--}95}$ and keep it fixed for the test evaluations.
@@ -962,7 +963,7 @@ AP$_{50\text{--}95}$ and keep it fixed for the test evaluations.
 The inputs use the native frame sizes before padding,
 $960\times540$ for UA-DETRAC and $1280\times720$ for SoICT.
 The UA-DETRAC training notebook defaults to stride 10 for training
-and validation. The standalone Faster R-CNN configuration uses training stride
+and validation. The standalone Faster R-CNN~\cite{Ren2015FasterRCNN} configuration uses training stride
 5. Record the training stride of each checkpoint. For the main benchmark,
 set the UA-DETRAC test stride to 1, overriding the benchmark notebook's
 default of 10. SoICT uses stride 1 for all splits. UA-DETRAC uses the
@@ -970,7 +971,7 @@ scene-group split, ignored-region masking during training and the
 shared ignored-region policy at test (Section~\ref{sec:data-prep}).
 The evaluator uses COCO AP, up to 100
 detections per image, and the preset score floors of 0.05 for the
-ResNet-based detectors and 0.001 for YOLO26m. Record these floors because
+ResNet-based detectors and 0.001 for YOLO26m~\cite{Jocher2026YOLO26}. Record these floors because
 they can affect the ranking of configurations.
 
 \paragraph{Benchmark execution.}
@@ -983,33 +984,40 @@ GPU model, driver and PyTorch and CUDA versions alongside the measurements.
 \subsection[Main Benchmark on UA-DETRAC]{Main Benchmark on UA-DETRAC (Unseen-Scene Generalisation)}
 \label{sec:ua-detrac-benchmark}
 
-The benchmark evaluates all 56\,167 annotated frames from the 40
-official test videos. Training and validation use disjoint scene
+The benchmark evaluates the annotated frames of the 40 official test
+videos: all 56\,167 frames in the final pass, and every tenth frame
+(5\,625 frames) in the preliminary values reported so far. Training and validation use disjoint scene
 groups from the 60 official training videos, which the project groups
 into 19 scenes. Each proposal detector uses the same test frames and
-evaluation rules. Table~\ref{tab:ua-detrac-benchmark} records overall AP,
+evaluation rules. Figure~\ref{fig:ua-detrac-benchmark} shows overall AP,
 AP$_{50}$, AP$_{75}$ and per-class AP. The comparison assesses how the
 trained configurations transfer to held-out scenes. Backbone, initial
 weights, training schedule and score floor all affect that comparison.
 The validation split contains only 72 boxes in the others class, so
 class-specific conclusions for others require particular care.
 
-\begin{table}[!htbp]
+The values in Figure~\ref{fig:ua-detrac-benchmark} are preliminary because
+they use every tenth test frame. All four detectors were scored by the same
+benchmark tool at batch size 1 in FP32. Faster R-CNN~\cite{Ren2015FasterRCNN}, FCOS~\cite{Tian2019FCOS} and YOLO26m~\cite{Jocher2026YOLO26} were
+run on a Tesla T4 and DETR~\cite{Carion2020DETR} in a separate run on an NVIDIA RTX PRO 6000; the
+GPU changes the latency, not the evaluation protocol. Faster R-CNN~\cite{Ren2015FasterRCNN} and FCOS~\cite{Tian2019FCOS}
+are close in overall AP$_{50\text{--}95}$ (45.0 and 45.7), and the lower
+overall value of YOLO26m~\cite{Jocher2026YOLO26} comes mainly from the others class: its AP on car is
+the highest of the three (61.8), but its AP on others is 2.5 against 24.2 and
+24.6 for Faster R-CNN~\cite{Ren2015FasterRCNN} and FCOS~\cite{Tian2019FCOS}, on 1\,632 ground-truth boxes. DETR~\cite{Carion2020DETR} is far
+below the other three detectors, and a single checkpoint does not establish
+whether this reflects the architecture, its training schedule or an
+incomplete convergence.
+
+\begin{figure}[!htbp]
   \centering
-  \small
-  \begin{tabular}{@{}lrrrrrrr@{}}
-    \toprule
-    Detector & AP$_{50\text{--}95}$ & AP$_{50}$ & AP$_{75}$ & Car & Bus & Van & Others \\
-    \midrule
-    Faster R-CNN & \multicolumn{7}{c}{TBD} \\
-    FCOS & \multicolumn{7}{c}{TBD} \\
-    DETR & \multicolumn{7}{c}{TBD} \\
-    YOLO26m & \multicolumn{7}{c}{TBD} \\
-    \bottomrule
-  \end{tabular}
-  \caption{Detection accuracy on the complete UA-DETRAC test split.}
-  \label{tab:ua-detrac-benchmark}
-\end{table}
+  \includegraphics[width=\textwidth]{assets/figures/ua_detrac_main_benchmark.pdf}
+  \caption{Detection accuracy in AP points on every tenth frame of the UA-DETRAC test
+  videos (5\,625 frames): overall AP$_{50\text{--}95}$, AP$_{50}$ and AP$_{75}$ (left) and
+  AP$_{50\text{--}95}$ per class (right). One checkpoint per detector; score floor 0.001 for
+  YOLO26m and 0.05 for the other detectors.}
+  \label{fig:ua-detrac-benchmark}
+\end{figure}
 
 \subsection{Error Analysis of Small and Occluded Vehicles}
 \label{sec:error-analysis}
@@ -1023,8 +1031,8 @@ particular, the occlusion groups share false positives from unmatched
 detections, so AP values for different occlusion groups have different
 ground-truth support but a shared false-positive contribution.
 
-Compare Faster R-CNN and FCOS, which use NMS, with DETR and the
-one-to-one YOLO26m inference path within each subgroup. The annotation
+Compare Faster R-CNN~\cite{Ren2015FasterRCNN} and FCOS~\cite{Tian2019FCOS}, which use NMS, with DETR~\cite{Carion2020DETR} and the
+one-to-one YOLO26m~\cite{Jocher2026YOLO26} inference path within each subgroup. The annotation
 audit found that only 0.44\% of test boxes overlap another ground-truth
 box above IoU 0.5. Heavy-occlusion labels can also overstate the visible
 area covered by thin barriers. Use matched examples to examine whether
@@ -1032,43 +1040,63 @@ misses involve low confidence, inaccurate localisation, or suppression.
 Suppression attribution requires checking the candidates before and
 after NMS on the same frame.
 
-\begin{table}[H]
+\begin{table}[!htbp]
   \centering
   \small
+  \setlength{\tabcolsep}{3.5pt}
   \begin{tabular}{@{}llrrrrr@{}}
     \toprule
-    Attribute & Group & GT boxes & Faster R-CNN & FCOS & DETR & YOLO26m \\
+    Attribute & Group & GT boxes & Faster R-CNN~\cite{Ren2015FasterRCNN} & FCOS~\cite{Tian2019FCOS} & DETR~\cite{Carion2020DETR} & YOLO26m~\cite{Jocher2026YOLO26} \\
     \midrule
-    COCO size & Small & \multicolumn{5}{c}{TBD} \\
-              & Medium & \multicolumn{5}{c}{TBD} \\
-              & Large & \multicolumn{5}{c}{TBD} \\
+    COCO size & Small & 2\,972 & 16.5 & 12.3 & 0.6 & 18.4 \\
+              & Medium & 43\,296 & 35.9 & 38.0 & 7.1 & 34.2 \\
+              & Large & 17\,287 & 55.3 & 54.3 & 20.6 & 46.2 \\
     \addlinespace
-    UA-DETRAC size & Small & \multicolumn{5}{c}{TBD} \\
-                   & Medium & \multicolumn{5}{c}{TBD} \\
-                   & Large & \multicolumn{5}{c}{TBD} \\
+    UA-DETRAC size & Small & 18\,853 & 19.0 & 18.4 & 2.1 & 19.6 \\
+                   & Medium & 38\,483 & 46.5 & 49.7 & 12.1 & 42.8 \\
+                   & Large & 6\,219 & 55.7 & 54.0 & 24.2 & 45.8 \\
     \addlinespace
-    Occlusion level & None & \multicolumn{5}{c}{TBD} \\
-                    & Partial & \multicolumn{5}{c}{TBD} \\
-                    & Heavy & \multicolumn{5}{c}{TBD} \\
+    Occlusion level & None & 53\,923 & 45.5 & 46.4 & 12.5 & 40.7 \\
+                    & Partial & 7\,160 & 27.9 & 23.9 & 2.3 & 23.9 \\
+                    & Heavy & 2\,472 & 2.1 & 1.6 & 0.3 & 1.9 \\
     \addlinespace
-    Occluder & Vehicle & \multicolumn{5}{c}{TBD} \\
-             & Background & \multicolumn{5}{c}{TBD} \\
+    Occlusion recall & None & 53\,923 & 57.7 & 63.1 & 20.9 & 56.9 \\
+                    & Partial & 7\,160 & 49.0 & 52.8 & 12.9 & 50.9 \\
+                    & Heavy & 2\,472 & 19.2 & 25.9 & 4.2 & 15.4 \\
+    \addlinespace
+    Occluder & Vehicle & 7\,960 & 23.4 & 19.9 & 1.6 & 21.2 \\
+             & Background & 1\,545 & 15.0 & 9.6 & 1.2 & 9.3 \\
     \bottomrule
   \end{tabular}
-  \caption{Ground-truth box counts and subgroup AP$_{50\text{--}95}$ on UA-DETRAC.}
+  \caption{Ground-truth box counts and subgroup AP$_{50\text{--}95}$ in AP points on every tenth frame of the UA-DETRAC test videos (63\,555 boxes). The occlusion recall rows give AR@100, the recall at up to 100 detections per image, in points.}
   \label{tab:ua-detrac-subgroups}
 \end{table}
 
-Figure~\ref{fig:subgroup-comparison} compares detectors within each
-COCO size and UA-DETRAC occlusion group. The ground-truth counts in
+Size groups can be compared with each other, because an unmatched detection outside the
+size range of a group is not counted against it. Small vehicles reach an
+AP$_{50\text{--}95}$ of 12.3--18.4 against 46.2--55.3 for large ones in Faster
+R-CNN~\cite{Ren2015FasterRCNN}, FCOS~\cite{Tian2019FCOS} and YOLO26m~\cite{Jocher2026YOLO26}.
+Occlusion groups share the false positives of the whole image, so their AP values are compared
+only between detectors within a group (Section~\ref{sec:eval-protocol}). Across occlusion levels
+we compare recall instead, which does not depend on false positives: AR@100 falls from
+56.9--63.1 for unoccluded vehicles to 15.4--25.9 for heavily occluded ones in the same three
+detectors. Recall also depends on the score floor, which is lower for
+YOLO26m~\cite{Jocher2026YOLO26} (0.001) than for the others (0.05). Small vehicles are 4.7\% of
+the evaluated boxes (2\,972 of 63\,555) and heavily occluded ones 3.9\% (2\,472).
+
+Figure~\ref{fig:subgroup-comparison} shows AP$_{50\text{--}95}$ by COCO size group and recall by
+occlusion level. The ground-truth counts in
 Table~\ref{tab:ua-detrac-subgroups} provide context for groups with
 few vehicles.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
   \centering
-  \fbox{\parbox[c][24mm][c]{0.78\linewidth}{\centering TBD}}
-  \caption{AP$_{50\text{--}95}$ by detector on UA-DETRAC, with separate
-  panels for COCO size groups and annotated occlusion levels.}
+  \includegraphics[width=\textwidth]{assets/figures/ua_detrac_subgroups.pdf}
+  \caption{Subgroup results on every tenth frame of the UA-DETRAC test videos: AP$_{50\text{--}95}$
+  by COCO size group (left) and recall AR@100 by annotated occlusion level (right). Occlusion uses
+  recall because the occlusion groups share false positives. The number of ground-truth boxes of each
+  group is given below its label. One checkpoint per detector; score floor 0.001 for YOLO26m and 0.05
+  for the other detectors.}
   \label{fig:subgroup-comparison}
 \end{figure}
 
@@ -1079,9 +1107,9 @@ detector on each full frame. Show the same crop and score labelling for
 all models, with the corresponding ground-truth boxes as a reference.
 Report sequence and frame IDs so each example can be recovered.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
   \centering
-  \fbox{\parbox[c][24mm][c]{0.78\linewidth}{\centering TBD}}
+  \fbox{\parbox[c][24mm][c]{0.78\linewidth}{\centering --}}
   \caption{Matched small-vehicle examples on UA-DETRAC. Each example will
   contain the full frame and aligned crops with ground truth and detections
   from the four models.}
@@ -1109,13 +1137,13 @@ composition, resolution and how camera views are held out.
     Detector & AP$_{50\text{--}95}$ & AP$_{50}$ & AP$_{75}$ & Car
       & Motorbike & Tourist bus & Truck & AP$_S$ \\
     \midrule
-    Faster R-CNN & \multicolumn{8}{c}{TBD} \\
-    FCOS & \multicolumn{8}{c}{TBD} \\
-    DETR & \multicolumn{8}{c}{TBD} \\
-    YOLO26m & \multicolumn{8}{c}{TBD} \\
+    Faster R-CNN~\cite{Ren2015FasterRCNN} & 58.5 & 90.4 & 69.0 & 59.7 & 53.0 & 61.9 & 59.6 & 21.9 \\
+    FCOS~\cite{Tian2019FCOS} & 60.0 & 91.8 & 69.6 & 61.1 & 55.3 & 63.2 & 60.3 & 23.6 \\
+    DETR~\cite{Carion2020DETR} & 45.0 & 81.5 & 45.0 & 48.4 & 37.7 & 45.4 & 48.3 & 9.5 \\
+    YOLO26m~\cite{Jocher2026YOLO26} & 61.5 & 89.8 & 72.8 & 62.4 & 56.5 & 63.6 & 63.4 & 24.4 \\
     \bottomrule
   \end{tabular}
-  \caption{Detection accuracy on the original SoICT 2024 test split.}
+  \caption{Detection accuracy in AP points on the original SoICT 2024 test split (681 images). AP$_S$ is the COCO small-object AP. DETR~\cite{Carion2020DETR} was scored in a separate session.}
   \label{tab:soict-v1}
 \end{table}
 
@@ -1142,8 +1170,8 @@ effect of changing test frames.
     \toprule
     Protocol & AP$_{50\text{--}95}$ & AP$_{50}$ & AP$_S$ & $\Delta$AP (points) \\
     \midrule
-    Roboflow random-frame split & \multicolumn{4}{c}{TBD} \\
-    Camera-disjoint split & \multicolumn{4}{c}{TBD} \\
+    Roboflow random-frame split & -- & -- & -- & -- \\
+    Camera-disjoint split & -- & -- & -- & -- \\
     \bottomrule
   \end{tabular}
   \caption{SoICT split diagnostic for one representative detector.}
@@ -1153,10 +1181,10 @@ effect of changing test frames.
 \subsection{Speed, Resource Cost, and the Accuracy--Latency Trade-off}
 \label{sec:speed-tradeoff}
 
-Measure the four main detectors, including DETR, and the supplementary
-RetinaNet baseline on the same single GPU for each dataset. Repeat
-timing with Torchvision's GPU batched NMS for Faster R-CNN, FCOS and
-RetinaNet using the same weights and thresholds per detector. Check
+Measure the four main detectors, including DETR~\cite{Carion2020DETR}, and the supplementary
+RetinaNet~\cite{Lin2017Focal} baseline on the same single GPU for each dataset. Repeat
+timing with Torchvision's GPU batched NMS for Faster R-CNN~\cite{Ren2015FasterRCNN}, FCOS~\cite{Tian2019FCOS} and
+RetinaNet~\cite{Lin2017Focal} using the same weights and thresholds per detector. Check
 detections and AP after switching from the previous CPU NMS implementation.
 
 Table~\ref{tab:detector-efficiency} records mean and standard deviation of
@@ -1166,10 +1194,9 @@ post-processing. JPEG loading and decoding, host-to-device transfer,
 tracking and counting are outside the timed call. GFLOPs use the
 PyTorch operation counter and exclude NMS. Apply the 25 FPS target
 to detector throughput on the measured GPU and use p95 latency to
-characterise its tail. Figure~\ref{fig:accuracy-latency} pairs AP with
-latency from the same dataset, checkpoint and benchmark pass.
+characterise its tail.
 
-\begin{table}[H]
+\begin{table}[!htbp]
   \centering
   \small
   \begin{tabular}{@{}lrrrrrrrrr@{}}
@@ -1179,30 +1206,73 @@ latency from the same dataset, checkpoint and benchmark pass.
     Detector & Mean & SD & p50 & p95 & p99 & FPS & Params & GFLOPs & VRAM \\
     \midrule
     \multicolumn{10}{@{}l}{UA-DETRAC} \\
-    Faster R-CNN & \multicolumn{9}{c}{TBD} \\
-    FCOS & \multicolumn{9}{c}{TBD} \\
-    DETR & \multicolumn{9}{c}{TBD} \\
-    YOLO26m & \multicolumn{9}{c}{TBD} \\
-    RetinaNet & \multicolumn{9}{c}{TBD} \\
+    Faster R-CNN~\cite{Ren2015FasterRCNN} & 96.44 & 2.34 & 96.12 & 100.89 & 103.35 & 10.4 & 41.37 & 223.7 & 363.5 \\
+    FCOS~\cite{Tian2019FCOS}$^\ddagger$ & 124.55 & 6.95 & 124.21 & 136.08 & 142.12 & 8.0 & 36.25 & 206.0 & 265.5 \\
+    DETR~\cite{Carion2020DETR}$^\dagger$ & 22.04 & 1.64 & 22.18 & 23.28 & 23.49 & 45.4 & 41.56 & -- & 299.1 \\
+    YOLO26m~\cite{Jocher2026YOLO26} & 41.29 & 1.37 & 41.22 & 43.61 & 44.91 & 24.2 & 21.78 & 86.9 & 233.4 \\
+    RetinaNet~\cite{Lin2017Focal}$^\ddagger$ & 106.31 & 5.43 & 107.16 & 113.68 & 118.78 & 9.4 & 36.39 & 209.1 & 266.0 \\
     \addlinespace
     \multicolumn{10}{@{}l}{SoICT v1} \\
-    Faster R-CNN & \multicolumn{9}{c}{TBD} \\
-    FCOS & \multicolumn{9}{c}{TBD} \\
-    DETR & \multicolumn{9}{c}{TBD} \\
-    YOLO26m & \multicolumn{9}{c}{TBD} \\
-    RetinaNet & \multicolumn{9}{c}{TBD} \\
+    Faster R-CNN~\cite{Ren2015FasterRCNN} & 160.93 & 4.06 & 160.76 & 167.77 & 170.86 & 6.2 & 41.37 & 381.2 & 504.5 \\
+    FCOS~\cite{Tian2019FCOS}$^\ddagger$ & 199.20 & 7.76 & 198.65 & 211.38 & 225.98 & 5.0 & 36.25 & 371.3 & 366.1 \\
+    DETR~\cite{Carion2020DETR}$^\dagger$ & 26.11 & 2.50 & 26.14 & 27.64 & 27.77 & 38.3 & 41.56 & -- & 401.4 \\
+    YOLO26m~\cite{Jocher2026YOLO26} & 73.02 & 3.38 & 72.50 & 79.12 & 81.22 & 13.7 & 21.78 & 157.4 & 345.5 \\
+    RetinaNet~\cite{Lin2017Focal}$^\ddagger$ & 188.79 & 20.77 & 185.84 & 206.06 & 241.58 & 5.3 & 36.39 & 377.0 & 366.6 \\
     \bottomrule
   \end{tabular}
   \caption{Detector latency and resource use at batch size one.
-  Parameters are reported in millions and peak allocated VRAM in MB.}
+  Parameters are reported in millions and peak allocated VRAM in MB. Faster R-CNN~\cite{Ren2015FasterRCNN},
+  FCOS~\cite{Tian2019FCOS}, RetinaNet~\cite{Lin2017Focal} and YOLO26m~\cite{Jocher2026YOLO26} were timed on
+  one Tesla T4 in FP32 with cuDNN benchmarking, over 5\,625 UA-DETRAC and 681 SoICT images. $^\dagger$DETR~\cite{Carion2020DETR} was timed on an NVIDIA RTX PRO 6000
+  Blackwell, so its latency and memory are not comparable with the T4 rows; its GFLOPs
+  could not be measured. $^\ddagger$In this run FCOS~\cite{Tian2019FCOS} and RetinaNet~\cite{Lin2017Focal} performed NMS on
+  the CPU, which is included in their latency; Faster R-CNN~\cite{Ren2015FasterRCNN} used GPU NMS and
+  YOLO26m~\cite{Jocher2026YOLO26} needs no NMS. A dash marks a value that has not been collected.}
   \label{tab:detector-efficiency}
 \end{table}
 
-\begin{figure}[H]
+Figure~\ref{fig:accuracy-latency} places every detector by accuracy and median latency. Faster
+R-CNN~\cite{Ren2015FasterRCNN}, FCOS~\cite{Tian2019FCOS}, RetinaNet~\cite{Lin2017Focal} and
+YOLO26m~\cite{Jocher2026YOLO26} were timed on the same Tesla T4. YOLO26m~\cite{Jocher2026YOLO26} has a
+median latency of 41.2\,ms on UA-DETRAC and 72.5\,ms on SoICT, against 96.1--124.2\,ms and
+160.8--198.7\,ms for the three ResNet-50 detectors. None of them reaches 25 frames per second at the
+detector level on this GPU, and YOLO26m~\cite{Jocher2026YOLO26} on UA-DETRAC is the closest (24.3 frames
+per second at the median). FCOS~\cite{Tian2019FCOS} and RetinaNet~\cite{Lin2017Focal} ran NMS on the
+CPU in this run, so part of their latency is post-processing that a GPU implementation would shorten.
+The higher resolution of SoICT raises the latencies by 60--76\%. DETR~\cite{Carion2020DETR} measured
+22.2\,ms and 26.1\,ms on an RTX PRO 6000, a different GPU, so its position in the figure is not
+comparable with the others. All latencies exclude image decoding and host-to-device transfer, so the
+latency of a full pipeline is higher.
+
+Figure~\ref{fig:accuracy-compute} relates accuracy to the GFLOPs per image, which do not depend on
+the GPU or on where NMS runs. DETR~\cite{Carion2020DETR} is not shown
+because its GFLOPs could not be measured. On both datasets YOLO26m~\cite{Jocher2026YOLO26} needs 2.4 to 2.6
+times fewer GFLOPs than Faster R-CNN~\cite{Ren2015FasterRCNN}, FCOS~\cite{Tian2019FCOS} and RetinaNet~\cite{Lin2017Focal} (86.9 against 206--224 on
+UA-DETRAC and 157.4 against 371--381 on SoICT), and its AP$_{50\text{--}95}$ is 4.7
+points lower than that of Faster R-CNN~\cite{Ren2015FasterRCNN} on UA-DETRAC and 2.9 points higher on SoICT.
+The backbone initialisation differs (COCO for YOLO26m~\cite{Jocher2026YOLO26}, ImageNet for the others), so this
+compares whole recipes and not architectures alone.
+
+\begin{figure}[!htbp]
   \centering
-  \fbox{\parbox[c][24mm][c]{0.78\linewidth}{\centering TBD}}
-  \caption{AP$_{50\text{--}95}$ versus mean detector latency, with separate
-  panels for UA-DETRAC and SoICT v1.}
+  \includegraphics[width=\textwidth]{assets/figures/accuracy_compute.pdf}
+  \caption{AP$_{50\text{--}95}$ against computation per image (GFLOPs, NMS excluded) on every tenth
+  UA-DETRAC test frame (left) and on the SoICT v1 test split (right). DETR~\cite{Carion2020DETR} is absent
+  because its GFLOPs could not be measured, and RetinaNet~\cite{Lin2017Focal} is a supplementary baseline.
+  The axes do not start at zero. One checkpoint was trained per detector, and the SoICT v1 test images come
+  from cameras seen in training.}
+  \label{fig:accuracy-compute}
+\end{figure}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\textwidth]{assets/figures/accuracy_latency.pdf}
+  \caption{AP$_{50\text{--}95}$ against median detector latency at batch size 1 in FP32; the dashed line
+  marks 40\,ms (25 frames per second). Filled markers were timed on one Tesla T4; in that run
+  FCOS~\cite{Tian2019FCOS} and RetinaNet~\cite{Lin2017Focal} performed NMS on the CPU. The open marker is
+  DETR~\cite{Carion2020DETR}, timed on an RTX PRO 6000 and therefore not comparable. UA-DETRAC uses every
+  tenth test frame and SoICT the v1 test split; p95 and p99 latencies are in
+  Table~\ref{tab:detector-efficiency}.}
   \label{fig:accuracy-latency}
 \end{figure}
 
@@ -1215,9 +1285,9 @@ the curves. If the effective batch sizes differ, also report the number
 of training images processed. A wall-clock comparison requires elapsed
 training logs collected under matched hardware and timing conditions.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
   \centering
-  \fbox{\parbox[c][24mm][c]{0.78\linewidth}{\centering TBD}}
+  \fbox{\parbox[c][24mm][c]{0.78\linewidth}{\centering --}}
   \caption{Validation AP$_{50\text{--}95}$ against optimiser updates.
   Each panel compares detectors trained and validated on the same dataset.}
   \label{fig:validation-convergence}
@@ -1247,11 +1317,11 @@ data for a confirmatory comparison.
     \toprule
     Run & Change & AP$_S$ & AP$_{50\text{--}95}$ & p95 (ms) & VRAM (MB) \\
     \midrule
-    Matched baseline & \multicolumn{5}{c}{TBD} \\
-    Variant 1 & \multicolumn{5}{c}{TBD} \\
-    Variant 2 & \multicolumn{5}{c}{TBD} \\
-    Variant 3 & \multicolumn{5}{c}{TBD} \\
-    Variant 4 & \multicolumn{5}{c}{TBD} \\
+    Matched baseline & -- & -- & -- & -- & --  \\
+    Variant 1 & -- & -- & -- & -- & --  \\
+    Variant 2 & -- & -- & -- & -- & --  \\
+    Variant 3 & -- & -- & -- & -- & --  \\
+    Variant 4 & -- & -- & -- & -- & --  \\
     \bottomrule
   \end{tabular}
   \caption{Small-vehicle improvement experiments and inference cost.}

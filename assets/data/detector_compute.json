@@ -1,0 +1,18 @@
+{
+  "description": "AP50-95 (points), GFLOPs per image (NMS excluded) and parameters (millions) per detector",
+  "ua_detrac": {
+    "split": "every tenth test frame (5625 frames), 540x960",
+    "Faster R-CNN": {"ap": 44.99865, "gflops": 223.708, "params_m": 41.367656},
+    "FCOS":         {"ap": 45.69028, "gflops": 205.953, "params_m": 36.250958},
+    "RetinaNet":    {"ap": 44.14786, "gflops": 209.113, "params_m": 36.392072},
+    "YOLO26m":      {"ap": 40.27959, "gflops": 86.912,  "params_m": 21.779056}
+  },
+  "soict_v1": {
+    "split": "original Roboflow test split (681 images), 720x1280",
+    "Faster R-CNN": {"ap": 58.54560, "gflops": 381.167, "params_m": 41.367656},
+    "FCOS":         {"ap": 59.97359, "gflops": 371.327, "params_m": 36.250958},
+    "RetinaNet":    {"ap": 58.92449, "gflops": 377.022, "params_m": 36.392072},
+    "YOLO26m":      {"ap": 61.46494, "gflops": 157.362, "params_m": 21.779056}
+  },
+  "source": "Kaggle T4 benchmark summary.json, 2026-12-14 (Drive: [DL] Results/Benchmark/2026-12-14_kaggle_T4x2_fp32_cudnn). DETR is absent because its GFLOPs measurement failed."
+}

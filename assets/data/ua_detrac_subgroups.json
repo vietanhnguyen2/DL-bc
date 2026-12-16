@@ -1,0 +1,118 @@
+{
+  "description": "UA-DETRAC, every tenth test frame; values in points",
+  "detectors": [
+    "Faster R-CNN",
+    "FCOS",
+    "DETR",
+    "YOLO26m"
+  ],
+  "coco_size_ap": {
+    "Small": {
+      "num_gt": 2972,
+      "Faster R-CNN": 16.5,
+      "FCOS": 12.3,
+      "DETR": 0.6,
+      "YOLO26m": 18.4
+    },
+    "Medium": {
+      "num_gt": 43296,
+      "Faster R-CNN": 35.9,
+      "FCOS": 38.0,
+      "DETR": 7.1,
+      "YOLO26m": 34.2
+    },
+    "Large": {
+      "num_gt": 17287,
+      "Faster R-CNN": 55.3,
+      "FCOS": 54.3,
+      "DETR": 20.6,
+      "YOLO26m": 46.2
+    }
+  },
+  "detrac_size_ap": {
+    "Small": {
+      "num_gt": 18853,
+      "Faster R-CNN": 19.0,
+      "FCOS": 18.4,
+      "DETR": 2.1,
+      "YOLO26m": 19.6
+    },
+    "Medium": {
+      "num_gt": 38483,
+      "Faster R-CNN": 46.5,
+      "FCOS": 49.7,
+      "DETR": 12.1,
+      "YOLO26m": 42.8
+    },
+    "Large": {
+      "num_gt": 6219,
+      "Faster R-CNN": 55.7,
+      "FCOS": 54.0,
+      "DETR": 24.2,
+      "YOLO26m": 45.8
+    }
+  },
+  "occlusion_ap": {
+    "None": {
+      "num_gt": 53923,
+      "Faster R-CNN": 45.5,
+      "FCOS": 46.4,
+      "DETR": 12.5,
+      "YOLO26m": 40.7
+    },
+    "Partial": {
+      "num_gt": 7160,
+      "Faster R-CNN": 27.9,
+      "FCOS": 23.9,
+      "DETR": 2.3,
+      "YOLO26m": 23.9
+    },
+    "Heavy": {
+      "num_gt": 2472,
+      "Faster R-CNN": 2.1,
+      "FCOS": 1.6,
+      "DETR": 0.3,
+      "YOLO26m": 1.9
+    }
+  },
+  "occlusion_recall_ar100": {
+    "None": {
+      "num_gt": 53923,
+      "Faster R-CNN": 57.7,
+      "FCOS": 63.1,
+      "DETR": 20.9,
+      "YOLO26m": 56.9
+    },
+    "Partial": {
+      "num_gt": 7160,
+      "Faster R-CNN": 49.0,
+      "FCOS": 52.8,
+      "DETR": 12.9,
+      "YOLO26m": 50.9
+    },
+    "Heavy": {
+      "num_gt": 2472,
+      "Faster R-CNN": 19.2,
+      "FCOS": 25.9,
+      "DETR": 4.2,
+      "YOLO26m": 15.4
+    }
+  },
+  "occluder_ap": {
+    "Vehicle": {
+      "num_gt": 7960,
+      "Faster R-CNN": 23.4,
+      "FCOS": 19.9,
+      "DETR": 1.6,
+      "YOLO26m": 21.2
+    },
+    "Background": {
+      "num_gt": 1545,
+      "Faster R-CNN": 15.0,
+      "FCOS": 9.6,
+      "DETR": 1.2,
+      "YOLO26m": 9.3
+    }
+  },
+  "source": "Kaggle T4 summary.json 2026-12-14 (Faster R-CNN, FCOS, YOLO26m); benchmark_detr_20261216_071401 (DETR)"
+}

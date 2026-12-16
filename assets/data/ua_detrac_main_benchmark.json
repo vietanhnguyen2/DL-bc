@@ -1,0 +1,54 @@
+{
+  "description": "UA-DETRAC test videos, every tenth frame (5625 frames), AP in points (x100), COCO 101-point AP, <=100 detections per image",
+  "metrics": [
+    "AP50-95",
+    "AP50",
+    "AP75",
+    "AP car",
+    "AP bus",
+    "AP van",
+    "AP others"
+  ],
+  "detectors": {
+    "Faster R-CNN": [
+      45.0,
+      71.9,
+      51.4,
+      59.2,
+      52.5,
+      44.2,
+      24.2
+    ],
+    "FCOS": [
+      45.7,
+      68.5,
+      54.0,
+      59.9,
+      55.6,
+      42.7,
+      24.6
+    ],
+    "DETR": [
+      11.9,
+      32.3,
+      6.0,
+      21.2,
+      14.1,
+      11.5,
+      0.9
+    ],
+    "YOLO26m": [
+      40.3,
+      56.9,
+      47.7,
+      61.8,
+      53.7,
+      43.1,
+      2.5
+    ]
+  },
+  "source": {
+    "Faster R-CNN, FCOS, YOLO26m": "Kaggle T4 benchmark summary.json, 2026-12-14 (Drive: [DL] Results/Benchmark/2026-12-14_kaggle_T4x2_fp32_cudnn)",
+    "DETR": "benchmark_detr_20261216_071401/runs/exp03_detr_r50.json (RTX PRO 6000 Blackwell session)"
+  }
+}
