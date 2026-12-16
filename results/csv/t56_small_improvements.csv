@@ -1,0 +1,7 @@
+Model,Changes,Run,AP,AP50,AP75,APs,APm,APl,AR100,APs50,ARs100,AP DETRAC-small,Val AP (best),Stop,Step
+Faster R-CNN,"small anchors, GIOU+NWD, scale jitter 0.8-1.25",baseline,0.451,0.804,0.464,0.086,0.426,0.599,0.561,0.438,0.115,0.217,0.390,early_stopping,15000
+Faster R-CNN,"small anchors, GIOU+NWD, scale jitter 0.8-1.25",improved,0.438,0.787,0.451,0.065,0.415,0.574,0.557,0.192,0.171,0.224,0.394,early_stopping,15000
+RetinaNet,"small anchors, GIOU",baseline,0.426,0.772,0.435,0.080,0.384,0.575,0.569,0.446,0.123,0.215,0.388,early_stopping,13500
+RetinaNet,"small anchors, GIOU",improved,0.404,0.753,0.403,0.071,0.379,0.543,0.564,0.242,0.165,0.197,0.360,early_stopping,15000
+YOLO26m,"NWD (w=0.5), scale jitter 0.8-1.25",baseline,0.470,0.798,0.502,0.081,0.431,0.598,0.610,0.222,0.256,0.221,0.411,early_stopping,12000
+YOLO26m,"NWD (w=0.5), scale jitter 0.8-1.25",improved,0.484,0.811,0.518,0.063,0.433,0.638,0.596,0.186,0.209,0.243,0.421,max_iterations,15000

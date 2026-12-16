@@ -1,0 +1,20 @@
+{
+  "experiment_id": "yolo26m_small_nwd_soict",
+  "run_name": "yolo26m_small_nwd_soict_v2_kaggle",
+  "architecture": "yolo26m",
+  "variant": "m",
+  "global_step": 15000,
+  "stop_reason": "max_iterations",
+  "monitor_metric": "map",
+  "best_metric": 0.42102116131394823,
+  "mean_train_losses": {
+    "one2many/classification": 1.237120010348161,
+    "one2many/box": 0.226539939622581,
+    "one2many/distance": 0.003122135275633385,
+    "one2one/classification": 1.189523436141014,
+    "one2one/box": 0.2313302181189259,
+    "one2one/distance": 0.003196801148960367,
+    "total": 2.3202254686673482
+  },
+  "num_validations": 10
+}

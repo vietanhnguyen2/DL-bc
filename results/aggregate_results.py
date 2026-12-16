@@ -82,7 +82,37 @@ def collect() -> list[dict]:
             val_best=summ.get("best_metric"), test_stride=cfg["data"]["test_stride"],
             source=f"raw/soict_camsplit/{d.name}/eval_test_best.json",
         ))
+    # Small-object improvements, camera-disjoint SoICT (Kaggle T4, 2026-12-16): each run changes a baseline in soict_camsplit.
+    for d in sorted((RAW / "soict_camsplit_improved").iterdir()):
+        ev = load(d / "eval_test_best.json")
+        cfg = load(d / "resolved_config.json")
+        summ = load(d / "run_summary.json")
+        eff = load(d / "efficiency_benchmark.json")
+        rows.append(dict(
+            group="soict_camsplit_improved", arch=summ["architecture"], exp=summ["experiment_id"], metrics=ev,
+            num_images=ev["num_images"], score_thresh=ev.get("score_thresh"), config=cfg, efficiency=eff,
+            init=init_label(cfg), stop=summ.get("stop_reason"), step=summ.get("global_step"),
+            val_best=summ.get("best_metric"), test_stride=cfg["data"]["test_stride"],
+            source=f"raw/soict_camsplit_improved/{d.name}/eval_test_best.json",
+        ))
     return sorted(rows, key=lambda r: (r["group"], order_key(r)))
+
+
+def changes(cfg: dict) -> str:
+    """Short description of what an improvement run changes relative to its baseline."""
+    m, d = cfg["model"].get("extra", {}), cfg["data"]
+    out = []
+    if m.get("anchor_preset") == "small" or m.get("anchor_base_sizes", [32])[0] < 32:
+        out.append("small anchors")
+    loss = m.get("roi_box_loss") or m.get("box_loss")
+    if loss and loss != "smooth_l1":
+        out.append(loss.upper().replace("_", "+"))
+    if m.get("nwd_weight") and "NWD" not in " ".join(out):
+        out.append(f"NWD (w={m['nwd_weight']})")
+    if d.get("scale_jitter_prob"):
+        lo, hi = d["scale_jitter_range"]
+        out.append(f"scale jitter {lo}-{hi}")
+    return ", ".join(out)
 
 
 def pct(x) -> str:
@@ -218,6 +248,48 @@ def main():
               [[x[1], x[2], x[3], x[4], x[5], x[7], x[8], x[9], x[10], x[11], x[13]] for x in ua_b], "ll" + "r" * 9)
     md += ["## 5.5 Speed and resources", "", "Hardware (batch 1, fp32 for every run):", ""] + [f"- {k}: {v}" for k, v in hws.items()]
     md += ["", "Latency/FPS/VRAM are only comparable between rows with the same GPU.", "", md_table(h, b), ""]
+
+    # 5.6 small-object improvements vs the camera-disjoint baseline of the same architecture
+    imp = by("soict_camsplit_improved")
+    speed = {r["arch"]: r for r in by("soict_v1")}
+    keys = [("AP", lambda m: m["map"]), ("AP50", lambda m: m["map_50"]), ("AP75", lambda m: m["map_75"]),
+            ("APs", lambda m: m["map_small"]), ("APm", lambda m: m["map_medium"]), ("APl", lambda m: m["map_large"]),
+            ("AR100", lambda m: m["mar_100"]),
+            ("APs50", lambda m: m["subgroups"]["size_coco"]["small"]["map_50"]),
+            ("ARs100", lambda m: m["subgroups"]["size_coco"]["small"]["mar_100"]),
+            ("AP DETRAC-small", lambda m: m["subgroups"]["size_detrac"]["small"]["map"])]
+    h = ["Model", "Changes", "Run"] + [k for k, _ in keys] + ["Val AP (best)", "Stop", "Step"]
+    b, d_rows, cost = [], [], []
+    for r in imp:
+        base = cs[r["arch"]]
+        for tag, x in (("baseline", base), ("improved", r)):
+            b.append([ARCH_LABEL[r["arch"]], changes(r["config"]), tag] + [pct(f(x["metrics"])) for _, f in keys]
+                     + [pct(x["val_best"]), x["stop"], x["step"]])
+        d_rows.append([ARCH_LABEL[r["arch"]], changes(r["config"])]
+                      + [f"{f(r['metrics']) - f(base['metrics']):+.3f}" for _, f in keys]
+                      + [f"{r['val_best'] - base['val_best']:+.3f}"])
+        e, s = r["efficiency"], speed.get(r["arch"])
+        cost.append([ARCH_LABEL[r["arch"]], f"{e['total_params_m']:.2f}", f"{s['params_m']:.2f}" if s else "--",
+                     f"{e['gflops']:.1f}", f"{s['gflops']:.1f}" if s and s["gflops"] else "--",
+                     f"{e['latency_mean_ms']:.1f}", f"{s['timing']['latency_mean_ms']:.1f}" if s else "--"])
+    write_csv("t56_small_improvements", h, b)
+    hd = ["Model", "Changes"] + [f"d{k}" for k, _ in keys] + ["dVal AP"]
+    write_csv("t56_small_improvements_delta", hd, d_rows)
+    hc = ["Model", "Params improved (M)", "Params baseline (M)", "GFLOPs improved", "GFLOPs baseline",
+          "Latency improved (ms)", "Latency baseline (ms)"]
+    write_csv("t56_small_improvements_cost", hc, cost)
+    tex_table("t56_small_improvements",
+              "Small-vehicle changes on the camera-disjoint SoICT split (1\\,000 test images): test metrics of each change and of the "
+              "baseline of the same architecture. APs50, ARs100: COCO small boxes ($<32^2$); DETRAC-small: UA-DETRAC size thresholds.",
+              "tab:small-vehicle-improvements", ["Model", "Run", "AP", "AP50", "APs", "APs50", "ARs100", "AP DETRAC-small", "AR100"],
+              [[x[0], x[2], x[3], x[4], x[6], x[10], x[11], x[12], x[9]] for x in b], "ll" + "r" * 7)
+    md += ["## 5.6 Small-object improvements (camera-disjoint SoICT, vs. baseline of the same architecture)", "",
+           "Each improvement run uses the baseline recipe of raw/soict_camsplit/ plus the listed changes (seed 42, 15k iterations max). "
+           "APs50 / ARs100 = AP@0.5 / AR@100 on COCO small boxes (area < 32^2, 2,160 GT).", "",
+           md_table(h, b), "", "Difference improved - baseline:", "", md_table(hd, d_rows), "",
+           "Cost. Improved runs: efficiency_benchmark.json written by the training notebook (200 test images, T4). "
+           "Baseline: benchmark_2026-12-14 on the original SoICT split (T4, src.cli.compare). Two different timing scripts, "
+           "so latency is indicative only; parameters and GFLOPs are comparable.", "", md_table(hc, cost), ""]
 
     # run inventory
     h = ["Group", "Model", "experiment_id", "Init", "Stop", "Step", "Val AP best", "Test imgs", "Test stride", "Score thresh", "Source"]

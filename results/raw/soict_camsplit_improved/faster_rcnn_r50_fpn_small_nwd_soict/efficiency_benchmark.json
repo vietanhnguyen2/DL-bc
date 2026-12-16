@@ -1,0 +1,42 @@
+{
+  "experiment_id": "faster_rcnn_r50_fpn_small_nwd_soict",
+  "architecture": "faster_rcnn",
+  "variant": "resnet50_fpn_local",
+  "dataset": "soict",
+  "split": "test",
+  "weights": "best_weights.pth",
+  "batch_size": 1,
+  "precision": "fp32",
+  "score_thresh": 0.05,
+  "input_hw": [
+    720,
+    1280
+  ],
+  "total_params": 41367656,
+  "total_params_m": 41.37,
+  "trainable_params": 41092136,
+  "weights_size_mb": 158.12,
+  "gflops": 381.167,
+  "peak_vram_allocated_mb": 512.5,
+  "peak_vram_reserved_mb": 576.0,
+  "num_timed_images": 200,
+  "latency_mean_ms": 171.1957,
+  "latency_std_ms": 3.9118,
+  "latency_min_ms": 133.5429,
+  "latency_max_ms": 176.4155,
+  "latency_p50_ms": 171.5873,
+  "latency_p90_ms": 174.0344,
+  "latency_p95_ms": 175.3076,
+  "latency_p99_ms": 176.3252,
+  "fps_mean": 5.84,
+  "fps_p50": 5.83,
+  "hardware": {
+    "device": "cuda",
+    "torch_version": "2.11.0+cu130",
+    "cuda_version": "13.0",
+    "cudnn_benchmark": true,
+    "python": "3.13.16",
+    "gpu_name": "Tesla T4",
+    "gpu_total_memory_mb": 14911.7
+  }
+}

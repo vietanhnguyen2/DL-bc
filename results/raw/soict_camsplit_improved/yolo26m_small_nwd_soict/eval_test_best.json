@@ -1,0 +1,252 @@
+{
+  "map": 0.4841227466502575,
+  "map_50": 0.8112603995355765,
+  "map_75": 0.5184668595748029,
+  "map_small": 0.06288022569419995,
+  "map_medium": 0.43315955574872744,
+  "map_large": 0.6376134671830637,
+  "mar_100": 0.5963361373168375,
+  "per_class": {
+    "car": {
+      "ap": 0.46552977134866824,
+      "ap_50": 0.742422948908412,
+      "num_gt": 1654
+    },
+    "motorbike": {
+      "ap": 0.3613693877378866,
+      "ap_50": 0.8383851777653921,
+      "num_gt": 5852
+    },
+    "tourist bus": {
+      "ap": 0.5821314927838424,
+      "ap_50": 0.817316036870484,
+      "num_gt": 447
+    },
+    "truck": {
+      "ap": 0.527460334730633,
+      "ap_50": 0.8469174345980176,
+      "num_gt": 1913
+    }
+  },
+  "num_images": 1000,
+  "backend": "coco",
+  "max_detections": 100,
+  "iou_thresholds": [
+    0.5,
+    0.55,
+    0.6,
+    0.65,
+    0.7,
+    0.75,
+    0.8,
+    0.85,
+    0.9,
+    0.95
+  ],
+  "subgroups": {
+    "size_coco": {
+      "small": {
+        "map": 0.062332742472368766,
+        "map_50": 0.1857701389312531,
+        "mar_100": 0.20850411347517733,
+        "num_gt": 2160
+      },
+      "medium": {
+        "map": 0.4331770139155059,
+        "map_50": 0.7913206644888505,
+        "mar_100": 0.5677151043571893,
+        "num_gt": 5630
+      },
+      "large": {
+        "map": 0.6376701631902552,
+        "map_50": 0.9304197346651844,
+        "mar_100": 0.7343178448420541,
+        "num_gt": 2076
+      }
+    },
+    "size_detrac": {
+      "small": {
+        "map": 0.24316295203573873,
+        "map_50": 0.5084340479455625,
+        "mar_100": 0.42740660547878273,
+        "num_gt": 4724
+      },
+      "medium": {
+        "map": 0.5232821466183226,
+        "map_50": 0.8669779664603927,
+        "mar_100": 0.6302466407866382,
+        "num_gt": 4172
+      },
+      "large": {
+        "map": 0.6391063928528856,
+        "map_50": 0.8613148431418342,
+        "mar_100": 0.7259081404571346,
+        "num_gt": 970
+      }
+    }
+  },
+  "score_thresh": 0.001,
+  "eval_seconds": 182.713,
+  "experiment_id": "yolo26m_small_nwd_soict",
+  "split": "test",
+  "weights": "/kaggle/working/outputs/yolo26m_small_nwd_soict_v2/checkpoints/best_weights.pth",
+  "config": {
+    "experiment_id": "yolo26m_small_nwd_soict",
+    "run_name": "yolo26m_small_nwd_soict_v2_kaggle",
+    "seed": 42,
+    "device": "auto",
+    "output_dir": "/kaggle/working/outputs/yolo26m_small_nwd_soict_v2",
+    "tags": [
+      "improved",
+      "small-object",
+      "one-stage",
+      "anchor-free",
+      "yolo26m",
+      "nwd",
+      "soict"
+    ],
+    "model": {
+      "architecture": "yolo26m",
+      "variant": "m",
+      "num_classes": 4,
+      "class_names": [
+        "car",
+        "motorbike",
+        "tourist bus",
+        "truck"
+      ],
+      "pretrained": false,
+      "pretrained_backbone": true,
+      "weights": "/tmp/vd_weights/yolo26m.pt",
+      "trainable_backbone_layers": null,
+      "input_size": [
+        720,
+        1280
+      ],
+      "min_size": 720,
+      "max_size": 1280,
+      "score_thresh": 0.25,
+      "nms_thresh": 0.6,
+      "detections_per_img": 100,
+      "extra": {
+        "nwd_weight": 0.5,
+        "nwd_constant": 12.8
+      }
+    },
+    "data": {
+      "dataset": "soict",
+      "root": "/kaggle/input/datasets/phamduccuong05/soict-camera-split/SOICT_HACKATHON_DATA_ver2",
+      "split_config": "",
+      "train_stride": 1,
+      "val_stride": 1,
+      "test_stride": 1,
+      "mask_ignored_on_train": false,
+      "augment_enabled": true,
+      "horizontal_flip_prob": 0.5,
+      "color_jitter_prob": 0.8,
+      "brightness": 0.2,
+      "contrast": 0.2,
+      "saturation": 0.2,
+      "blur_prob": 0.0,
+      "blur_kernel_size": 3,
+      "blur_sigma": [
+        0.1,
+        2.0
+      ],
+      "grayscale_prob": 0.0,
+      "scale_jitter_prob": 0.5,
+      "scale_jitter_range": [
+        0.8,
+        1.25
+      ],
+      "num_train_samples": 32,
+      "num_val_samples": 8,
+      "image_size": [
+        256,
+        256
+      ],
+      "extra": {}
+    },
+    "loader": {
+      "train_batch_size": 4,
+      "eval_batch_size": 4,
+      "num_workers": 0,
+      "pin_memory": true,
+      "shuffle_train": true,
+      "drop_last_train": false,
+      "resumable": true
+    },
+    "training": {
+      "max_iterations": 15000,
+      "amp_enabled": true,
+      "validation_interval": 1500,
+      "optimizer": {
+        "name": "musgd",
+        "lr": 0.005,
+        "backbone_lr": null,
+        "momentum": 0.9,
+        "weight_decay": 0.0001,
+        "grad_clip_norm": 10.0
+      },
+      "scheduler": {
+        "name": "warmup_cosine",
+        "warmup_iters": 500,
+        "warmup_factor": 0.01,
+        "decay_start_fraction": 0.6,
+        "min_lr_ratio": 0.05,
+        "step_size": 5000,
+        "milestones": [],
+        "gamma": 0.1
+      },
+      "early_stopping": {
+        "patience": 5,
+        "min_delta": 0.001,
+        "monitor": "map"
+      },
+      "checkpoint": {
+        "enabled": true,
+        "dir_name": "checkpoints",
+        "interval": 1500,
+        "save_best": true,
+        "save_final": true
+      },
+      "logging": {
+        "log_interval": 50,
+        "history_file": "training_history.jsonl",
+        "plot_file": "training_curves.png",
+        "timing_file": "training_timing.json",
+        "timing_iters": 50
+      }
+    },
+    "evaluation": {
+      "backend": "auto",
+      "iou_thresholds": [
+        0.5,
+        0.55,
+        0.6,
+        0.65,
+        0.7,
+        0.75,
+        0.8,
+        0.85,
+        0.9,
+        0.95
+      ],
+      "apply_ignore_regions": false,
+      "ignore_overlap_thresh": 0.5,
+      "compute_subgroups": true,
+      "max_detections": 100,
+      "score_thresh": 0.001
+    },
+    "benchmark": {
+      "warmup_iters": 10,
+      "measure_iters": 50,
+      "batch_size": 1,
+      "input_size": [
+        720,
+        1280
+      ],
+      "include_postprocess": true
+    }
+  }
+}

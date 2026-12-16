@@ -3,6 +3,9 @@ soict_camsplit,Faster R-CNN,faster_rcnn_r50_fpn_imagenet_soict,ImageNet (backbon
 soict_camsplit,FCOS,exp02_fcos_r50_fpn_soict,ImageNet (backbone),max_iterations,15000,0.427,1000,1,0.05,raw/soict_camsplit/exp02_fcos_r50_fpn_soict/eval_test_best.json
 soict_camsplit,RetinaNet,exp05_retinanet_r50_fpn_soict,ImageNet (backbone),early_stopping,13500,0.388,1000,1,0.05,raw/soict_camsplit/exp05_retinanet_r50_fpn_soict/eval_test_best.json
 soict_camsplit,YOLO26m,yolo26m_soict_coco_backbone,COCO (backbone),early_stopping,12000,0.411,1000,1,0.001,raw/soict_camsplit/yolo26m_soict_coco_backbone/eval_test_best.json
+soict_camsplit_improved,Faster R-CNN,faster_rcnn_r50_fpn_small_nwd_soict,ImageNet (backbone),early_stopping,15000,0.394,1000,1,0.05,raw/soict_camsplit_improved/faster_rcnn_r50_fpn_small_nwd_soict/eval_test_best.json
+soict_camsplit_improved,RetinaNet,exp05_retinanet_r50_fpn_small_giou_soict,ImageNet (backbone),early_stopping,15000,0.360,1000,1,0.05,raw/soict_camsplit_improved/exp05_retinanet_r50_fpn_small_giou_soict/eval_test_best.json
+soict_camsplit_improved,YOLO26m,yolo26m_small_nwd_soict,COCO (backbone),max_iterations,15000,0.421,1000,1,0.001,raw/soict_camsplit_improved/yolo26m_small_nwd_soict/eval_test_best.json
 soict_v1,Faster R-CNN,faster_rcnn_r50_fpn_imagenet_soict,ImageNet (backbone),max_iterations,24000,0.599,681,1,0.05,raw/benchmark_2026-12-14/faster_rcnn_r50_fpn_imagenet_soict.json
 soict_v1,DETR,exp03_detr_r50_soict,ImageNet (backbone),,,--,681,1,0.05,raw/benchmark_detr_2026-12-16/exp03_detr_r50_soict.json
 soict_v1,FCOS,exp02_fcos_r50_fpn_soict,ImageNet (backbone),max_iterations,24000,0.612,681,1,0.05,raw/benchmark_2026-12-14/exp02_fcos_r50_fpn_soict.json

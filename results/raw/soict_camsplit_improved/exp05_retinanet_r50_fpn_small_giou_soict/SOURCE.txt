@@ -1,0 +1,3 @@
+Kaggle notebook: https://www.kaggle.com/code/giaphphm/notebook32d0e43f65
+Downloaded 2026-12-16 with: kaggle kernels output giaphphm/notebook32d0e43f65
+Baseline (same split, same recipe apart from the changes in resolved_config.json): raw/soict_camsplit/exp05_retinanet_r50_fpn_soict
