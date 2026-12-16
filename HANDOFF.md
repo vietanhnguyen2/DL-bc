@@ -206,6 +206,80 @@ kiểm chứng nếu test hiện tại đã được dùng để chọn hướng
 
 Quy tắc ghi: xem `AGENTS.md` mục 9 ("Cập nhật handoff sau mỗi việc"). Mới nhất ở trên cùng.
 
+### 2026-12-16 23:13 +0700 — Vì sao GFLOPs của DETR trống, và số đo lại
+- Câu hỏi của người dùng. Nguyên nhân (đã tái hiện): `measure_gflops` trong `src/evaluation/model_benchmark.py` dùng `FlopCounterMode` trong `torch.inference_mode()`.
+  Bộ theo dõi module của PyTorch gắn hook gradient vào đầu vào của mỗi module; DETR truyền tham số `self.queries.weight` (leaf yêu cầu grad, không có `grad_fn`)
+  vào decoder nên `_get_grad_fn_or_grad_acc` lỗi `'NoneType' object has no attribute 'next_functions'`. Hàm bắt lỗi và ghi `null`. Tái hiện với tham số 41,56M khớp JSON.
+- Số đo lại (tôi đo trên CPU, torch 2.15, trọng số ngẫu nhiên, `requires_grad_(False)` cho mọi tham số, cùng `FlopCounterMode`, 2 FLOPs mỗi MAC, không có NMS):
+  UA-DETRAC (padding 544×960): 98,2 GFLOPs (conv 85,6, addmm 10,4, attention 2,0, bmm 0,2); SoICT (padding 736×1280): 177,9 GFLOPs. Kiểm chứng bộ đếm: ResNet-50 224×224 ra 8,18 GFLOPs (chuẩn khoảng 8,2).
+  Script ở scratchpad (`detr_flops.py`, `detr_soict.py`), không nằm trong repo. Chưa điền vào `main.tex` (Table latency và Figure 11 còn ghi "không đo được").
+- Gợi ý sửa gốc cho Cường: trong `measure_gflops`, đặt `requires_grad_(False)` cho tham số trước khi đếm (hoặc đếm trên bản sao), rồi chạy lại benchmark DETR để có số đo chính thức.
+
+### 2026-12-16 23:10 +0700 — Sửa trang bìa xấu: thiếu font TeX Gyre trên máy build của Claude
+- Yêu cầu: bìa không đẹp như bản Cường push. Nguyên nhân: bìa dùng `\fontfamily{qtm}` (TeX Gyre Termes, mã hóa T5 cho tiếng Việt). Máy này dùng
+  TeX Live rút gọn (`2026basic`) thiếu gói `tex-gyre`, nên mọi bản `main.pdf` do Claude build (kể cả hai commit e9cd527, 8a54fba đã push) rơi về
+  Latin Modern: không có chữ đậm ở tiêu đề và tên, kiểu chữ khác, tiêu đề bị ngắt "Sig-nal". Log báo `Font shape T5/qtm/b/n undefined`.
+- Cách sửa: `tlmgr --usermode init-usertree` rồi `tlmgr --usermode install tex-gyre` (cài vào `~/Library/texmf`, không cần root). Build lại: không còn
+  cảnh báo font, bìa khớp bản của Cường (Times đậm, có dấu tiếng Việt). Cũng đổi font chữ cả tài liệu theo `qtm` ở các phần dùng T5.
+- Việc cần làm: commit và push lại `main.pdf` vì bản đã push có bìa lỗi. Bản `main.pdf` trên remote hiện sai font.
+
+### 2026-12-16 23:08 +0700 — Đính chính: kết quả các lượt cải thiện xe nhỏ ĐÃ có trong `results/` (commit 869867d của cuongcao99)
+- Người dùng nhắc đã có kết quả. Kiểm tra: thư mục `results/` trong repo (README, `csv/t56_small_improvements*.csv`, `raw/soict_camsplit_improved/`)
+  có 3 run cải tiến trên split tách camera SoICT (Faster R-CNN, RetinaNet, YOLO26m), mỗi run kèm baseline cùng kiến trúc, cùng 1.000 ảnh test,
+  seed 42, tối đa 15.000 iter. FCOS P2–P6 chưa có run. Các entry trước của tôi ghi "kết quả chưa có" là sai: tôi dựa vào chú thích cũ trong
+  `main.tex` (Table 8 cột Improved là `--`) mà chưa đọc `results/`.
+- Số liệu (AP, APs; baseline → cải tiến): Faster R-CNN 0,451→0,438 và 0,086→0,065; RetinaNet 0,426→0,404 và 0,080→0,071; YOLO26m 0,470→0,484 và
+  0,081→0,063. AP xe nhỏ (COCO) giảm ở cả 3, AP chung chỉ tăng ở YOLO26m (+0,014). Mọi chênh lệch nhỏ hơn dao động ±0,05 của val AP, 1 seed, mỗi run
+  đổi 2–3 thứ cùng lúc, ngân sách train không hoàn toàn bằng nhau. Params và GFLOPs không đổi; latency 171,2/180,7/73,9 ms so với 160,9/188,8/73,0 ms
+  (hai script đo khác nhau).
+- Chưa sửa `main.tex`: Table 8, mục 5.5 ("queued", "`--`") và câu future work ở Kết luận còn cũ; đây là phần Cường đang viết. Contribution 2 ở Mục 1 giữ
+  "designed from this analysis and set against matched baselines" (đúng với dữ liệu, không nói đã cải thiện). Không được viết "improves small vehicles".
+- Việc tiếp theo: khi Cường push mục 5.5, kiểm tra câu trong Mục 1 và Kết luận khớp với kết quả (không cải thiện AP xe nhỏ).
+
+### 2026-12-16 23:05 +0700 — Citation trong bốn gạch đầu dòng mục 5.5 không còn in đậm
+- Yêu cầu: citation lúc đậm lúc thường, phải đồng bộ. Nguyên nhân: bốn mục "FCOS / RetinaNet / Faster R-CNN / YOLO26m with …" đặt `\cite`
+  bên trong `\textbf{…}`, nên số citation đậm. Đã tách: `\textbf{FCOS}~\cite{…}\textbf{ with P2--P6 pyramid:}`. Không còn `\cite`
+  nào trong `\textbf`/tiêu đề mục/`\paragraph`. Quy ước: không đặt `\cite` trong chữ đậm.
+- Kiểm tra: build đủ chuỗi, 26 trang, không lỗi; xem PNG trang 17: số citation ở bốn mục đã chữ thường. Chưa commit.
+
+### 2026-12-16 23:03 +0700 — Tham chiếu Figure/Table/Section cùng màu với citation
+- Yêu cầu: figure, table, section không có dạng click được như số citation. Nguyên nhân: `\hypersetup` đặt `colorlinks=true` với `citecolor=blue!60!black`
+  nhưng `linkcolor=black`, nên `\ref` hiện chữ đen. Đổi `linkcolor=blue!60!black` (cùng màu với citation và URL). Chỉ phần số (ví dụ "7" trong
+  "Table 7") là liên kết vì dùng `Table~\ref{…}`; muốn tô cả chữ "Table 7" phải đổi sang `\autoref`.
+- Kiểm tra: build đủ chuỗi, 26 trang, không lỗi; xem PNG trang 14: số Table, Figure, Section đã màu navy. Chưa commit.
+
+### 2026-12-16 23:00 +0700 — Gộp phần cải thiện xe nhỏ của Cường vào Contributions (vẫn 3 mục)
+- Bối cảnh (người dùng dán đoạn chat với Cường): người dùng muốn tối đa 3 đóng góp; Cường muốn giữ phần cải thiện xe nhỏ của mình và nhờ
+  thêm vào, vì anh đang làm phần dưới của báo cáo. `git fetch`: remote không có commit mới, nên chưa có bản sửa nào của Cường để đọc.
+- `main.tex` mục 1.2: gộp vào mục thứ hai ("An analysis of detection errors by vehicle size and occlusion level…") thêm vế "four detector-specific
+  small-vehicle variants, one each for Faster R-CNN, FCOS, RetinaNet and YOLO26m, designed from this analysis and set against matched
+  baselines on the camera-disjoint split". Cố ý chưa viết "đã cải thiện" vì mục 5.5 ghi các lượt train/đánh giá trên SoICT v2 còn chờ
+  (Table 8 cột Improved là `--`). Mục 1 (so sánh năm detector) và mục 3 (audit split SoICT) giữ nguyên.
+- Khi Cường có kết quả: sửa vế đó thành câu nêu kết quả cụ thể (AP_S tăng bao nhiêu, chi phí suy luận), hoặc bỏ nếu không cải thiện.
+- Mục 2 (Related Work) đã viết lại xong ở entry trước. Build đủ chuỗi, 26 trang, không lỗi, không undefined. Chưa commit.
+
+### 2026-12-16 22:56 +0700 — Viết lại Related Work (mục 2) theo cách các paper tham khảo viết
+- Yêu cầu: đọc Related Work của các bài rồi viết theo. Đã đọc (từ mã nguồn LaTeX) Related Work của AFlow, MaAS, ADAS (folder
+  `MyGraduationThesis/papers`) và EfficientDet, RT-DETR, YOLOv10. Điểm chung: vào thẳng các đoạn có tiêu đề in nghiêng đầu đoạn
+  (`\paragraph`), không mục con, không câu mở/tổng kết; mỗi đoạn một chủ đề, dày citation, gom công trình theo nhóm hoặc theo trình tự;
+  kết đoạn bằng câu định vị so với bài của mình; hầu như không đưa số liệu; không lặp chi tiết kỹ thuật của mục method.
+- `main.tex` mục 2: bỏ `\subsection` 2.1/2.2 (nhãn `sec:rw-families`, `sec:rw-challenges` không còn dùng); sáu đoạn `\paragraph`: two-stage và
+  one-stage; transformer; YOLO và real-time; small objects; occlusion; traffic và signal control. Bỏ các số fps/AP/số ảnh trích từ abstract
+  (5, 45, 108, 74 fps; 4,9% AP; 24 828 ảnh); mỗi đoạn detector gắn với lý do chọn detector đó; thêm nhận xét DETR hội tụ chậm nên ngân sách train hạn chế
+  có thể làm AP thấp. Giữ Table 1 và câu "kết quả báo cáo trên dataset tổng quát nên phải kiểm lại trên giao thông".
+- `references.bib`: thêm `Tan2020EfficientDet` (arXiv:1911.09070) và `Wang2024YOLOv10` (arXiv:2405.14458), tác giả/tiêu đề lấy từ mã nguồn arXiv
+  của hai bài; không ghi venue vì mã nguồn không xác nhận cho EfficientDet (YOLOv10 dùng style NeurIPS 2024 nhưng để dạng arXiv cho nhất quán).
+- Chỗ dựa vào nguồn: "two-stage linh hoạt/chính xác hơn, one-stage đơn giản/nhanh hơn" lấy từ phần mở đầu EfficientDet; "DETR hội tụ chậm,
+  độ phân giải đặc trưng hạn chế" từ abstract Deformable DETR; "chi phí tính toán cao" từ Related Work của RT-DETR; "YOLO thêm head one-to-one để bỏ NMS" từ YOLOv10.
+- Kiểm tra: build đủ chuỗi, 26 trang, không lỗi, không undefined. Chưa commit.
+
+### 2026-12-16 22:52 +0700 — Bỏ đoạn mở đầu Related Work và mục 2.3 Summary
+- Yêu cầu: bỏ đoạn "This section is a structured, non-systematic survey…" và mục "2.3 Summary", vì các paper không viết Related Work như vậy.
+  Related Work giờ vào thẳng 2.1 Detector Families, chỉ còn hai mục con (2.1, 2.2). Giữ comment TODO về chiến lược tìm kiếm.
+- Hệ quả cần nhớ: các con số trong mục 2 vẫn là số do chính tác giả báo cáo (câu nào có số đã nêu "the authors report"); lời cảnh báo chung
+  "không so được giữa các paper" nay chỉ còn ở lý do thứ nhất trong mục 1.1. Câu "Section 4 sets up this comparison" cũng đã bỏ.
+- Kiểm tra: build đủ chuỗi, 26 trang, không lỗi, không undefined. Chưa commit.
+
 ### 2026-12-16 22:48 +0700 — Kéo dài 1.1 và Contributions để mục 1.2 bắt đầu ở đầu trang 3
 - Yêu cầu: viết dài 1.1 và Contributions một chút để 1.2 sang trang sau. Thêm vào 1.1 hai đoạn có nội dung: (1) mốc tốc độ cụ thể, video UA-DETRAC
   25 FPS (cite Wen2020), detector xử lý ít hơn không theo kịp luồng; (2) dữ liệu quan trọng như mô hình: UA-DETRAC camera cố định, 4 lớp; SoICT thêm

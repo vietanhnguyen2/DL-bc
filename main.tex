@@ -25,7 +25,7 @@
 
 \hypersetup{
   colorlinks=true,
-  linkcolor=black,     % Màu của liên kết nội bộ
+  linkcolor=blue!60!black, % Màu của liên kết nội bộ (Figure, Table, Section), cùng màu với trích dẫn
   citecolor=blue!60!black, % Màu của liên kết trích dẫn (navy, dễ đọc khi in)
   filecolor=magenta,  % Màu của liên kết tệp
   urlcolor=blue!60!black, % Màu của liên kết URL
@@ -202,8 +202,10 @@ without making the model much heavier at inference.
     YOLO26m~\cite{Jocher2026YOLO26}, implemented in PyTorch on one data pipeline, training loop
     and evaluator, reporting accuracy, latency and memory on UA-DETRAC and SoICT~2024.
   \item An analysis of detection errors by vehicle size and occlusion level on UA-DETRAC, with
-    recall used for occlusion because the occlusion groups share false positives, together with
-    matched examples of small vehicles that the detectors miss.
+    recall used for occlusion because the occlusion groups share false positives, and four
+    detector-specific small-vehicle variants, one each for Faster R-CNN, FCOS, RetinaNet and
+    YOLO26m, designed from this analysis and set against matched baselines on the camera-disjoint
+    split.
   \item An audit of the SoICT~2024 split, which finds every test frame within five frames of a
     training frame from the same camera, and a camera-disjoint split for evaluating held-out
     cameras, which we use to measure how much the original split overstates accuracy.
@@ -213,47 +215,39 @@ without making the model much heavier at inference.
 \section{Related Work}
 \label{sec:related}
 
-This section is a structured, non-systematic survey. It covers the original papers of the
-compared architectures and follow-up work on their known limits, then the two difficulties
-studied here, small and occluded vehicles. Numbers quoted below are those reported by the
-original authors on their own datasets and hardware, so they are not comparable across papers.
 % TODO (AGENTS.md mục 6): ghi chiến lược tìm kiếm của mục này: nguồn tra cứu, từ khóa,
 %   khoảng thời gian, ngày tìm (2026-12-14), tiêu chí đưa vào/loại ra. Mới đọc abstract
 %   của các paper dưới đây (và phần Introduction của các survey), chưa đọc toàn văn.
 
-\subsection{Detector Families}
-\label{sec:rw-families}
-
-\paragraph{Two-stage detectors.}
-Faster R-CNN~\cite{Ren2015FasterRCNN} adds a Region Proposal Network (RPN) that shares
-full-image convolutional features with the detection network, which makes region proposals
-nearly free. The authors report 5 frames per second for a VGG-16 model on a GPU. Feature
-Pyramid Networks (FPN) add a top-down pathway with lateral connections so that every scale
-has semantically strong features at marginal extra cost \cite{Lin2017FPN}.
-
-\paragraph{Dense one-stage detectors.}
-RetinaNet~\cite{Lin2017Focal} uses focal loss to down-weight the many easy negatives of a
-dense detector, and is reported to match the speed of earlier one-stage detectors while
-exceeding the accuracy of two-stage ones. FCOS~\cite{Tian2019FCOS} removes anchor boxes and
-proposals and predicts a box at every feature location; NMS is its only post-processing step.
+\paragraph{Two-stage and one-stage detectors.}
+Detectors are usually grouped by whether they have a region proposal step. Two-stage detectors
+such as Faster R-CNN~\cite{Ren2015FasterRCNN} first propose regions with a Region Proposal Network
+and then classify and refine each of them. They tend to be more flexible and more accurate, while
+one-stage detectors predict boxes directly from dense locations and are usually simpler and faster
+\cite{Tan2020EfficientDet}. Among the one-stage detectors, RetinaNet~\cite{Lin2017Focal} keeps
+anchor boxes and uses a focal loss against the imbalance between the many easy background anchors
+and the few foreground ones, whereas FCOS~\cite{Tian2019FCOS} removes anchors and predicts the
+distances to the four box sides at every feature location. Both build on feature pyramids
+\cite{Lin2017FPN} to cover objects of different sizes and remove duplicates with NMS. We include
+one two-stage detector and both one-stage designs, so that anchor-based and anchor-free prediction
+can be compared on the same backbone and pyramid.
 
 \paragraph{Transformer detectors.}
-DETR~\cite{Carion2020DETR} treats detection as direct set prediction. A transformer
-encoder-decoder turns a fixed set of learned object queries into predictions, and a set loss
-with bipartite matching forces unique predictions, which removes NMS and anchors. Deformable
-DETR attends only to a few sampling points per query, which addresses the slow convergence and
-limited feature resolution of DETR; it reports better results, especially on small objects,
-with ten times fewer training epochs \cite{Zhu2021DeformableDETR}. RT-DETR is a real-time
-NMS-free variant whose authors report 108 and 74 frames per second for its ResNet-50 and
-ResNet-101 versions on a T4 GPU \cite{Zhao2023RTDETR}.
+DETR~\cite{Carion2020DETR} treats detection as set prediction: a transformer decoder turns a fixed
+set of learned object queries into predictions, and bipartite matching during training makes them
+unique, which removes anchors and NMS. DETR converges slowly and has limited feature resolution,
+and later work addresses both, for example with deformable attention over multi-scale features
+\cite{Zhu2021DeformableDETR}, or reduces its computational cost for real-time use
+\cite{Zhao2023RTDETR}. Because DETR needs long training schedules, a limited training budget can
+understate its accuracy, which matters when it is compared with faster-converging detectors.
 
-\paragraph{YOLO family.}
-YOLO~\cite{Redmon2016YOLO} frames detection as a single regression from the full image to
-boxes and class probabilities, and reports 45 frames per second. YOLO26~\cite{Jocher2026YOLO26}
-has two heads: a one-to-many head whose output needs NMS, and a one-to-one head that allows
-inference without NMS. It also drops Distribution Focal Loss and introduces Progressive Loss
-(ProgLoss), small-target-aware label assignment (STAL) and the MuSGD optimiser. This study uses
-the one-to-one head at inference.
+\paragraph{YOLO family and real-time detection.}
+YOLO~\cite{Redmon2016YOLO} predicts boxes and class probabilities in a single pass over the image,
+and its successors keep this design while changing the backbone, the neck and the training recipe
+\cite{Wang2024YOLOv10}. Recent versions also remove NMS by adding a one-to-one prediction head
+\cite{Wang2024YOLOv10,Jocher2026YOLO26}. YOLO26~\cite{Jocher2026YOLO26} additionally introduces
+progressive loss weighting, small-target-aware label assignment and the MuSGD optimiser. This study
+uses the one-to-one head at inference.
 
 \begin{table}[!htbp]
   \centering
@@ -282,34 +276,26 @@ the one-to-one head at inference.
   \label{tab:rw-families}
 \end{table}
 
-The five compared detectors span four families that differ in how they generate candidates,
-how they remove duplicates and how much computation they need (Table~\ref{tab:rw-families}).
-Their main benchmarks are general-purpose
-datasets such as PASCAL VOC and MS COCO, so their behaviour on traffic video has to be
-established separately.
-
-\subsection{Small Objects, Occlusion and the Traffic Setting}
-\label{sec:rw-challenges}
+The five compared detectors differ in how they generate candidates, remove duplicates and handle
+scale (Table~\ref{tab:rw-families}). Their results are reported on general-purpose datasets such
+as PASCAL VOC and MS COCO, so their behaviour on traffic video has to be established separately.
 
 \paragraph{Small objects.}
-The detectors above handle scale with feature pyramids
-\cite{Lin2017FPN,Lin2017Focal,Tian2019FCOS}, sparse attention over higher-resolution features
-\cite{Zhu2021DeformableDETR} or, in YOLO26,
-a dedicated label assignment. Another line works around the detector: SAHI slices the image at
-inference time, can wrap any detector, and reports AP$_{50}$ gains on VisDrone and xView for
-several detectors, including FCOS, from slicing inference alone \cite{Akyon2022SAHI}. Cheng et
-al.\ survey small object detection and release SODA-D, a driving-scene dataset with
-24\,828 images and 278\,433 instances \cite{Cheng2023SODA}. Most of this evidence comes from
-aerial and driving imagery rather than fixed roadside cameras, and slicing multiplies the
-number of detector passes per frame, which works against a real-time budget.
+Scale variation is handled with feature pyramids \cite{Lin2017FPN,Lin2017Focal,Tian2019FCOS},
+with sparse attention over higher-resolution features \cite{Zhu2021DeformableDETR} or, in YOLO26,
+with a dedicated label assignment \cite{Jocher2026YOLO26}. Another line works around the detector:
+SAHI slices the image at inference time and can wrap any detector, including FCOS
+\cite{Akyon2022SAHI}. Cheng et al.\ survey small object detection and release SODA-D, a driving-scene
+dataset \cite{Cheng2023SODA}. Most of this evidence comes from aerial and driving imagery rather
+than fixed roadside cameras, and slicing multiplies the number of detector passes per frame, which
+works against a real-time budget.
 
 \paragraph{Occlusion and crowded scenes.}
 Repulsion loss pushes a proposal away from neighbouring objects during box regression
-\cite{Wang2018Repulsion}. CrowdDet lets one proposal predict a set of correlated instances,
-using an EMD loss and Set NMS, and reports a 4.9\% AP gain on CrowdHuman
-\cite{Chu2020CrowdDet}. Soft-NMS lowers the scores of overlapping boxes instead of deleting
-them \cite{Bodla2017SoftNMS}. These methods share one diagnosis: when objects overlap,
-duplicate suppression and box regression confuse neighbouring instances. Detectors without
+\cite{Wang2018Repulsion}. CrowdDet lets one proposal predict a set of correlated instances with an
+EMD loss and Set NMS \cite{Chu2020CrowdDet}, and Soft-NMS lowers the scores of overlapping boxes
+instead of deleting them \cite{Bodla2017SoftNMS}. These methods share one diagnosis: when objects
+overlap, duplicate suppression and box regression confuse neighbouring instances. Detectors without
 NMS, such as DETR and YOLO26 with its one-to-one head, handle overlap differently, which an
 occlusion-stratified comparison can test. The cited evidence comes mostly from pedestrian
 benchmarks, and queued vehicles seen from a fixed camera may behave differently.
@@ -321,14 +307,6 @@ Camera-based detection and counting has been proposed to supply the volume measu
 by adaptive signal control \cite{Mathur2024VehicleCounting,Wei2019TrafficSignalSurvey}. Among
 the sources we reviewed, none traces detector errors on small and occluded vehicles to counting
 error or to signal-control outcomes.
-
-\subsection{Summary}
-
-The literature offers mechanisms for scale, overlap and real-time inference, but reports them
-on different datasets, hardware and recipes. What remains to be established on traffic video is
-a controlled comparison of the five representative detectors across the four families, broken
-down by object size and occlusion, with accuracy, speed and resource cost reported together.
-Section~\ref{sec:method} sets up this comparison.
 
 \section{Background and Problem Definition}
 \label{sec:background}
@@ -1152,25 +1130,25 @@ the camera-disjoint SoICT~2024 split (15\,000 updates, seed~42, identical initia
 checkpoint selection; FCOS P2--P6 is additionally configured for UA-DETRAC):
 
 \begin{enumerate}[nosep, topsep=4pt]
-  \item \textbf{FCOS~\cite{Tian2019FCOS} with P2--P6 pyramid:} replaces the P3--P7 pyramid
+  \item \textbf{FCOS}~\cite{Tian2019FCOS}\textbf{ with P2--P6 pyramid:} replaces the P3--P7 pyramid
     (strides 8--128) with P2--P6 (strides 4--64), shifting regression size limits to
     $(0,32)$, $(32,64)$, $(64,128)$, $(128,256)$ and $(256,\infty)$ while keeping the
     centre-sampling radius at $1.5$. This directly targets FCOS's lowest AP$_S$ (12.3 on
     UA-DETRAC, 6.0 on SoICT~v2) at the expense of higher inference compute on the four-times
     denser P2 map.
-  \item \textbf{RetinaNet~\cite{Lin2017Focal} with small anchors and GIoU loss:} shifts octave
+  \item \textbf{RetinaNet}~\cite{Lin2017Focal}\textbf{ with small anchors and GIoU loss:} shifts octave
     base anchor sizes down by one octave from $[32, 64, 128, 256, 512]$ to
     $[16, 32, 64, 128, 256]$ (keeping three scales and aspect ratios $\{0.5, 1.0, 2.0\}$ per
     location) and replaces Smooth~L1 with Generalized IoU (GIoU) regression
     loss~\cite{Rezatofighi2019GIoU}. Because the head topology and anchor count per location
     are unchanged, inference latency and memory remain identical to the baseline.
-  \item \textbf{Faster R-CNN~\cite{Ren2015FasterRCNN} with small anchors, hybrid GIoU/NWD loss
+  \item \textbf{Faster R-CNN}~\cite{Ren2015FasterRCNN}\textbf{ with small anchors, hybrid GIoU/NWD loss
     and multi-scale jitter:} shrinks RPN base anchors on P2--P6 from
     $32, 64, 128, 256, 512$ to $24, 48, 96, 192, 384$ pixels, replaces RoI box regression with
     an equal-weight hybrid of GIoU and Normalized Gaussian Wasserstein Distance (NWD)
     loss~\cite{Wang2021NWD}, and adds random scale-jitter cropping ($[0.8, 1.25]$, $p=0.5$)
     during training.
-  \item \textbf{YOLO26m~\cite{Jocher2026YOLO26} with hybrid CIoU/NWD loss and multi-scale
+  \item \textbf{YOLO26m}~\cite{Jocher2026YOLO26}\textbf{ with hybrid CIoU/NWD loss and multi-scale
     jitter:} preserves the original P3--P5 architecture and COCO backbone initialisation so
     deployment latency is unaffected, adding NWD ($\lambda = 0.5$) to box regression in both
     heads together with random scale-jitter cropping ($[0.8, 1.25]$, $p=0.5$).
