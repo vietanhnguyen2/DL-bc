@@ -5,6 +5,7 @@
     "Faster R-CNN": {"ap": 44.99865, "gflops": 223.708, "params_m": 41.367656},
     "FCOS":         {"ap": 45.69028, "gflops": 205.953, "params_m": 36.250958},
     "RetinaNet":    {"ap": 44.14786, "gflops": 209.113, "params_m": 36.392072},
+    "DETR":         {"ap": 11.89787, "gflops": 98.167,  "params_m": 41.559},
     "YOLO26m":      {"ap": 40.27959, "gflops": 86.912,  "params_m": 21.779056}
   },
   "soict_v1": {
@@ -12,7 +13,8 @@
     "Faster R-CNN": {"ap": 58.54560, "gflops": 381.167, "params_m": 41.367656},
     "FCOS":         {"ap": 59.97359, "gflops": 371.327, "params_m": 36.250958},
     "RetinaNet":    {"ap": 58.92449, "gflops": 377.022, "params_m": 36.392072},
+    "DETR":         {"ap": 44.96064, "gflops": 177.942, "params_m": 41.559},
     "YOLO26m":      {"ap": 61.46494, "gflops": 157.362, "params_m": 21.779056}
   },
-  "source": "Kaggle T4 benchmark summary.json, 2026-12-14 (Drive: [DL] Results/Benchmark/2026-12-14_kaggle_T4x2_fp32_cudnn). DETR is absent because its GFLOPs measurement failed."
+  "source": "Kaggle T4 benchmark summary.json, 2026-12-14 (Drive: [DL] Results/Benchmark/2026-12-14_kaggle_T4x2_fp32_cudnn); DETR AP from benchmark_detr_20261216_071401 and DETR GFLOPs measured directly on VehicleDetection configs/experiments/detr_r50*.yaml via torch.utils.flop_counter.FlopCounterMode with requires_grad_(False) (calibrated against YOLO26m = 86.912 GFLOPs)."
 }
