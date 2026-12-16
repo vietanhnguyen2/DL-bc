@@ -2,16 +2,19 @@
 \begin{table}[t]
 \centering
 \small
-\caption{SoICT 2024, camera-disjoint split: test AP.}
+\caption{SoICT 2024, camera-disjoint split: test results (1\,000 images). Best value per column in bold.}
 \label{tab:soict-camsplit}
-\begin{tabular}{llrrrrrrrrrrr}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrrrrrrr}
 \toprule
-Model & Init & AP & AP50 & AP75 & APs & APm & APl & AR100 & AP car & AP motorbike & AP tourist bus & AP truck \\
+ & \multicolumn{7}{c}{All classes} & \multicolumn{4}{c}{$\mathrm{AP}_{50\text{--}95}$ per class} \\ \cmidrule(lr){2-8}\cmidrule(l){9-12}
+Detector & $\mathrm{AP}_{50\text{--}95}$ & $\mathrm{AP}_{50}$ & $\mathrm{AP}_{75}$ & $\mathrm{AP}_{S}$ & $\mathrm{AP}_{M}$ & $\mathrm{AP}_{L}$ & $\mathrm{AR}_{100}$ & Car & Motorbike & Tourist bus & Truck \\
 \midrule
-Faster R-CNN & ImageNet (backbone) & 0.451 & 0.804 & 0.464 & \textbf{0.086} & 0.426 & 0.599 & 0.561 & 0.447 & \textbf{0.374} & 0.487 & 0.497 \\
-FCOS & ImageNet (backbone) & \textbf{0.470} & \textbf{0.811} & 0.500 & 0.060 & 0.419 & \textbf{0.613} & 0.595 & 0.450 & 0.346 & \textbf{0.554} & \textbf{0.531} \\
-RetinaNet & ImageNet (backbone) & 0.426 & 0.772 & 0.435 & 0.080 & 0.384 & 0.575 & 0.569 & 0.440 & 0.329 & 0.461 & 0.475 \\
-YOLO26m & COCO (backbone) & \textbf{0.470} & 0.798 & \textbf{0.502} & 0.081 & \textbf{0.431} & 0.598 & \textbf{0.610} & \textbf{0.458} & 0.356 & 0.542 & 0.523 \\
+Faster R-CNN & 0.451 & 0.804 & 0.464 & \textbf{0.086} & 0.426 & 0.599 & 0.561 & 0.447 & \textbf{0.374} & 0.487 & 0.497 \\
+FCOS & \textbf{0.470} & \textbf{0.811} & 0.500 & 0.060 & 0.419 & \textbf{0.613} & 0.595 & 0.450 & 0.346 & \textbf{0.554} & \textbf{0.531} \\
+RetinaNet & 0.426 & 0.772 & 0.435 & 0.080 & 0.384 & 0.575 & 0.569 & 0.440 & 0.329 & 0.461 & 0.475 \\
+YOLO26m & \textbf{0.470} & 0.798 & \textbf{0.502} & 0.081 & \textbf{0.431} & 0.598 & \textbf{0.610} & \textbf{0.458} & 0.356 & 0.542 & 0.523 \\
 \bottomrule
 \end{tabular}
+}
 \end{table}

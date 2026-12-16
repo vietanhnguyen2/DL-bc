@@ -2,11 +2,12 @@
 \begin{table}[t]
 \centering
 \small
-\caption{SoICT leakage diagnostic: test AP with the original random-frame split (v1) and the camera-disjoint split (cam); $\Delta$ = cam $-$ v1.}
+\caption{SoICT leakage diagnostic: test results of the same detectors trained on the original random-frame split (orig., 681 test images) and on the camera-disjoint split (cam., 1\,000 test images); $\Delta$ = cam. $-$ orig. The two settings also differ in training budget (Table~\ref{tab:runs}).}
 \label{tab:soict-leakage}
 \begin{tabular}{lrrrrrrrrr}
 \toprule
-Model & AP v1 & AP cam & dAP & AP50 v1 & AP50 cam & dAP50 & APs v1 & APs cam & dAPs \\
+ & \multicolumn{3}{c}{$\mathrm{AP}_{50\text{--}95}$} & \multicolumn{3}{c}{$\mathrm{AP}_{50}$} & \multicolumn{3}{c}{$\mathrm{AP}_{S}$} \\ \cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(l){8-10}
+Detector & orig. & cam. & $\Delta$ & orig. & cam. & $\Delta$ & orig. & cam. & $\Delta$ \\
 \midrule
 Faster R-CNN & 0.585 & 0.451 & -0.134 & 0.904 & 0.804 & -0.100 & 0.219 & 0.086 & -0.133 \\
 FCOS & 0.600 & 0.470 & -0.129 & 0.918 & 0.811 & -0.108 & 0.236 & 0.060 & -0.177 \\
