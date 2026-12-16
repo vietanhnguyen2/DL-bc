@@ -206,6 +206,20 @@ kiểm chứng nếu test hiện tại đã được dùng để chọn hướng
 
 Quy tắc ghi: xem `AGENTS.md` mục 9 ("Cập nhật handoff sau mỗi việc"). Mới nhất ở trên cùng.
 
+### 2026-12-16 22:22 +0700 — Rà soát toàn bộ báo cáo, bổ sung đủ 5 detector (gồm RetinaNet) và đồng bộ thứ tự/số liệu 5 model
+- **Yêu cầu:** Kiểm tra toàn bộ báo cáo để mọi bảng/mục nhắc đến bộ detector đều có đủ cả 5 model (`Faster R-CNN`, `FCOS`, `RetinaNet`, `DETR`, `YOLO26m`), nhất là các phần đầu (như Table 1 thiếu RetinaNet), chỉ giữ nguyên 4 model (không có DETR) cho phần SoICT v2 camera-disjoint (Mục 5.3.2) và phần cải tiến xe nhỏ (Mục 5.5).
+- **File đã sửa:** `main.tex`, `main.pdf`.
+  - Mục 2.1 (`Table~\ref{tab:rw-families}`): thêm dòng `RetinaNet~\cite{Lin2017Focal}` ngay sau `FCOS`; cập nhật caption và câu dẫn thành 5 detector thuộc 4 họ.
+  - Mục 2.2 (`Small objects`): bổ sung trích dẫn `\cite{Lin2017Focal}` cùng `Lin2017FPN` và `Tian2019FCOS`.
+  - Mục 2.3 (`Summary`): đổi `"the four detector families"` thành `"the five representative detectors across the four families"`.
+  - Mục 4.2 & 4.4 (`Table~\ref{tab:training}`): đồng bộ thứ tự 5 detector (`Faster R-CNN → FCOS → RetinaNet → DETR → YOLO26m`) — chuyển `4.2.3 RetinaNet` ngay sau `4.2.2 FCOS` (khớp `Table~\ref{tab:detectors}` và câu dẫn so sánh trực tiếp FCOS–RetinaNet ở `Figure~\ref{fig:dense-box-geometry}`), và đổi thứ tự dòng `DETR`/`YOLO26m` trong `Table~\ref{tab:training}`.
+  - Mục 5.2 (`Size` và `Occlusion`), Mục 5.4 (`Speed`), Mục 5.5 (`Small-Vehicle Improvement` mở đầu), Mục 5.7 (`Discussion`) và Mục 6 (`Conclusion`): bổ sung rõ số liệu/nhận định của `DETR` (VD: recall occlusion `20.9 → 4.2`, tỷ lệ giảm `5.0×`; AP$_S = 0.6$ trên UA-DETRAC; AP tổng `11.9` trên UA-DETRAC và `45.0` trên SoICT v1), làm rõ phạm vi 4 model ở SoICT v2/Mục 5.5 và 4 model đo trên T4.
+- **Kiểm tra:**
+  - Build sạch 4 lượt (`pdflatex → bibtex → pdflatex ×2`) trên MiKTeX 25.12: `RC=0`, 25 trang, 0 lỗi, 0 citation/reference undefined, 0 Overfull `\hbox`; toàn bộ 25/25 nhãn `fig:`/`tab:` đều có `\ref`.
+  - Đã kiểm tra trực quan toàn bộ 5 biểu đồ trong `assets/figures/` (`ua_detrac_main_benchmark.pdf`, `ua_detrac_subgroups.pdf`, `accuracy_compute.pdf`, `accuracy_latency.pdf`, `small_vehicle_examples.jpg`) xác nhận đều đã có RetinaNet, và render kiểm tra trực quan các trang PDF đã sửa (trang 4, 8, 9, 21, 22).
+- **Quyết định còn mở:** Giữ nguyên phạm vi 4 model (không DETR) ở Mục 5.3.2 & 5.5 theo đúng dữ liệu đã chạy; giữ nguyên chú thích trung thực ở `Figure~\ref{fig:small-vehicle-cases}` (thiếu weight UA-DETRAC của DETR) và `Figure~\ref{fig:accuracy-compute}` (chưa đo GFLOPs của DETR).
+- **Việc tiếp theo:** Người dùng xem lại `main.pdf` trong VS Code; quyết định có áp dụng bỏ thụt đầu dòng (`parskip`) cho Mục 2–6 không.
+
 ### 2026-12-16 22:07 +0700 — Viết lại mục 1.2 (`Related Surveys and Objectives`)
 - **Yêu cầu:** Làm rõ ngay từ đầu việc chọn detector chỉ từ các bài báo khoa học mà không chạy thí nghiệm so sánh có kiểm soát là rất khó; bổ sung lý do chọn 5 model (bao phủ đủ các trường phái: two-stage anchor-based, one-stage anchor-free, one-stage anchor-based, end-to-end transformer, và họ YOLO nổi tiếng về sự gọn nhẹ & tốc độ suy luận).
 - **File đã sửa:** `main.tex` (mục 1.2 `Related Surveys and Objectives`, dòng 160–198), `main.pdf` (build lại 25 trang).

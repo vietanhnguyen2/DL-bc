@@ -275,19 +275,22 @@ the one-to-one head at inference.
       \cite{Lin2017FPN} \\
     FCOS~\cite{Tian2019FCOS} & Every feature location: class, centerness, distances to box
       sides & NMS & FPN levels P3--P7 \\
+    RetinaNet~\cite{Lin2017Focal} & Dense anchor boxes at every location: class (focal loss)
+      and box offsets & NMS & Anchors of 3 scales $\times$ 3 ratios; FPN levels P3--P7 \\
     DETR~\cite{Carion2020DETR} & Learned object queries & Bipartite matching, no NMS &
       Single feature map \\
     YOLO26~\cite{Jocher2026YOLO26} & Every feature location, single pass & One-to-one head,
       no NMS & Feature levels at strides 8, 16, 32 \\
     \bottomrule
   \end{tabular}
-  \caption{Design differences between the four detector families, as stated in the
-  original papers or documentation.}
+  \caption{Design differences among the five compared detectors across four families, as stated
+  in the original papers or documentation.}
   \label{tab:rw-families}
 \end{table}
 
-The families differ in how they generate candidates, how they remove duplicates and how much
-computation they need (Table~\ref{tab:rw-families}). Their main benchmarks are general-purpose
+The five compared detectors span four families that differ in how they generate candidates,
+how they remove duplicates and how much computation they need (Table~\ref{tab:rw-families}).
+Their main benchmarks are general-purpose
 datasets such as PASCAL VOC and MS COCO, so their behaviour on traffic video has to be
 established separately.
 
@@ -295,8 +298,9 @@ established separately.
 \label{sec:rw-challenges}
 
 \paragraph{Small objects.}
-The detectors above handle scale with feature pyramids \cite{Lin2017FPN,Tian2019FCOS},
-sparse attention over higher-resolution features \cite{Zhu2021DeformableDETR} or, in YOLO26,
+The detectors above handle scale with feature pyramids
+\cite{Lin2017FPN,Lin2017Focal,Tian2019FCOS}, sparse attention over higher-resolution features
+\cite{Zhu2021DeformableDETR} or, in YOLO26,
 a dedicated label assignment. Another line works around the detector: SAHI slices the image at
 inference time, can wrap any detector, and reports AP$_{50}$ gains on VisDrone and xView for
 several detectors, including FCOS, from slicing inference alone \cite{Akyon2022SAHI}. Cheng et
@@ -328,9 +332,9 @@ error or to signal-control outcomes.
 
 The literature offers mechanisms for scale, overlap and real-time inference, but reports them
 on different datasets, hardware and recipes. What remains to be established on traffic video is
-a controlled comparison of the four detector families, broken down by object size and
-occlusion, with accuracy, speed and resource cost reported together. Section~\ref{sec:method}
-sets up this comparison.
+a controlled comparison of the five representative detectors across the four families, broken
+down by object size and occlusion, with accuracy, speed and resource cost reported together.
+Section~\ref{sec:method} sets up this comparison.
 
 \section{Background and Problem Definition}
 \label{sec:background}
@@ -562,6 +566,54 @@ supervise a very small box depends on where the box falls relative to the grid.
   \label{fig:fcos}
 \end{figure}
 
+\subsubsection{RetinaNet}
+
+RetinaNet \cite{Lin2017Focal} shares the backbone and P3--P7 levels of FCOS but predicts from
+nine anchors per location (three scales $\times$ three aspect ratios). Anchors with IoU of at
+least 0.5 to a ground-truth box are foreground, those below 0.4 background, and those in
+between are ignored; the best-matching anchor of each box is kept positive. Focal loss
+down-weights the many easy background anchors,
+\begin{equation}
+  \operatorname{FL}(p_*) = -\alpha_*(1-p_*)^\gamma\log p_*,
+\end{equation}
+where $p_*$ is the predicted probability of the correct label and $\alpha_*$ its class weight.
+Boxes are regressed with smooth L1 loss and filtered by class-wise NMS.
+Figure~\ref{fig:dense-box-geometry} contrasts the two dense parameterisations: a small vehicle
+is supervised in RetinaNet only if an anchor overlaps it enough, and in FCOS only if a grid
+location falls inside it.
+
+\begin{figure}[!htbp]
+  \centering
+  \begin{tikzpicture}[x=7.5mm, y=7.5mm, font=\small,
+      target/.style={draw=black!75, fill=black!7, thick},
+      anchorbox/.style={draw=blue!65!black, dashed, semithick},
+      dist/.style={-{Stealth[length=1.6mm]}, draw=blue!65!black, semithick}]
+    \foreach \panelshift in {0mm,67.5mm} {
+      \begin{scope}[xshift=\panelshift]
+        \draw[target] (0.7,0.8) rectangle (5.6,3.5);
+        \draw[step=1, black!18] (0,0) grid (6,4);
+      \end{scope}
+    }
+    \node at (3,4.45) {RetinaNet};
+    \draw[anchorbox] (1.4,1.3) rectangle (4.6,2.7);
+    \draw[anchorbox] (2.2,0.4) rectangle (3.8,3.6);
+    \draw[anchorbox] (0.5,0.6) rectangle (5.5,3.4);
+    \fill[blue!65!black] (3,2) circle (1.9pt);
+    \node at (3,-0.5) {Box offsets from each anchor};
+    \node at (12,4.45) {FCOS};
+    \draw[dist] (12,2) -- (9.7,2) node[midway, above] {$\ell$};
+    \draw[dist] (12,2) -- (14.6,2) node[midway, above] {$r$};
+    \draw[dist] (12,2) -- (12,3.5) node[midway, right] {$t$};
+    \draw[dist] (12,2) -- (12,0.8) node[midway, right] {$b$};
+    \fill[blue!65!black] (12,2) circle (1.9pt);
+    \node at (12,-0.5) {Distances from point to box edges};
+  \end{tikzpicture}
+  \caption{Dense box regression at one feature-map location. The shaded rectangle is a
+  ground-truth box. Left: three illustrative RetinaNet anchors. Right: the four FCOS
+  regression targets for the same point.}
+  \label{fig:dense-box-geometry}
+\end{figure}
+
 \subsubsection{DETR}
 
 DETR \cite{Carion2020DETR} flattens a stride-32 ResNet-50 feature map into tokens with
@@ -620,54 +672,6 @@ top-scoring boxes without NMS.
   \caption{YOLO26m detection path in this study, drawn from the description by Jocher et
   al.\ \cite{Jocher2026YOLO26}. Both heads are trained; only the solid path runs at inference.}
   \label{fig:yolo}
-\end{figure}
-
-\subsubsection{RetinaNet}
-
-RetinaNet \cite{Lin2017Focal} shares the backbone and P3--P7 levels of FCOS but predicts from
-nine anchors per location (three scales $\times$ three aspect ratios). Anchors with IoU of at
-least 0.5 to a ground-truth box are foreground, those below 0.4 background, and those in
-between are ignored; the best-matching anchor of each box is kept positive. Focal loss
-down-weights the many easy background anchors,
-\begin{equation}
-  \operatorname{FL}(p_*) = -\alpha_*(1-p_*)^\gamma\log p_*,
-\end{equation}
-where $p_*$ is the predicted probability of the correct label and $\alpha_*$ its class weight.
-Boxes are regressed with smooth L1 loss and filtered by class-wise NMS.
-Figure~\ref{fig:dense-box-geometry} contrasts the two dense parameterisations: a small vehicle
-is supervised in RetinaNet only if an anchor overlaps it enough, and in FCOS only if a grid
-location falls inside it.
-
-\begin{figure}[!htbp]
-  \centering
-  \begin{tikzpicture}[x=7.5mm, y=7.5mm, font=\small,
-      target/.style={draw=black!75, fill=black!7, thick},
-      anchorbox/.style={draw=blue!65!black, dashed, semithick},
-      dist/.style={-{Stealth[length=1.6mm]}, draw=blue!65!black, semithick}]
-    \foreach \panelshift in {0mm,67.5mm} {
-      \begin{scope}[xshift=\panelshift]
-        \draw[target] (0.7,0.8) rectangle (5.6,3.5);
-        \draw[step=1, black!18] (0,0) grid (6,4);
-      \end{scope}
-    }
-    \node at (3,4.45) {RetinaNet};
-    \draw[anchorbox] (1.4,1.3) rectangle (4.6,2.7);
-    \draw[anchorbox] (2.2,0.4) rectangle (3.8,3.6);
-    \draw[anchorbox] (0.5,0.6) rectangle (5.5,3.4);
-    \fill[blue!65!black] (3,2) circle (1.9pt);
-    \node at (3,-0.5) {Box offsets from each anchor};
-    \node at (12,4.45) {FCOS};
-    \draw[dist] (12,2) -- (9.7,2) node[midway, above] {$\ell$};
-    \draw[dist] (12,2) -- (14.6,2) node[midway, above] {$r$};
-    \draw[dist] (12,2) -- (12,3.5) node[midway, right] {$t$};
-    \draw[dist] (12,2) -- (12,0.8) node[midway, right] {$b$};
-    \fill[blue!65!black] (12,2) circle (1.9pt);
-    \node at (12,-0.5) {Distances from point to box edges};
-  \end{tikzpicture}
-  \caption{Dense box regression at one feature-map location. The shaded rectangle is a
-  ground-truth box. Left: three illustrative RetinaNet anchors. Right: the four FCOS
-  regression targets for the same point.}
-  \label{fig:dense-box-geometry}
 \end{figure}
 
 \subsection{Data Splits and Pre-processing}
@@ -748,8 +752,8 @@ the remaining settings, taken from the configuration archived with each run.
     Faster R-CNN & SGD, $5{\times}10^{-3}$ & 4 & 36k & 24k \\
     FCOS & SGD, $5{\times}10^{-3}$ & 4 & 36k & 24k \\
     RetinaNet & SGD, $5{\times}10^{-3}$ & 4 & 36k & 24k \\
-    YOLO26m & MuSGD, $5{\times}10^{-3}$ & 4 & 34k of 50k (early stop) & 24k \\
     DETR & AdamW, $10^{-4}$ ($10^{-5}$ backbone) & 16 & not archived & up to 50k \\
+    YOLO26m & MuSGD, $5{\times}10^{-3}$ & 4 & 34k of 50k (early stop) & 24k \\
     \bottomrule
   \end{tabular}
   \caption{Training settings of the evaluated checkpoints. Updates are optimiser steps.
@@ -893,17 +897,18 @@ occluded ones 3.9\%.
 Small vehicles reach 12.3--18.4 AP$_{50\text{--}95}$ against 46.2--55.3 for large ones in Faster
 R-CNN, FCOS, RetinaNet and YOLO26m, and DETR detects almost none (0.6). The ranking changes
 with size: YOLO26m is best on small vehicles but worst of the four on large ones, and FCOS,
-best overall, is worst on small vehicles, 3.1 points below RetinaNet with the same backbone
-and recipe.
+best overall, is worst of the four on small vehicles, 3.1 points below RetinaNet with the same
+backbone and recipe.
 
 \paragraph{Occlusion.}
-Recall falls from 56.9--63.1 for unoccluded vehicles to 15.4--25.9 for heavily occluded ones,
-and heavy-occlusion AP is at most 2.1 for every detector. Only 0.44\% of test boxes overlap
-another ground-truth box above IoU 0.5, so NMS suppressing a true neighbour can explain few of
-these misses. Consistent with this, the NMS-free YOLO26m does not recover more heavily occluded
-vehicles than the NMS-based detectors (15.4 against 19.2--25.9). Heavy-occlusion labels are
-an upper bound (Section~\ref{sec:eval-protocol}), so part of this group may be vehicles behind
-thin occluders.
+Across Faster R-CNN, FCOS, RetinaNet and YOLO26m, recall falls from 56.9--63.1 for unoccluded
+vehicles to 15.4--25.9 for heavily occluded ones (and from 20.9 to 4.2 for DETR), while
+heavy-occlusion AP is at most 2.1 for every detector. Only 0.44\% of test boxes overlap another
+ground-truth box above IoU 0.5, so NMS suppressing a true neighbour can explain few of these
+misses. Consistent with this, the NMS-free YOLO26m does not recover more heavily occluded
+vehicles than the NMS-based detectors (15.4 against 19.2--25.9; DETR, also NMS-free, reaches
+4.2). Heavy-occlusion labels are an upper bound (Section~\ref{sec:eval-protocol}), so part of
+this group may be vehicles behind thin occluders.
 
 \begin{figure}[!htbp]
   \centering
@@ -1006,8 +1011,9 @@ retrained on this split.
 Table~\ref{tab:detector-efficiency} and Figures~\ref{fig:accuracy-compute}
 and~\ref{fig:accuracy-latency} report cost. On the Tesla T4, YOLO26m has a median latency of
 41.2\,ms on UA-DETRAC and 72.5\,ms on SoICT, against 96.1--124.2\,ms and 160.8--198.7\,ms for
-the three FPN-based detectors. No detector reaches 25 frames per second; YOLO26m on UA-DETRAC
-comes closest at 24.2. SoICT frames have 1.78 times as many pixels, which raises median latency
+the three FPN-based detectors. Among the four detectors timed on the T4, none reaches 25 frames
+per second; YOLO26m on UA-DETRAC comes closest at 24.2. SoICT frames have 1.78 times as many
+pixels, which raises median latency
 by 60--76\%. FCOS and RetinaNet ran NMS on the CPU, so the latency order among the three FPN-based
 detectors partly reflects the NMS implementation rather than the network. DETR was timed on a
 different GPU and is not comparable.
@@ -1077,15 +1083,16 @@ of the T4, so memory is not a deployment constraint here.
 The error analysis (Section~\ref{sec:error-analysis}) and camera-disjoint evaluation
 (Section~\ref{sec:soict-leakage}) identify small vehicles (COCO area $< 32^2$ pixels, including
 distant cars and motorbikes) as the weakest group for every detector: AP$_S$ stays at
-12.3--18.4 on UA-DETRAC and falls to 6.0--8.6 on the unseen camera of SoICT~v2. Two
-mechanisms drive these misses: (i)~coarse finest feature strides (stride~8 on P3 in FCOS and
-RetinaNet) assign few positive locations or anchors to boxes smaller than 32 pixels, and
-(ii)~IoU-based box regression suffers steep gradient discontinuities under 1--2 pixel shifts on
-tiny boxes.
+12.3--18.4 across the four CNN-based detectors on UA-DETRAC (and 0.6 for DETR), and falls to
+6.0--8.6 on the unseen camera of SoICT~v2. Two mechanisms drive these misses: (i)~coarse finest
+feature strides (stride~8 on P3 in FCOS and RetinaNet) assign few positive locations or anchors
+to boxes smaller than 32 pixels, and (ii)~IoU-based box regression suffers steep gradient
+discontinuities under 1--2 pixel shifts on tiny boxes.
 
 To address both mechanisms without confounding comparisons, we implemented four
-detector-specific variants targeting distinct design levers against matched baselines on the
-camera-disjoint SoICT~2024 split (15\,000 updates, seed~42, identical initialisation and
+detector-specific variants targeting distinct design levers across Faster R-CNN, FCOS, RetinaNet
+and YOLO26m (excluding DETR, which was not retrained on SoICT~v2) against matched baselines on
+the camera-disjoint SoICT~2024 split (15\,000 updates, seed~42, identical initialisation and
 checkpoint selection; FCOS P2--P6 is additionally configured for UA-DETRAC):
 
 \begin{enumerate}[nosep, topsep=4pt]
@@ -1272,10 +1279,12 @@ closed-loop traffic simulator.
 
 \paragraph{Accuracy and speed.}
 On a T4, only YOLO26m comes close to 25 frames per second, and it does so with 2.4--2.6 times
-fewer GFLOPs than the FPN-based detectors. Its accuracy cost depends on the dataset: lower on
-UA-DETRAC, almost entirely through the class others, and higher on SoICT. For a signal
+fewer GFLOPs than the three FPN-based detectors. Its accuracy cost depends on the dataset: lower
+on UA-DETRAC, almost entirely through the class others, and higher on SoICT. For a signal
 controller that needs every frame, the three FPN-based detectors would require faster hardware,
-GPU NMS or a lower input resolution.
+GPU NMS or a lower input resolution. DETR trails substantially in accuracy on both benchmarks
+(11.9 on UA-DETRAC and 45.0 on SoICT~v1) and was timed on a different GPU, preventing direct T4
+latency comparison.
 
 \paragraph{Small vehicles.}
 Small vehicles remain the weakest group for every detector, and the finest feature stride does
@@ -1285,10 +1294,11 @@ Target assignment and training recipe therefore matter as much as feature resolu
 with a single stride-32 map, detects almost no small vehicles.
 
 \paragraph{Occlusion.}
-Heavy occlusion reduces recall by a factor of 2.4--3.7, for NMS-based and NMS-free detectors
-alike. Because overlapping ground-truth pairs are rare, duplicate removal is unlikely to be
-the main cause. One explanation, not tested here, is that the visible part of these vehicles
-is too small or ambiguous to be scored above the threshold.
+Heavy occlusion reduces recall by a factor of 2.4--3.7 across the four CNN-based detectors (and
+by 5.0 for DETR), affecting NMS-based and NMS-free architectures alike. Because overlapping
+ground-truth pairs are rare, duplicate removal is unlikely to be the main cause. One
+explanation, not tested here, is that the visible part of these vehicles is too small or
+ambiguous to be scored above the threshold.
 
 \paragraph{Evaluation splits.}
 On SoICT, the original split overstates accuracy on a new camera by 13--16 points and changes
@@ -1313,21 +1323,23 @@ This report compared five detectors, implemented in one PyTorch framework, on fi
 traffic video from UA-DETRAC and SoICT~2024. Three findings stand out.
 
 First, accuracy and speed favour different detectors. On UA-DETRAC, FCOS, Faster R-CNN and
-RetinaNet are within 1.6 AP$_{50\text{--}95}$ points of one another, and YOLO26m trails by 3.8--5.4
-points, mostly in one rare class; on SoICT, YOLO26m is the most accurate. On a Tesla T4 only
-YOLO26m approaches 25 frames per second, so it is the only configuration tested that is close to
+RetinaNet are within 1.6 AP$_{50\text{--}95}$ points of one another, YOLO26m trails by 3.8--5.4
+points, mostly in one rare class, and DETR lags well behind at 11.9; on SoICT~v1, YOLO26m is
+the most accurate (61.5) while DETR reaches 45.0. Among the four detectors timed on a Tesla T4,
+only YOLO26m approaches 25 frames per second, making it the only T4 configuration close to
 real-time at the detector level.
 
-Second, small and occluded vehicles remain the main source of error for every detector. Small
-vehicles reach between a quarter and two fifths of the AP of large ones, and heavily occluded vehicles are recalled
-two to four times less often than visible ones. The finest feature stride and the removal of
-NMS do not by themselves explain these differences, which points to target assignment and
-training recipe as factors to study.
+Second, small and occluded vehicles remain the main source of error for every detector. Across
+the four CNN-based detectors, small vehicles reach only 23--40\% of the AP of large ones (and
+DETR detects almost none at 0.6 AP), while heavily occluded vehicles are recalled 2.4--5.0 times
+less often than visible ones across all five detectors. The finest feature stride and the
+removal of NMS do not by themselves explain these differences, which points to target assignment
+and training recipe as factors to study.
 
 Third, the evaluation split changes the conclusions. The original SoICT split places test
-frames next to training frames, and a camera-disjoint split lowers accuracy by 13--16 points and
-reorders the detectors. Benchmarks for a new intersection should therefore hold out whole
-cameras.
+frames next to training frames, and a camera-disjoint split lowers accuracy by 13--16 points
+across the four retrained detectors and reorders them. Benchmarks for a new intersection should
+therefore hold out whole cameras.
 
 These results come from one training run per configuration and, on UA-DETRAC, from every tenth
 test frame. Future work covers completing the GPU training runs for the four small-vehicle
