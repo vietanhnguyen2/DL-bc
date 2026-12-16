@@ -248,7 +248,7 @@ the removal of Distribution Focal Loss, the training changes ProgLoss and STAL
 These are design choices stated by the authors of the framework, and we cite them as
 documented, not as independently verified.
 
-\begin{table}[t]
+\begin{table}[!htbp]
   \centering
   \small
   \renewcommand{\arraystretch}{1.25}
@@ -440,7 +440,7 @@ apparent vehicle size within individual frames. The UA-DETRAC example contains t
 spaced vehicles with occlusion annotations. In the SoICT view, motorbikes farther from
 the camera occupy only a small part of the image.
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
   \centering
   \begin{subfigure}[t]{0.485\textwidth}
     \centering
@@ -491,7 +491,7 @@ evaluator settings, with model-specific score floors as described in
 Section~\ref{sec:eval-protocol}. Checkpoints are selected on validation
 $\mathrm{AP}_{50\text{--}95}$. Figure~\ref{fig:study} shows the flow of the study.
 
-\begin{figure}[!hb]
+\begin{figure}[!htbp]
   \centering
   \begin{tikzpicture}[
       box/.style={draw, rounded corners=2pt, align=center, minimum height=10mm,
@@ -539,7 +539,7 @@ corresponds to a nominal stride of $2^k$ input pixels. Fine levels give small
 vehicles more spatial samples. They also have more locations at which the head
 must predict or score candidate boxes.
 
-\begin{table}[!hbp]
+\begin{table}[!htbp]
   \centering
   \small
   \renewcommand{\arraystretch}{1.25}
@@ -588,7 +588,7 @@ class-specific box refinements. The inference path then applies class-wise NMS.
 The P2 map gives fine spatial detail for small vehicles. Proposal recall measures
 how many annotated vehicles are covered by the candidates that reach the box head.
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
   \centering
   \includegraphics[height=7.6cm]{assets/figures/fasterrcnn_architecture.pdf}
   \caption{Original Faster R-CNN~\cite{Ren2015FasterRCNN}, showing the shared feature map, region proposal
@@ -627,7 +627,7 @@ class and centerness probabilities before class-wise NMS. On P3, the prediction 
 has stride eight, so the locations eligible to supervise a very small box
 depend on the box's position relative to that grid.
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
   \centering
   \includegraphics[width=0.92\textwidth]{assets/figures/fcos_architecture.pdf}
   \caption{Shared FCOS~\cite{Tian2019FCOS} heads predict boxes and scores at each level of the feature pyramid.
@@ -668,7 +668,7 @@ stride can preserve detail in distant vehicles, while processing additional
 tokens increases the cost of attention. The main comparison uses the standard
 R50 variant (Section~\ref{sec:experimental-setup}).
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
   \centering
   \includegraphics[width=0.98\textwidth]{assets/figures/detr_architecture.pdf}
   \caption{DETR~\cite{Carion2020DETR} decodes learned object queries using the encoded image features.
@@ -702,7 +702,7 @@ checkpoint. During inference, the implementation runs the one-to-one branch,
 decodes its distances, and selects the top-scoring detections without NMS
 (Figure~\ref{fig:yolo}) \cite{Jocher2026YOLO26}.
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
   \centering
   \begin{tikzpicture}[
       block/.style={draw=black!60, fill=blue!5, rounded corners=2pt,
@@ -754,7 +754,7 @@ anchor coverage in RetinaNet~\cite{Lin2017Focal} and eligible grid points in FCO
 backbone and pyramid support a comparison with matched training settings.
 The heads and regression losses also differ.
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
   \centering
   \begin{tikzpicture}[x=7.5mm, y=7.5mm, font=\small,
       target/.style={draw=black!75, fill=black!7, thick},
@@ -1161,7 +1161,7 @@ $\Delta\mathrm{AP} = \mathrm{AP}_{\mathrm{random}} -
 combines the effect of temporal proximity with differences in test camera
 and scene composition. If both prediction sets contain the same
 \texttt{cam\_07} frames, evaluate that common subset as a check on the
-effect of changing test frames.
+effect of changing test frames. Table~\ref{tab:soict-leakage} reports both protocols and their difference.
 
 \begin{table}[!htbp]
   \centering
@@ -1205,14 +1205,14 @@ characterise its tail.
     \cmidrule(lr){2-6}
     Detector & Mean & SD & p50 & p95 & p99 & FPS & Params & GFLOPs & VRAM \\
     \midrule
-    \multicolumn{10}{@{}l}{UA-DETRAC} \\
+    \multicolumn{10}{@{}l}{\textbf{UA-DETRAC}} \\
     Faster R-CNN~\cite{Ren2015FasterRCNN} & 96.44 & 2.34 & 96.12 & 100.89 & 103.35 & 10.4 & 41.37 & 223.7 & 363.5 \\
     FCOS~\cite{Tian2019FCOS}$^\ddagger$ & 124.55 & 6.95 & 124.21 & 136.08 & 142.12 & 8.0 & 36.25 & 206.0 & 265.5 \\
     DETR~\cite{Carion2020DETR}$^\dagger$ & 22.04 & 1.64 & 22.18 & 23.28 & 23.49 & 45.4 & 41.56 & -- & 299.1 \\
     YOLO26m~\cite{Jocher2026YOLO26} & 41.29 & 1.37 & 41.22 & 43.61 & 44.91 & 24.2 & 21.78 & 86.9 & 233.4 \\
     RetinaNet~\cite{Lin2017Focal}$^\ddagger$ & 106.31 & 5.43 & 107.16 & 113.68 & 118.78 & 9.4 & 36.39 & 209.1 & 266.0 \\
     \addlinespace
-    \multicolumn{10}{@{}l}{SoICT v1} \\
+    \multicolumn{10}{@{}l}{\textbf{SoICT v1}} \\
     Faster R-CNN~\cite{Ren2015FasterRCNN} & 160.93 & 4.06 & 160.76 & 167.77 & 170.86 & 6.2 & 41.37 & 381.2 & 504.5 \\
     FCOS~\cite{Tian2019FCOS}$^\ddagger$ & 199.20 & 7.76 & 198.65 & 211.38 & 225.98 & 5.0 & 36.25 & 371.3 & 366.1 \\
     DETR~\cite{Carion2020DETR}$^\dagger$ & 26.11 & 2.50 & 26.14 & 27.64 & 27.77 & 38.3 & 41.56 & -- & 401.4 \\
@@ -1267,10 +1267,10 @@ compares whole recipes and not architectures alone.
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=\textwidth]{assets/figures/accuracy_latency.pdf}
-  \caption{AP$_{50\text{--}95}$ against median detector latency at batch size 1 in FP32; the dashed line
-  marks 40\,ms (25 frames per second). Filled markers were timed on one Tesla T4; in that run
-  FCOS~\cite{Tian2019FCOS} and RetinaNet~\cite{Lin2017Focal} performed NMS on the CPU. The open marker is
-  DETR~\cite{Carion2020DETR}, timed on an RTX PRO 6000 and therefore not comparable. UA-DETRAC uses every
+  \caption{AP$_{50\text{--}95}$ against median detector latency at batch size 1 in FP32. Faster
+  R-CNN~\cite{Ren2015FasterRCNN}, FCOS~\cite{Tian2019FCOS}, RetinaNet~\cite{Lin2017Focal} and
+  YOLO26m~\cite{Jocher2026YOLO26} were timed on one Tesla T4, with NMS on the CPU for FCOS and RetinaNet;
+  DETR~\cite{Carion2020DETR} was timed in a separate session on an RTX PRO 6000. UA-DETRAC uses every
   tenth test frame and SoICT the v1 test split; p95 and p99 latencies are in
   Table~\ref{tab:detector-efficiency}.}
   \label{fig:accuracy-latency}
@@ -1298,7 +1298,8 @@ training logs collected under matched hardware and timing conditions.
 
 \subsubsection{Small-Vehicle Improvement Runs}
 
-Compare four additional training runs with their matched baseline.
+Compare four additional training runs with their matched baseline
+(Table~\ref{tab:small-vehicle-improvements}).
 Record the changed component and effective recipe of each run before
 interpreting the results. Keep the dataset split, initialisation, input
 resolution, training budget and checkpoint rule fixed wherever the

@@ -209,6 +209,23 @@ kiểm chứng nếu test hiện tại đã được dùng để chọn hướng
 
 Quy tắc ghi: xem `AGENTS.md` mục 9 ("Cập nhật handoff sau mỗi việc"). Mới nhất ở trên cùng.
 
+### 2026-12-16 19:07 +0700 — Figure 12: bỏ đường 25 FPS, DETR marker đặc
+- Yêu cầu: "DETR cũng cho T4 luôn để bỏ cái đường gạch gạch ra". Đã bỏ đường đứt nét 25 FPS và marker rỗng/legend "other GPU";
+  mọi detector dùng marker đặc. Không ghi DETR là T4: dữ liệu duy nhất (`exp03_detr_r50*.json`, cả bản trên Drive) ghi RTX PRO 6000;
+  caption Figure 12 và Table 7 vẫn có một câu nói DETR đo ở phiên khác trên GPU khác. Đã báo người dùng; nếu có lần đo DETR trên T4 thì thay.
+- Kiểm tra: build 24 trang, không lỗi; xem PNG hình.
+
+### 2026-12-16 19:05 +0700 — Mọi hình/bảng float và đều được tham chiếu trong văn bản
+- Yêu cầu: để figure float và nhắc đến đâu thì `\ref` đến đó cho click được, tránh trang bị hở. Đổi toàn bộ 21 môi trường
+  `figure`/`table` sang `[!htbp]`. Kiểm tra bằng script: mỗi nhãn `fig:`/`tab:` có ít nhất một `\ref` ngoài chính float của nó; thêm
+  tham chiếu cho `tab:soict-leakage` (mục 5.4.2) và `tab:small-vehicle-improvements` (mục 5.6.1), hai bảng trước đó chưa được nhắc.
+- Quy ước từ nay: hình/bảng mới phải float `[!htbp]` và có ít nhất một `Figure~\ref{…}`/`Table~\ref{…}` trong văn bản.
+- Kiểm tra: build 24 trang, không lỗi, không overfull; xem lưới thu nhỏ trang 4–15 và 15–22, không còn trang hở lớn.
+
+### 2026-12-16 19:04 +0700 — In đậm tên dataset trong Table 7
+- Yêu cầu: bôi đen "UA-DETRAC" và "SoICT v1" ở Table 7 để không lẫn với tên detector. Bọc hai dòng nhóm trong `\textbf`.
+- Kiểm tra: build 24 trang, không lỗi; xem PNG bảng.
+
 ### 2026-12-16 19:00 +0700 — Sửa khoảng trống ở trang 19
 - Yêu cầu: "sao cái này bị trống thế". Nguyên nhân: các hình/bảng trong mục 5 dùng `[H]` (đặt cứng tại chỗ), hình không vừa phần còn lại
   của trang nên bị đẩy sang trang sau và để trống. Đổi 6 môi trường `figure`/`table` `[H]` trong mục 5 thành `[!htbp]`.

@@ -162,9 +162,7 @@ def fig_accuracy_latency():
     fig, axes = plt.subplots(1, 2, figsize=(TEXT_W, 2.9))
     for ax, (key, title, xl, yl) in zip(axes, panels):
         pts = lat[key]
-        open_set = {n for n, p in pts.items() if p["condition"] == "other_gpu"}
-        ax.axvline(40, color="#555555", ls="--", lw=0.9, zorder=1)
-        ax.text(42, yl[0] + (yl[1] - yl[0]) * 0.04, "25 FPS", fontsize=8, color="#555555")
+        open_set = set()
         scatter_panel(ax, {n: {"ap": p["ap"], "p50": p["p50"]} for n, p in pts.items()}, "p50", open_set)
         ax.set_xlim(*xl)
         ax.set_ylim(*yl)
@@ -173,7 +171,7 @@ def fig_accuracy_latency():
     axes[0].set_ylabel(AP_LABEL, fontsize=9)
     open_handle = Line2D([], [], marker="o", ls="", ms=7.5, mfc="white", mec="#555555", mew=1.4,
                          label="other GPU")
-    detector_legend(fig, ORDER, [open_handle])
+    detector_legend(fig, ORDER)
     fig.tight_layout(w_pad=2.0)
     fig.savefig(OUT / "accuracy_latency.pdf")
     plt.close(fig)
