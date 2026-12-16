@@ -24,6 +24,9 @@ Ghi ra `figures/<tên>.pdf` (chèn vào LaTeX bằng `\includegraphics`) và `.p
 | `f55_latency_distribution` | 5.5 | Phân bố latency từng ảnh trên UA-DETRAC (p1 đến p99) |
 | `f_appendix_soict_camsplit_val_curves` | Phụ lục / 5.6 | Val AP qua từng checkpoint, cho thấy mức dao động khi chỉ có 1 seed |
 
+Hình không có tiêu đề chung: caption LaTeX đóng vai tiêu đề và chứa các ghi chú. Script ghi sẵn
+`figures/figures.tex` gồm môi trường `figure` (đường dẫn, caption, label) cho từng hình.
+
 Mỗi detector giữ một màu cố định ở mọi hình. Hình accuracy–latency dùng một màu kèm nhãn trực tiếp và
 không có DETR, vì DETR đo trên GPU khác.
 
