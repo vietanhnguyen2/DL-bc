@@ -1,0 +1,20 @@
+{
+  "experiment_id": "yolo26m_soict_coco_backbone_musgd",
+  "run_name": "yolo26m_soict_coco_backbone_musgd",
+  "architecture": "yolo26m",
+  "variant": "m",
+  "global_step": 24000,
+  "stop_reason": "max_iterations",
+  "monitor_metric": "map",
+  "best_metric": 0.6270680227206491,
+  "mean_train_losses": {
+    "one2many/classification": 1.025597381102542,
+    "one2many/box": 0.1398631022723081,
+    "one2many/distance": 0.0026275742749882437,
+    "one2one/classification": 0.9338219275400043,
+    "one2one/box": 0.1453067669426091,
+    "one2one/distance": 0.0026780988513783084,
+    "total": 1.5540728275366127
+  },
+  "num_validations": 12
+}

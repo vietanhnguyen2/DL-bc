@@ -1,0 +1,23 @@
+{
+  "experiment_id": "exp03_detr_r50",
+  "architecture": "detr",
+  "variant": "resnet50",
+  "global_step_start": 1,
+  "global_step_end": 50,
+  "iterations": 50,
+  "total_seconds": 12.508090049261227,
+  "mean_seconds_per_iteration": 0.25016180098522456,
+  "min_seconds_per_iteration": 0.2180870920419693,
+  "max_seconds_per_iteration": 0.29091459698975086,
+  "devices": [
+    "cuda (NVIDIA RTX PRO 6000 Blackwell Workstation Edition)"
+  ],
+  "batch_size": 32,
+  "num_workers": 4,
+  "includes_data_loading_and_startup": true,
+  "excluded_work": [
+    "validation",
+    "checkpointing",
+    "logging"
+  ]
+}

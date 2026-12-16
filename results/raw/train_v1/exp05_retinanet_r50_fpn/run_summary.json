@@ -1,0 +1,16 @@
+{
+  "experiment_id": "exp05_retinanet_r50_fpn",
+  "run_name": "fcos_r50_fpn_kaggle",
+  "architecture": "retinanet",
+  "variant": "resnet50_fpn",
+  "global_step": 36000,
+  "stop_reason": "max_iterations",
+  "monitor_metric": "map",
+  "best_metric": 0.5544121617402115,
+  "mean_train_losses": {
+    "classification": 0.05153105398676578,
+    "regression": 0.04299131427769963,
+    "total": 0.09452236824650835
+  },
+  "num_validations": 12
+}

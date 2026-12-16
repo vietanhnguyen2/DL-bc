@@ -1,0 +1,16 @@
+{
+  "experiment_id": "exp05_retinanet_r50_fpn_soict",
+  "run_name": "retinanet_r50_fpn_soict_baseline_kaggle",
+  "architecture": "retinanet",
+  "variant": "resnet50_fpn",
+  "global_step": 13500,
+  "stop_reason": "early_stopping",
+  "monitor_metric": "map",
+  "best_metric": 0.3877132190367717,
+  "mean_train_losses": {
+    "classification": 0.13733088209755995,
+    "regression": 0.10335325999640756,
+    "total": 0.24068414218282258
+  },
+  "num_validations": 9
+}

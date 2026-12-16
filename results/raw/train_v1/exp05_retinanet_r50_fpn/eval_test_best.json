@@ -1,0 +1,311 @@
+{
+  "map": 0.4414785510755,
+  "map_50": 0.6955599078236325,
+  "map_75": 0.4863842812955161,
+  "map_small": 0.15428605429028236,
+  "map_medium": 0.34308415604657533,
+  "map_large": 0.5485702799511856,
+  "mar_100": 0.5933540167883524,
+  "per_class": {
+    "car": {
+      "ap": 0.5849145997076476,
+      "ap_50": 0.8792319376469244,
+      "num_gt": 51775
+    },
+    "bus": {
+      "ap": 0.5579511844655364,
+      "ap_50": 0.8536111831943115,
+      "num_gt": 6578
+    },
+    "van": {
+      "ap": 0.41118851829081926,
+      "ap_50": 0.5723025844872784,
+      "num_gt": 3570
+    },
+    "others": {
+      "ap": 0.2118599018379967,
+      "ap_50": 0.477093925966016,
+      "num_gt": 1632
+    }
+  },
+  "num_images": 5625,
+  "backend": "coco",
+  "max_detections": 100,
+  "iou_thresholds": [
+    0.5,
+    0.55,
+    0.6,
+    0.65,
+    0.7,
+    0.75,
+    0.8,
+    0.85,
+    0.9,
+    0.95
+  ],
+  "subgroups": {
+    "size_coco": {
+      "small": {
+        "map": 0.1541380914550698,
+        "map_50": 0.32616805108940283,
+        "mar_100": 0.2674483106894174,
+        "num_gt": 2972
+      },
+      "medium": {
+        "map": 0.343083595940813,
+        "map_50": 0.5419418313068912,
+        "mar_100": 0.5267589605682469,
+        "num_gt": 43296
+      },
+      "large": {
+        "map": 0.5485359457936628,
+        "map_50": 0.8209008059180788,
+        "mar_100": 0.6718429354720274,
+        "num_gt": 17287
+      }
+    },
+    "size_detrac": {
+      "small": {
+        "map": 0.1767648458585152,
+        "map_50": 0.3267670511614139,
+        "mar_100": 0.31310427468385904,
+        "num_gt": 18853
+      },
+      "medium": {
+        "map": 0.45856233620737347,
+        "map_50": 0.6758608811725397,
+        "mar_100": 0.6476755985313275,
+        "num_gt": 38483
+      },
+      "large": {
+        "map": 0.5496190303659707,
+        "map_50": 0.8409621539647069,
+        "mar_100": 0.6330310526082884,
+        "num_gt": 6219
+      }
+    },
+    "occlusion_level": {
+      "none": {
+        "map": 0.44824602477413544,
+        "map_50": 0.6974740711494345,
+        "mar_100": 0.6107463199961195,
+        "num_gt": 53923
+      },
+      "partial": {
+        "map": 0.24173387764629747,
+        "map_50": 0.46987667059355664,
+        "mar_100": 0.5201363827789862,
+        "num_gt": 7160
+      },
+      "heavy": {
+        "map": 0.01941458351976816,
+        "map_50": 0.08689677776956557,
+        "mar_100": 0.20791876858387592,
+        "num_gt": 2472
+      }
+    },
+    "occlusion_source": {
+      "none": {
+        "map": 0.44824602477413544,
+        "map_50": 0.6974740711494345,
+        "mar_100": 0.6107463199961195,
+        "num_gt": 53923
+      },
+      "vehicle": {
+        "map": 0.19981727677553254,
+        "map_50": 0.4071849663843848,
+        "mar_100": 0.456254539709861,
+        "num_gt": 7960
+      },
+      "background": {
+        "map": 0.11638663409963997,
+        "map_50": 0.2609621080590826,
+        "mar_100": 0.6013996325025737,
+        "num_gt": 1545
+      }
+    }
+  },
+  "eval_seconds": 1216.2556,
+  "experiment_id": "exp05_retinanet_r50_fpn",
+  "split": "test",
+  "weights": "/kaggle/working/outputs/exp02_fcos_r50_fpn/checkpoints/best_weights.pth",
+  "score_thresh": 0.05,
+  "config": {
+    "experiment_id": "exp05_retinanet_r50_fpn",
+    "run_name": "fcos_r50_fpn_kaggle",
+    "seed": 42,
+    "device": "auto",
+    "output_dir": "/kaggle/working/outputs/exp02_fcos_r50_fpn",
+    "tags": [
+      "baseline",
+      "one-stage",
+      "anchor-based",
+      "retinanet"
+    ],
+    "model": {
+      "architecture": "retinanet",
+      "variant": "resnet50_fpn",
+      "num_classes": 4,
+      "class_names": [
+        "car",
+        "bus",
+        "van",
+        "others"
+      ],
+      "pretrained": false,
+      "pretrained_backbone": true,
+      "weights": null,
+      "trainable_backbone_layers": 3,
+      "input_size": [
+        540,
+        960
+      ],
+      "min_size": 540,
+      "max_size": 960,
+      "score_thresh": 0.05,
+      "nms_thresh": 0.5,
+      "detections_per_img": 100,
+      "extra": {
+        "anchor_base_sizes": [
+          32,
+          64,
+          128,
+          256,
+          512
+        ],
+        "anchor_scales_per_octave": 3,
+        "anchor_aspect_ratios": [
+          0.5,
+          1.0,
+          2.0
+        ],
+        "box_coder_weights": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "fg_iou_thresh": 0.5,
+        "bg_iou_thresh": 0.4,
+        "allow_low_quality_matches": true,
+        "prior_probability": 0.01,
+        "focal_alpha": 0.25,
+        "focal_gamma": 2.0,
+        "box_loss": "smooth_l1",
+        "smooth_l1_beta": 0.1111,
+        "topk_candidates": 1000,
+        "min_box_size": 0.0,
+        "freeze_backbone_bn": true
+      }
+    },
+    "data": {
+      "dataset": "ua_detrac",
+      "root": "/kaggle/input/datasets/bratjay/ua-detrac-orig",
+      "split_config": "/tmp/vd_embedded_configs/configs/ua_detrac_split.json",
+      "train_stride": 5,
+      "val_stride": 10,
+      "test_stride": 10,
+      "mask_ignored_on_train": true,
+      "augment_enabled": true,
+      "horizontal_flip_prob": 0.5,
+      "color_jitter_prob": 0.8,
+      "brightness": 0.2,
+      "contrast": 0.2,
+      "saturation": 0.2,
+      "blur_prob": 0.0,
+      "blur_kernel_size": 3,
+      "blur_sigma": [
+        0.1,
+        2.0
+      ],
+      "grayscale_prob": 0.0,
+      "num_train_samples": 32,
+      "num_val_samples": 8,
+      "image_size": [
+        256,
+        256
+      ],
+      "extra": {}
+    },
+    "loader": {
+      "train_batch_size": 4,
+      "eval_batch_size": 4,
+      "num_workers": 0,
+      "pin_memory": true,
+      "shuffle_train": true,
+      "drop_last_train": false,
+      "resumable": true
+    },
+    "training": {
+      "max_iterations": 36000,
+      "amp_enabled": true,
+      "validation_interval": 3000,
+      "optimizer": {
+        "name": "sgd",
+        "lr": 0.005,
+        "backbone_lr": null,
+        "momentum": 0.9,
+        "weight_decay": 0.0001,
+        "grad_clip_norm": 10.0
+      },
+      "scheduler": {
+        "name": "warmup_cosine",
+        "warmup_iters": 1000,
+        "warmup_factor": 0.01,
+        "decay_start_fraction": 0.6,
+        "min_lr_ratio": 0.05,
+        "step_size": 5000,
+        "milestones": [],
+        "gamma": 0.1
+      },
+      "early_stopping": {
+        "patience": 5,
+        "min_delta": 0.001,
+        "monitor": "map"
+      },
+      "checkpoint": {
+        "enabled": true,
+        "dir_name": "checkpoints",
+        "interval": 3000,
+        "save_best": true,
+        "save_final": true
+      },
+      "logging": {
+        "log_interval": 50,
+        "history_file": "training_history.jsonl",
+        "plot_file": "training_curves.png",
+        "timing_file": "training_timing.json",
+        "timing_iters": 50
+      }
+    },
+    "evaluation": {
+      "backend": "auto",
+      "iou_thresholds": [
+        0.5,
+        0.55,
+        0.6,
+        0.65,
+        0.7,
+        0.75,
+        0.8,
+        0.85,
+        0.9,
+        0.95
+      ],
+      "apply_ignore_regions": true,
+      "ignore_overlap_thresh": 0.5,
+      "compute_subgroups": true,
+      "max_detections": 100
+    },
+    "benchmark": {
+      "warmup_iters": 10,
+      "measure_iters": 50,
+      "batch_size": 1,
+      "input_size": [
+        540,
+        960
+      ],
+      "include_postprocess": true
+    }
+  }
+}

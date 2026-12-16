@@ -1,0 +1,32 @@
+Eval (5625 images, backend=coco)
+  mAP @[0.50:0.95] : 0.1190
+  mAP @0.50        : 0.3229
+  mAP @0.75        : 0.0597
+  mAP small/med/lg : 0.0058 / 0.0715 / 0.2058
+  mAR @100         : 0.1952
+
+  class      | AP@[.50:.95] |  AP@0.50 |     GT
+  car        |       0.2118 |   0.5585 |  51775
+  bus        |       0.1410 |   0.4571 |   6578
+  van        |       0.1146 |   0.2532 |   3570
+  others     |       0.0084 |   0.0227 |   1632
+
+  subgroup: size_coco
+    small        | mAP=0.0058 | AP50=0.0268 | GT=2972
+    medium       | mAP=0.0715 | AP50=0.2263 | GT=43296
+    large        | mAP=0.2058 | AP50=0.4453 | GT=17287
+
+  subgroup: size_detrac
+    small        | mAP=0.0212 | AP50=0.0841 | GT=18853
+    medium       | mAP=0.1214 | AP50=0.3263 | GT=38483
+    large        | mAP=0.2426 | AP50=0.4966 | GT=6219
+
+  subgroup: occlusion_level
+    none         | mAP=0.1248 | AP50=0.3351 | GT=53923
+    partial      | mAP=0.0227 | AP50=0.0969 | GT=7160
+    heavy        | mAP=0.0030 | AP50=0.0154 | GT=2472
+
+  subgroup: occlusion_source
+    none         | mAP=0.1248 | AP50=0.3351 | GT=53923
+    vehicle      | mAP=0.0160 | AP50=0.0731 | GT=7960
+    background   | mAP=0.0120 | AP50=0.0505 | GT=1545

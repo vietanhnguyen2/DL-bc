@@ -1,0 +1,4 @@
+Google Drive nhóm, thư mục benchmark_detr_20261216_071401 (runs/*.json, summary.md, benchmark.log). Tải ngày 2026-12-16 bằng gdown.
+GPU: NVIDIA RTX PRO 6000 Blackwell (khác T4 của benchmark 2026-12-14), nên latency/VRAM không so trực tiếp được với 4 model kia.
+train_v1/exp03_detr_r50_soict: resolved_config.json + eval_test.report.txt từ Drive DETR/detr_r50_soict_b16_50k_20261214_023032.
+train_v1/exp03_detr_r50: eval_test.report.txt (56.167 ảnh), eval_test_stride10.report.txt, training_timing.json từ Drive thư mục DETR; không có resolved_config.json / run_summary.json.

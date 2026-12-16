@@ -1,0 +1,20 @@
+{
+  "experiment_id": "yolo26m_ua_detrac_coco_backbone_musgd",
+  "run_name": "yolo26m_ua_detrac_coco_backbone_musgd",
+  "architecture": "yolo26m",
+  "variant": "m",
+  "global_step": 34000,
+  "stop_reason": "early_stopping",
+  "monitor_metric": "map",
+  "best_metric": 0.5371059299428755,
+  "mean_train_losses": {
+    "one2many/classification": 0.8008931737980421,
+    "one2many/box": 0.0997737777319682,
+    "one2many/distance": 0.0028924338949899023,
+    "one2one/classification": 0.732174953808241,
+    "one2one/box": 0.10500029029521872,
+    "one2one/distance": 0.0029577859155080445,
+    "total": 1.1495077191231882
+  },
+  "num_validations": 17
+}
