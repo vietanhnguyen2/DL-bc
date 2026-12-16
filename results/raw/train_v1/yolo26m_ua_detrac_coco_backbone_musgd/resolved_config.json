@@ -1,0 +1,151 @@
+{
+  "experiment_id": "yolo26m_ua_detrac_coco_backbone_musgd",
+  "run_name": "yolo26m_ua_detrac_coco_backbone_musgd",
+  "seed": 42,
+  "device": "cuda:0",
+  "output_dir": "/kaggle/working/yolo26m-ua_detrac-jce8xdl4",
+  "tags": [
+    "baseline",
+    "one-stage",
+    "anchor-free",
+    "yolo26m",
+    "ua_detrac",
+    "coco-backbone",
+    "musgd"
+  ],
+  "model": {
+    "architecture": "yolo26m",
+    "variant": "m",
+    "num_classes": 4,
+    "class_names": [
+      "car",
+      "bus",
+      "van",
+      "others"
+    ],
+    "pretrained": false,
+    "pretrained_backbone": true,
+    "weights": "/kaggle/input/datasets/ghosteater1311/yolo26m-kaggle/yolo26m-kaggle/weights/yolo26m.pt",
+    "trainable_backbone_layers": null,
+    "input_size": [
+      540,
+      960
+    ],
+    "min_size": 640,
+    "max_size": 1066,
+    "score_thresh": 0.25,
+    "nms_thresh": 0.6,
+    "detections_per_img": 100,
+    "extra": {}
+  },
+  "data": {
+    "dataset": "ua_detrac",
+    "root": "/kaggle/input/datasets/bratjay/ua-detrac-orig",
+    "split_config": "/kaggle/input/datasets/ghosteater1311/yolo26m-kaggle/yolo26m-kaggle/configs/ua_detrac_split.json",
+    "train_stride": 5,
+    "val_stride": 10,
+    "test_stride": 10,
+    "mask_ignored_on_train": true,
+    "augment_enabled": true,
+    "horizontal_flip_prob": 0.5,
+    "color_jitter_prob": 0.8,
+    "brightness": 0.2,
+    "contrast": 0.2,
+    "saturation": 0.2,
+    "blur_prob": 0.0,
+    "blur_kernel_size": 3,
+    "blur_sigma": [
+      0.1,
+      2.0
+    ],
+    "grayscale_prob": 0.0,
+    "num_train_samples": 32,
+    "num_val_samples": 8,
+    "image_size": [
+      256,
+      256
+    ],
+    "extra": {}
+  },
+  "loader": {
+    "train_batch_size": 4,
+    "eval_batch_size": 4,
+    "num_workers": 0,
+    "pin_memory": true,
+    "shuffle_train": true,
+    "drop_last_train": false,
+    "resumable": true
+  },
+  "training": {
+    "max_iterations": 50000,
+    "amp_enabled": true,
+    "validation_interval": 2000,
+    "optimizer": {
+      "name": "musgd",
+      "lr": 0.005,
+      "backbone_lr": null,
+      "momentum": 0.9,
+      "weight_decay": 0.0001,
+      "grad_clip_norm": 10.0
+    },
+    "scheduler": {
+      "name": "warmup_cosine",
+      "warmup_iters": 1000,
+      "warmup_factor": 0.01,
+      "decay_start_fraction": 0.6,
+      "min_lr_ratio": 0.05,
+      "step_size": 5000,
+      "milestones": [],
+      "gamma": 0.1
+    },
+    "early_stopping": {
+      "patience": 10,
+      "min_delta": 0.001,
+      "monitor": "map"
+    },
+    "checkpoint": {
+      "enabled": true,
+      "dir_name": "checkpoints",
+      "interval": 2000,
+      "save_best": true,
+      "save_final": true
+    },
+    "logging": {
+      "log_interval": 50,
+      "history_file": "training_history.jsonl",
+      "plot_file": "training_curves.png",
+      "timing_file": "training_timing.json",
+      "timing_iters": 50
+    }
+  },
+  "evaluation": {
+    "backend": "auto",
+    "iou_thresholds": [
+      0.5,
+      0.55,
+      0.6,
+      0.65,
+      0.7,
+      0.75,
+      0.8,
+      0.85,
+      0.9,
+      0.95
+    ],
+    "apply_ignore_regions": true,
+    "ignore_overlap_thresh": 0.5,
+    "compute_subgroups": true,
+    "max_detections": 100,
+    "score_thresh": 0.001
+  },
+  "benchmark": {
+    "warmup_iters": 10,
+    "measure_iters": 50,
+    "batch_size": 1,
+    "input_size": [
+      540,
+      960
+    ],
+    "include_postprocess": true
+  }
+}

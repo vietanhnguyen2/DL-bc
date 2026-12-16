@@ -1,0 +1,17 @@
+{
+  "experiment_id": "exp02_fcos_r50_fpn",
+  "run_name": "fcos_r50_fpn_kaggle",
+  "architecture": "fcos",
+  "variant": "resnet50_fpn",
+  "global_step": 36000,
+  "stop_reason": "max_iterations",
+  "monitor_metric": "map",
+  "best_metric": 0.5824810573808902,
+  "mean_train_losses": {
+    "classification": 0.0723460188168101,
+    "regression": 0.1472914106770315,
+    "centerness": 0.6092505239049594,
+    "total": 0.828887953231732
+  },
+  "num_validations": 12
+}

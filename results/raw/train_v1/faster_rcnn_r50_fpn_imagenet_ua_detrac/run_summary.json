@@ -1,0 +1,18 @@
+{
+  "experiment_id": "faster_rcnn_r50_fpn_imagenet_ua_detrac",
+  "run_name": "faster_rcnn_r50_fpn_imagenet_ua_detrac_kaggle",
+  "architecture": "faster_rcnn",
+  "variant": "resnet50_fpn_local",
+  "global_step": 36000,
+  "stop_reason": "max_iterations",
+  "monitor_metric": "map",
+  "best_metric": 0.5379275821579804,
+  "mean_train_losses": {
+    "loss_objectness": 0.0042271724736806515,
+    "loss_rpn_box_reg": 0.0030110817236721535,
+    "loss_classifier": 0.07548081133933737,
+    "loss_box_reg": 0.1502063338123262,
+    "total": 0.23292539933396297
+  },
+  "num_validations": 12
+}

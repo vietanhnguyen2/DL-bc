@@ -1,0 +1,2 @@
+Kaggle notebook: https://www.kaggle.com/code/giaphphm/yolo-split-camera
+Downloaded 2026-12-16 with: kaggle kernels output giaphphm/yolo-split-camera

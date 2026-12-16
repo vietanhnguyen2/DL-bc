@@ -1,0 +1,18 @@
+{
+  "experiment_id": "faster_rcnn_r50_fpn_imagenet_soict",
+  "run_name": "faster_rcnn_r50_fpn_imagenet_soict_kaggle",
+  "architecture": "faster_rcnn",
+  "variant": "resnet50_fpn_local",
+  "global_step": 15000,
+  "stop_reason": "early_stopping",
+  "monitor_metric": "map",
+  "best_metric": 0.3904321689784564,
+  "mean_train_losses": {
+    "loss_objectness": 0.012880026298026011,
+    "loss_rpn_box_reg": 0.013601576608559117,
+    "loss_classifier": 0.17901326362043618,
+    "loss_box_reg": 0.3021004943166549,
+    "total": 0.507595360583067
+  },
+  "num_validations": 10
+}

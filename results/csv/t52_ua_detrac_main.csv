@@ -1,0 +1,6 @@
+Model,Init,AP,AP50,AP75,AR100,AP car,AP bus,AP van,AP others,Val AP (best),Test imgs
+Faster R-CNN,ImageNet (backbone),0.450,0.719,0.514,0.561,0.592,0.525,0.442,0.242,0.538,5625
+DETR,n/a (no config),0.119,0.323,0.060,0.195,0.212,0.141,0.115,0.009,--,5625
+FCOS,ImageNet (backbone),0.457,0.685,0.540,0.613,0.599,0.556,0.427,0.246,0.582,5625
+RetinaNet,ImageNet (backbone),0.441,0.696,0.486,0.593,0.585,0.558,0.411,0.212,0.554,5625
+YOLO26m,COCO (backbone),0.403,0.569,0.477,0.555,0.618,0.537,0.431,0.025,0.537,5625

@@ -1,0 +1,15 @@
+Group,Model,experiment_id,Init,Stop,Step,Val AP best,Test imgs,Test stride,Score thresh,Source
+soict_camsplit,Faster R-CNN,faster_rcnn_r50_fpn_imagenet_soict,ImageNet (backbone),early_stopping,15000,0.390,1000,1,0.05,raw/soict_camsplit/faster_rcnn_r50_fpn_imagenet_soict/eval_test_best.json
+soict_camsplit,FCOS,exp02_fcos_r50_fpn_soict,ImageNet (backbone),max_iterations,15000,0.427,1000,1,0.05,raw/soict_camsplit/exp02_fcos_r50_fpn_soict/eval_test_best.json
+soict_camsplit,RetinaNet,exp05_retinanet_r50_fpn_soict,ImageNet (backbone),early_stopping,13500,0.388,1000,1,0.05,raw/soict_camsplit/exp05_retinanet_r50_fpn_soict/eval_test_best.json
+soict_camsplit,YOLO26m,yolo26m_soict_coco_backbone,COCO (backbone),early_stopping,12000,0.411,1000,1,0.001,raw/soict_camsplit/yolo26m_soict_coco_backbone/eval_test_best.json
+soict_v1,Faster R-CNN,faster_rcnn_r50_fpn_imagenet_soict,ImageNet (backbone),max_iterations,24000,0.599,681,1,0.05,raw/benchmark_2026-12-14/faster_rcnn_r50_fpn_imagenet_soict.json
+soict_v1,DETR,exp03_detr_r50_soict,ImageNet (backbone),,,--,681,1,0.05,raw/benchmark_detr_2026-12-16/exp03_detr_r50_soict.json
+soict_v1,FCOS,exp02_fcos_r50_fpn_soict,ImageNet (backbone),max_iterations,24000,0.612,681,1,0.05,raw/benchmark_2026-12-14/exp02_fcos_r50_fpn_soict.json
+soict_v1,RetinaNet,exp05_retinanet_r50_fpn_soict,ImageNet (backbone),max_iterations,24000,0.602,681,1,0.05,raw/benchmark_2026-12-14/exp05_retinanet_r50_fpn_soict.json
+soict_v1,YOLO26m,yolo26m_soict_coco_backbone_musgd,COCO (backbone),max_iterations,24000,0.627,681,1,0.001,raw/benchmark_2026-12-14/yolo26m_soict_coco_backbone_musgd.json
+ua_detrac,Faster R-CNN,faster_rcnn_r50_fpn_imagenet_ua_detrac,ImageNet (backbone),max_iterations,36000,0.538,5625,10,0.05,raw/benchmark_2026-12-14/faster_rcnn_r50_fpn_imagenet_ua_detrac.json
+ua_detrac,DETR,exp03_detr_r50,n/a (no config),,,--,5625,,0.05,raw/benchmark_detr_2026-12-16/exp03_detr_r50.json
+ua_detrac,FCOS,exp02_fcos_r50_fpn,ImageNet (backbone),max_iterations,36000,0.582,5625,10,0.05,raw/benchmark_2026-12-14/exp02_fcos_r50_fpn.json
+ua_detrac,RetinaNet,exp05_retinanet_r50_fpn,ImageNet (backbone),max_iterations,36000,0.554,5625,10,0.05,raw/benchmark_2026-12-14/exp05_retinanet_r50_fpn.json
+ua_detrac,YOLO26m,yolo26m_ua_detrac_coco_backbone_musgd,COCO (backbone),early_stopping,34000,0.537,5625,10,0.001,raw/benchmark_2026-12-14/yolo26m_ua_detrac_coco_backbone_musgd.json

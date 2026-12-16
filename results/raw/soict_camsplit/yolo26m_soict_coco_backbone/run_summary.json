@@ -1,0 +1,20 @@
+{
+  "experiment_id": "yolo26m_soict_coco_backbone",
+  "run_name": "yolo26m_soict_v2_kaggle",
+  "architecture": "yolo26m",
+  "variant": "m",
+  "global_step": 12000,
+  "stop_reason": "early_stopping",
+  "monitor_metric": "map",
+  "best_metric": 0.4109106277692711,
+  "mean_train_losses": {
+    "one2many/classification": 1.2427852054635684,
+    "one2many/box": 0.16200400675088167,
+    "one2many/distance": 0.0030720818355718317,
+    "one2one/classification": 1.1874603533570964,
+    "one2one/box": 0.16746817695287367,
+    "one2one/distance": 0.003133929455158068,
+    "total": 1.838178530032436
+  },
+  "num_validations": 8
+}

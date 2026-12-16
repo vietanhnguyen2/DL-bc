@@ -1,0 +1,2 @@
+Kaggle notebook: https://www.kaggle.com/code/phamduccuong05/fcos-camera-split
+Downloaded 2026-12-16 with: kaggle kernels output phamduccuong05/fcos-camera-split

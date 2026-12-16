@@ -1,0 +1,7 @@
+Model,size_coco:small,size_coco:medium,size_coco:large,size_detrac:small,size_detrac:medium,size_detrac:large,occlusion_level:none,occlusion_level:partial,occlusion_level:heavy,occlusion_source:vehicle,occlusion_source:background
+Faster R-CNN,0.223,0.459,0.666,0.274,0.583,0.638,0.577,0.490,0.192,0.432,0.537
+DETR,0.011,0.121,0.301,0.036,0.216,0.318,0.209,0.129,0.042,0.104,0.167
+FCOS,0.236,0.592,0.661,0.361,0.689,0.611,0.631,0.528,0.259,0.461,0.646
+RetinaNet,0.267,0.527,0.672,0.313,0.648,0.633,0.611,0.520,0.208,0.456,0.601
+YOLO26m,0.313,0.463,0.632,0.281,0.582,0.579,0.569,0.509,0.154,0.462,0.483
+#GT,2972,43296,17287,18853,38483,6219,53923,7160,2472,7960,1545
