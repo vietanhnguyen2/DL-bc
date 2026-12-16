@@ -206,6 +206,20 @@ kiểm chứng nếu test hiện tại đã được dùng để chọn hướng
 
 Quy tắc ghi: xem `AGENTS.md` mục 9 ("Cập nhật handoff sau mỗi việc"). Mới nhất ở trên cùng.
 
+### 2026-12-16 23:29 +0700 — Thay toàn bộ dấu gạch dài (`---`) trong nội dung bằng dấu phẩy, ngoặc đơn và dấu hai chấm
+- **Yêu cầu:** Gỡ toàn bộ dấu gạch dài `---` còn sót (nhất là ở Mục 5 và cả Mục 4.2) theo quy ước viết báo cáo của nhóm, thay bằng dấu phẩy, ngoặc đơn hoặc dấu hai chấm.
+- **File đã sửa:** `main.tex` (6 cụm / 10 dấu `---` trong Mục 4.2.2, 4.2.3, 5.3.2, 5.4, 5.5), `main.pdf`, `HANDOFF.md`.
+- **Kiểm tra:** Kiểm tra regex xác nhận còn `0` dấu `---` / `—` trong toàn bộ văn bản hiển thị; build đủ 4 lượt (`pdflatex → bibtex → pdflatex ×2`) trên MiKTeX 25.12 sau khi rebase lên `origin/main` (`3356053`): `RC=0`, 0 lỗi, 0 citation/reference undefined, 0 Overfull `\hbox`.
+- **Quyết định còn mở:** Không.
+- **Việc tiếp theo:** Hoàn tất commit & push lên `DL-bc/main`.
+
+### 2026-12-16 23:26 +0700 — Thêm bảng chi tiết SoICT v2 (`tab:soict-v2`) cùng định dạng với bảng v1 trong Mục 5.3.2
+- **Yêu cầu:** Bổ sung bảng kết quả chi tiết theo từng lớp và từng ngưỡng IoU cho phần Cross-camera evaluation (SoICT v2) có cùng định dạng với bảng SoICT v1 (`Table~\ref{tab:soict-v1}`) để dễ đối chiếu.
+- **File đã sửa:** `main.tex` (Mục 5.3.2, thêm `Table~\ref{tab:soict-v2}` lấy số liệu khớp 100% từ `results/tables/t54_soict_camsplit.tex`, in đậm kết quả tốt nhất theo từng cột và bổ sung nhận xét phân hóa theo từng lớp trên `cam_07`), `main.pdf`, `HANDOFF.md`.
+- **Kiểm tra:** Build đủ 4 lượt (`pdflatex → bibtex → pdflatex ×2`) trên MiKTeX 25.12: `RC=0`, 0 lỗi, 0 citation/reference undefined, 0 Overfull `\hbox`; đã kiểm tra trực quan trang 17–18.
+- **Quyết định còn mở:** Không.
+- **Việc tiếp theo:** Commit & push lên `DL-bc/main`.
+
 ### 2026-12-16 23:13 +0700 — Vì sao GFLOPs của DETR trống, và số đo lại
 - Câu hỏi của người dùng. Nguyên nhân (đã tái hiện): `measure_gflops` trong `src/evaluation/model_benchmark.py` dùng `FlopCounterMode` trong `torch.inference_mode()`.
   Bộ theo dõi module của PyTorch gắn hook gradient vào đầu vào của mỗi module; DETR truyền tham số `self.queries.weight` (leaf yêu cầu grad, không có `grad_fn`)

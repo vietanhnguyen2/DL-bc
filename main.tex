@@ -551,8 +551,8 @@ low-quality boxes predicted far from object centres (Figure~\ref{fig:fcos}):
 Before computing the loss, FCOS assigns targets independently at each pyramid level so that
 every level handles a distinct object size range. A location $(x,y)$ on level $P_k$ (stride
 $s_k$) can match a ground-truth box only if $\max(\ell,t,r,b)$ falls within that level's
-regression range---$(0,64)$, $(64,128)$, $(128,256)$, $(256,512)$ and $(512,\infty)$ pixels for
-P3 through P7, respectively---so finer levels supervise small vehicles and coarser levels
+regression range ($(0,64)$, $(64,128)$, $(128,256)$, $(256,512)$ and $(512,\infty)$ pixels for
+P3 through P7, respectively), so finer levels supervise small vehicles and coarser levels
 supervise larger ones. Within that size range, a location is positive only if it lies inside
 the box's central sampling window (radius $1.5\,s_k$ around the centre, clipped to the box);
 when multiple valid boxes overlap, the smallest-area box wins, and all other locations on that
@@ -578,9 +578,9 @@ accuracy. RetinaNet showed that the main cause was not the absence of region pro
 \emph{extreme foreground--background class imbalance} across tens of thousands of dense anchors
 during training. Two-stage detectors sidestep this imbalance indirectly because the RPN
 discards most easy background regions and the second stage samples a balanced minibatch; in a
-dense one-stage detector, standard cross-entropy---and even $\alpha$-weighted cross-entropy,
+dense one-stage detector, standard cross-entropy (and even $\alpha$-weighted cross-entropy,
 which rebalances positives against negatives without separating easy negatives from hard
-ones---remains overwhelmed by the cumulative gradient of vast numbers of easy background
+ones) remains overwhelmed by the cumulative gradient of vast numbers of easy background
 anchors. RetinaNet's key contribution is \emph{Focal Loss}, which adds a modulating factor
 $(1-p_*)^\gamma$ to suppress well-classified easy anchors ($p_* \to 1$) and focus training on
 hard, misclassified examples:
@@ -1026,15 +1026,39 @@ AP$_S$ stays at 9.5--24.4.
 To test how strongly the train/test splitting strategy affects performance, four detectors were
 retrained with the same recipe under a second, cross-camera protocol (SoICT~v2), where training
 cameras (\texttt{cam\_01}, \texttt{02}, \texttt{04}, \texttt{09}, \texttt{10}) and the test
-camera (\texttt{cam\_07}) are completely disjoint (Table~\ref{tab:soict-protocols}). Moving
-from the same-camera frame split to the cross-camera split lowers overall accuracy by
-12.9--16.3 AP$_{50\text{--}95}$ points and drops AP$_S$ to 6.0--8.6. The ranking also shifts:
-FCOS and YOLO26m tie at 47.0, ahead of Faster R-CNN (45.1) and RetinaNet (42.6), while
-Faster R-CNN leads slightly on AP$_S$ (8.6). Validation behaviour differs between the two
-protocols as well: under v1, best validation AP exceeds test AP by 1.2--1.4 points, whereas
-under v2, test AP on \texttt{cam\_07} exceeds validation AP on \texttt{cam\_06} by
-3.9--6.1 points, reflecting differences in viewpoint difficulty across held-out cameras. DETR was
-not retrained under v2.
+camera (\texttt{cam\_07}) are completely disjoint. Table~\ref{tab:soict-v2} gives the full
+cross-camera breakdown in the same format as Table~\ref{tab:soict-v1}, and
+Table~\ref{tab:soict-protocols} summarises the gap between the two protocols. Moving from the
+same-camera frame split to the cross-camera split lowers overall accuracy by 12.9--16.3
+AP$_{50\text{--}95}$ points and drops AP$_S$ to 6.0--8.6. The ranking also shifts: FCOS and
+YOLO26m tie at 47.0 overall, ahead of Faster R-CNN (45.1) and RetinaNet (42.6), with distinct
+per-class strengths: FCOS leads on larger vehicles (tourist bus 55.4, truck 53.1) and
+AP$_{50}$ (81.1), YOLO26m leads on cars (45.8) and AP$_{75}$ (50.2), and Faster R-CNN leads on
+motorbikes (37.4) and AP$_S$ (8.6). Motorbikes remain the lowest-scoring class for every
+detector (32.9--37.4). Validation behaviour differs between the two protocols as well: under
+v1, best validation AP exceeds test AP by 1.2--1.4 points, whereas under v2, test AP on
+\texttt{cam\_07} exceeds validation AP on \texttt{cam\_06} by 3.9--6.1 points, reflecting
+differences in viewpoint difficulty across held-out cameras. DETR was not retrained under v2.
+
+\begin{table}[!htbp]
+  \centering
+  \small
+  \begin{tabular}{@{}lrrrrrrrr@{}}
+    \toprule
+    Detector & AP$_{50\text{--}95}$ & AP$_{50}$ & AP$_{75}$ & Car & Motorbike & Tourist bus
+      & Truck & AP$_S$ \\
+    \midrule
+    Faster R-CNN & 45.1 & 80.4 & 46.4 & 44.7 & \textbf{37.4} & 48.7 & 49.7 & \textbf{8.6} \\
+    FCOS & \textbf{47.0} & \textbf{81.1} & 50.0 & 45.0 & 34.6 & \textbf{55.4} & \textbf{53.1} & 6.0 \\
+    RetinaNet & 42.6 & 77.2 & 43.5 & 44.0 & 32.9 & 46.1 & 47.5 & 8.0 \\
+    YOLO26m & \textbf{47.0} & 79.8 & \textbf{50.2} & \textbf{45.8} & 35.6 & 54.2 & 52.3 & 8.1 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Accuracy on the SoICT~2024 cross-camera split v2 (1\,000 images from held-out
+  \texttt{cam\_07}), in points. AP$_S$ is the COCO small-object AP. Per-class columns give
+  AP$_{50\text{--}95}$. DETR was not retrained under v2. Best values per column are in bold.}
+  \label{tab:soict-v2}
+\end{table}
 
 The two protocols evaluate fundamentally different deployment settings, which explains why
 accuracy drops sharply from v1 to v2. In the same-camera protocol (v1), training and testing
@@ -1087,8 +1111,8 @@ different GPU and is not comparable.
 Computation is independent of the GPU and the NMS implementation. YOLO26m needs 2.4--2.6 times
 fewer GFLOPs than the FPN-based detectors (86.9 against 206--224 on UA-DETRAC), with 4.7
 AP$_{50\text{--}95}$ points less than Faster R-CNN on UA-DETRAC and 2.9 points more on SoICT.
-DETR requires 98.2\,GFLOPs on UA-DETRAC and 177.9\,GFLOPs on SoICT---close to YOLO26m because
-its transformer operates on a single stride-32 map rather than a dense multi-scale FPN---but
+DETR requires 98.2\,GFLOPs on UA-DETRAC and 177.9\,GFLOPs on SoICT (close to YOLO26m because
+its transformer operates on a single stride-32 map rather than a dense multi-scale FPN), but
 trails substantially in accuracy on both datasets. Because YOLO26m starts from COCO weights
 and the others from ImageNet, this compares whole recipes. Peak GPU memory stays between 233
 and 504\,MB for all detectors, far below the 15\,GB of the T4, so memory is not a deployment
@@ -1158,7 +1182,7 @@ interventions that keep inference cost unchanged rather than enlarging the netwo
 particular, although FCOS's small-vehicle deficit (12.3 on UA-DETRAC, 6.0 on SoICT~v2) stems
 primarily from lacking a stride-4 P2 level, adding P2 to a dense per-location head quadruples
 the spatial grid at the finest scale and would substantially increase FLOPs, memory and
-latency---especially undesirable because FCOS is already the slowest detector on the T4
+latency, which is especially undesirable because FCOS is already the slowest detector on the T4
 (198.7\,ms median on SoICT). We therefore do not modify FCOS with P2 (and likewise exclude
 DETR, which was not retrained on SoICT~v2 and would require a multi-scale architecture), and
 instead target two zero-overhead mechanisms across the other three models: (i)~shrinking
@@ -1264,9 +1288,9 @@ On YOLO26m, adding NWD with multi-scale jitter raises overall test AP by $+1.4$ 
 validation AP by $+1.0$ (41.1 to 42.1) and UA-DETRAC small AP by $+2.2$ points (22.1 to 24.3);
 however, strict COCO AP$_S$ drops by $-1.8$ (8.1 to 6.3) and AR$_S$@100 falls by $-4.7$
 (25.6 to 20.9). Conversely, shrinking anchor scales in Faster R-CNN and RetinaNet increases
-COCO small-vehicle recall substantially---AR$_S$@100 rises by $+5.6$ points on Faster R-CNN
-(11.5 to 17.1, with $+0.7$ on DETRAC-small AP and $+0.4$ on Val AP) and by $+4.2$ points on
-RetinaNet (12.3 to 16.5)---but lowers overall AP ($-1.3$ and $-2.2$), COCO AP$_S$ ($-2.1$ and
+COCO small-vehicle recall substantially (AR$_S$@100 rises by $+5.6$ points on Faster R-CNN,
+from 11.5 to 17.1 with $+0.7$ on DETRAC-small AP and $+0.4$ on Val AP, and by $+4.2$ points on
+RetinaNet, from 12.3 to 16.5), but lowers overall AP ($-1.3$ and $-2.2$), COCO AP$_S$ ($-2.1$ and
 $-0.9$) and AP$_{S,50}$ ($-24.5$ and $-20.4$). Smaller anchors recover more distant vehicles at
 the expense of substantially more small false positives on the unseen camera and weaker
 large-object AP (59.9 to 57.4 on Faster R-CNN; 57.5 to 54.3 on RetinaNet). Overall, none of
