@@ -32,6 +32,7 @@
 }
 
 \usepackage{etoolbox}
+\usepackage{placeins}
 
 % Cho phép nhiều float hơn trên một trang chữ, tránh các trang chỉ chứa hình/bảng.
 \renewcommand{\topfraction}{0.9}
@@ -102,7 +103,7 @@ Signal Control}
 
     \vspace{1.6cm}
 
-    {\large \textbf{Supervisor:} Associate Professor Đinh Viết Sang\par}
+    {\large \textbf{Supervisor:} Dr.\ Đinh Viết Sang\par}
     \vspace{0.35cm}
     {\large \textbf{School:} School of Information and Communications Technology\par}
 
@@ -114,6 +115,62 @@ Signal Control}
 \tableofcontents
 \newpage
 
+\section*{Team Contributions}
+\addcontentsline{toc}{section}{Team Contributions}
+
+Table~\ref{tab:team-contributions} summarises the division of responsibilities across the six
+team members covering model implementation, shared training and evaluation infrastructure,
+experiments, figures, report writing and presentation slides.
+
+\begin{table}[!htbp]
+  \centering
+  \footnotesize
+  \renewcommand{\arraystretch}{1.18}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}
+    >{\raggedright\arraybackslash}p{2.6cm}
+    >{\raggedright\arraybackslash}p{2.6cm}
+    >{\raggedright\arraybackslash}p{5.2cm}
+    >{\raggedright\arraybackslash}p{5.2cm}@{}}
+    \toprule
+    Member (ID) & Primary model / module & Shared pipeline \& experiments & Report, figures \& slides \\
+    \midrule
+    Pham Duc Cuong\newline(20235904)
+      & FCOS (from scratch)
+      & Shared framework and training loop (\texttt{src/config}, \texttt{src/training}), UA-DETRAC dataloader and transforms, SoICT~v2 cross-camera split
+      & Section~4 (methodology, FCOS, data/training protocol), TikZ diagrams (Figures~\ref{fig:study} and~\ref{fig:dense-box-geometry}), cover formatting, overall report integration, pipeline/FCOS slides \\
+    \addlinespace
+    Nguyen Viet Anh\newline(20235894)
+      & DETR (from scratch)
+      & Dataset survey and selection (UA-DETRAC, SoICT~2024), annotation and split audit, literature survey
+      & Sections~1, 2, 3 and~6, dataset sample figure (Figure~\ref{fig:dataset-examples}), bibliography verification, intro/DETR/conclusion slides and slide template consolidation \\
+    \addlinespace
+    Cao Chi Cuong\newline(20235902)
+      & RetinaNet (from scratch)
+      & Shared ResNet-50/FPN backbone refactor (\texttt{src/models/backbones}), unified evaluation and GPU benchmark pipeline (\texttt{src/evaluation}, subgroup AP/AR, latency, GFLOPs), RetinaNet runs
+      & Sections~4.2.3, 4.5, 5.1, 5.2 and~5.4, automated result figures and error crops (Figures~\ref{fig:ua-detrac-benchmark}--\ref{fig:accuracy-latency}), result aggregation tables, benchmark/trade-off slides \\
+    \addlinespace
+    Nguyen Tuan Duc\newline(20235916)
+      & Faster R-CNN (from scratch)
+      & Shared geometry ops (\texttt{src/ops}: anchors, box coders, IoU, NMS) and unified inference pipeline (\texttt{src/inference}), Faster R-CNN baseline and small-vehicle runs
+      & Section~4.2.1, inference/post-processing review, architecture figures (Figures~\ref{fig:fasterrcnn}, \ref{fig:fcos} and~\ref{fig:detr}), Faster R-CNN and inference slides \\
+    \addlinespace
+    Nguyen Duc Anh\newline(20235889)
+      & YOLO26m (from scratch)
+      & SoICT~2024 dataloader and preprocessing (\texttt{src/data/soict}), Kaggle training/evaluation notebooks, YOLO26m baseline and small-vehicle runs
+      & Sections~4.2.5 and~5.3 (SoICT~v1 vs.\ v2), YOLO26m TikZ diagram (Figure~\ref{fig:yolo}), Tables~\ref{tab:soict-v1}--\ref{tab:soict-protocols}, YOLO26m and SoICT slides \\
+    \addlinespace
+    Trinh Hong Anh\newline(20235896)
+      & Adaptive signal web demo (\texttt{src/gui}) \& small-vehicle improvements
+      & Four-approach compass demo (background GPU inference, interpolation, counting, two-phase cycle planner), design and coordination of small-vehicle modifications and qualitative error analysis
+      & Sections~5.5, 5.6 and~5.7, GPU demo recording and GUI screenshots (Figure~\ref{fig:demo-gui}, Table~\ref{tab:demo-cycle}), improvement/discussion slides and live demo presentation \\
+    \bottomrule
+  \end{tabular}
+  \caption{Task allocation and responsibilities across the six project members.}
+  \label{tab:team-contributions}
+\end{table}
+
+\clearpage
 \section{Introduction}
 
 \begingroup
@@ -196,8 +253,9 @@ without making the model much heavier at inference.
     frames of a training frame from the same camera.
   \item Three targeted small-vehicle improvement designs, for Faster R-CNN, RetinaNet and
     YOLO26m, evaluated against matched baselines on the camera-disjoint split without adding
-    inference cost. Smaller anchors find more small vehicles, but none of the three designs
-    improves the AP on small vehicles.
+    inference cost. Smaller anchors raise small-vehicle recall and validation or
+    UA-DETRAC-small AP improves on Faster R-CNN and YOLO26m, though none of the three designs
+    raises strict test COCO AP$_S$.
   \item A four-approach interactive web demonstration that couples frame-level vehicle
     detection with a two-phase adaptive traffic signal planner.
 \end{itemize}
@@ -989,6 +1047,7 @@ receptive field to resolve distant vehicles, compounded by its unarchived UA-DET
   \label{fig:small-vehicle-cases}
 \end{figure}
 
+\FloatBarrier
 \subsection{Vietnamese Mixed-Traffic Benchmark on SoICT 2024}
 \label{sec:soict-benchmark}
 
@@ -1155,7 +1214,7 @@ constraint here.
 
 \begin{figure}[!htbp]
   \centering
-  \includegraphics[width=\textwidth]{assets/figures/accuracy_compute.pdf}
+  \includegraphics[width=0.92\textwidth]{assets/figures/accuracy_compute.pdf}
   \caption{AP$_{50\text{--}95}$ against GFLOPs per image (NMS excluded) on UA-DETRAC (left)
   and SoICT v1 (right) across all five detectors. Axes do not start at zero.}
   \label{fig:accuracy-compute}
@@ -1163,7 +1222,7 @@ constraint here.
 
 \begin{figure}[!htbp]
   \centering
-  \includegraphics[width=\textwidth]{assets/figures/accuracy_latency.pdf}
+  \includegraphics[width=0.92\textwidth]{assets/figures/accuracy_latency.pdf}
   \caption{AP$_{50\text{--}95}$ against median detector latency at batch size 1 in FP32 on a
   Tesla T4; the dashed line marks 25 frames per second. The hollow DETR marker was timed on a
   different GPU and is not comparable. p95 and p99 latencies are in
@@ -1171,6 +1230,7 @@ constraint here.
   \label{fig:accuracy-latency}
 \end{figure}
 
+\FloatBarrier
 \subsection{Small-Vehicle Improvement Experiments}
 \label{sec:small-vehicle-experiments}
 
@@ -1259,43 +1319,52 @@ not directly comparable).
   \centering
   \small
   \renewcommand{\arraystretch}{1.15}
-  \setlength{\tabcolsep}{4pt}
+  \setlength{\tabcolsep}{4.5pt}
   \begin{tabular}{@{}llrrrrrrrr@{}}
     \toprule
-    Detector & Run & AP & AP$_{50}$ & AP$_S$ & AP$_{S,50}$ & AR$_S$@100 & AP$_{\text{DETRAC-S}}$ & AR@100 & Val AP \\
+    & & \multicolumn{5}{c}{Test (\texttt{cam\_07})} & \multicolumn{2}{c}{Val (\texttt{cam\_06})} \\
+    \cmidrule(lr){3-7}\cmidrule(l){8-9}
+    Detector & Run & AP & AP$_{50}$ & AP$_S$ & AR$_S$@100 & AP$_{\text{DETRAC-S}}$ & AP & AP$_S$ \\
     \midrule
-    Faster R-CNN & Baseline & 45.1 & 80.4 & \textbf{8.6} & 43.8 & 11.5 & 21.7 & 56.1 & 39.0 \\
-                 & Improved & 43.8 & 78.7 & 6.5 & 19.2 & 17.1 & 22.4 & 55.7 & 39.4 \\
+    Faster R-CNN & Baseline & 45.1 & 80.4 & \textbf{8.6} & 11.5 & 21.7 & 39.0 & 11.2 \\
+                 & Improved & 43.8 & 78.7 & 6.5 & 17.1 & 22.4 & 39.4 & 12.8 \\
     \addlinespace
-    RetinaNet    & Baseline & 42.6 & 77.2 & 8.0 & \textbf{44.6} & 12.3 & 21.5 & 56.9 & 38.8 \\
-                 & Improved & 40.4 & 75.3 & 7.1 & 24.2 & 16.5 & 19.7 & 56.4 & 36.0 \\
+    RetinaNet    & Baseline & 42.6 & 77.2 & 8.0 & 12.3 & 21.5 & 38.8 & \textbf{15.0} \\
+                 & Improved & 40.4 & 75.3 & 7.1 & 16.5 & 19.7 & 36.0 & 12.5 \\
     \addlinespace
-    YOLO26m      & Baseline & 47.0 & 79.8 & 8.1 & 22.2 & \textbf{25.6} & 22.1 & \textbf{61.0} & 41.1 \\
-                 & Improved & \textbf{48.4} & \textbf{81.1} & 6.3 & 18.6 & 20.9 & \textbf{24.3} & 59.6 & \textbf{42.1} \\
+    YOLO26m      & Baseline & 47.0 & 79.8 & 8.1 & \textbf{25.6} & 22.1 & 41.1 & 12.9 \\
+                 & Improved & \textbf{48.4} & \textbf{81.1} & 6.3 & 20.9 & \textbf{24.3} & \textbf{42.1} & 14.7 \\
     \bottomrule
   \end{tabular}
-  \caption{Zero-overhead small-vehicle modifications on the camera-disjoint SoICT~2024 split
-  (test camera \texttt{cam\_07}, 1\,000 images, 2\,160 COCO-small boxes, up to 15\,000 updates,
-  seed~42), in points. AP$_S$, AP$_{S,50}$ and AR$_S$@100 use COCO small boxes
-  (area $< 32^2$); AP$_{\text{DETRAC-S}}$ uses the UA-DETRAC small threshold
-  ($\sqrt{\text{area}} < 50$). Baseline AP and AP$_S$ repeat Table~\ref{tab:soict-protocols}.
+  \caption{Zero-overhead small-vehicle modifications on the cross-camera SoICT~2024 split
+  (validation \texttt{cam\_06} and test \texttt{cam\_07}, 1\,000 images each, 2\,160 test
+  COCO-small boxes, up to 15\,000 updates, seed~42), in points. AP$_S$ and AR$_S$@100 use COCO
+  small boxes (area $< 32^2$); AP$_{\text{DETRAC-S}}$ uses the UA-DETRAC small threshold
+  ($\sqrt{\text{area}} < 50$). Baseline test AP and AP$_S$ repeat Table~\ref{tab:soict-protocols}.
   Best values per column are in bold.}
   \label{tab:small-vehicle-improvements}
 \end{table}
 
-The accuracy results are mixed and expose a sharp precision--recall trade-off on tiny vehicles.
-On YOLO26m, adding NWD with multi-scale jitter raises overall test AP by $+1.4$ points
-(47.0 to 48.4), AP$_{50}$ by $+1.3$ (79.8 to 81.1), AP$_{75}$ by $+1.6$ (50.2 to 51.8),
-validation AP by $+1.0$ (41.1 to 42.1) and UA-DETRAC small AP by $+2.2$ points (22.1 to 24.3);
-however, strict COCO AP$_S$ drops by $-1.8$ (8.1 to 6.3) and AR$_S$@100 falls by $-4.7$
-(25.6 to 20.9). Conversely, shrinking anchor scales in Faster R-CNN and RetinaNet increases
-COCO small-vehicle recall substantially (AR$_S$@100 rises by $+5.6$ points on Faster R-CNN,
-from 11.5 to 17.1 with $+0.7$ on DETRAC-small AP and $+0.4$ on Val AP, and by $+4.2$ points on
-RetinaNet, from 12.3 to 16.5), but lowers overall AP ($-1.3$ and $-2.2$), COCO AP$_S$ ($-2.1$ and
-$-0.9$) and AP$_{S,50}$ ($-24.5$ and $-20.4$). Smaller anchors recover more distant vehicles at
-the expense of substantially more small false positives on the unseen camera and weaker
-large-object AP (59.9 to 57.4 on Faster R-CNN; 57.5 to 54.3 on RetinaNet). Overall, none of
-the three zero-overhead changes raises strict COCO AP$_S$ ($< 32^2$ pixels) on held-out
+The accuracy results are mixed and expose a clear difference between validation and held-out
+test performance, as well as a sharp precision--recall trade-off on tiny vehicles. On
+validation (\texttt{cam\_06}), COCO AP$_S$ improves on both Faster R-CNN ($+1.6$, from 11.2 to
+12.8, with Val AP $+0.4$) and YOLO26m ($+1.8$, from 12.9 to 14.7, with Val AP $+1.0$), whereas
+RetinaNet drops ($-2.5$, from 15.0 to 12.5). On held-out test (\texttt{cam\_07}), YOLO26m with
+NWD and multi-scale jitter raises overall AP by $+1.4$ points (47.0 to 48.4), AP$_{50}$ by
+$+1.3$ (79.8 to 81.1), AP$_{75}$ by $+1.6$ (50.2 to 51.8) and UA-DETRAC small AP by $+2.2$
+points (22.1 to 24.3), although strict COCO AP$_S$ drops by $-1.8$ (8.1 to 6.3) and AR$_S$@100
+falls by $-4.7$ (25.6 to 20.9). On Faster R-CNN, shrinking anchors with GIoU/NWD and scale
+jitter raises test UA-DETRAC small AP by $+0.7$ (21.7 to 22.4) and boosts COCO small recall
+AR$_S$@100 by $+5.6$ points (11.5 to 17.1) even as overall test AP declines ($-1.3$, from 45.1
+to 43.8) and strict COCO AP$_S$ drops ($-2.1$, from 8.6 to 6.5; AP$_{S,50}$ falls from 43.8 to
+19.2). RetinaNet shows a similar recall gain on \texttt{cam\_07} (AR$_S$@100 $+4.2$, from 12.3
+to 16.5) accompanied by lower overall AP ($-2.2$), COCO AP$_S$ ($-0.9$; AP$_{S,50}$ 44.6 to
+24.2) and UA-DETRAC small AP ($-1.8$). Smaller anchors recover more distant vehicles at the
+expense of substantially more small false positives on the unseen camera and weaker
+large-object AP (59.9 to 57.4 on Faster R-CNN; 57.5 to 54.3 on RetinaNet). Overall, while the
+modifications lift validation COCO AP$_S$, test UA-DETRAC-small AP (on Faster R-CNN and
+YOLO26m) and test small-vehicle recall (on Faster R-CNN and RetinaNet) with zero extra
+inference compute, none raises strict COCO AP$_S$ ($< 32^2$ pixels) on held-out
 \texttt{cam\_07}, indicating that loss and anchor adjustments alone cannot fully overcome
 feature-resolution limits on the smallest targets. Across all small-vehicle evaluations,
 YOLO26m achieves the strongest small-vehicle accuracy on UA-DETRAC (18.4 COCO AP$_S$, 19.6
@@ -1305,6 +1374,7 @@ baseline retains a slight edge on strict COCO AP$_S$ on SoICT~v2 (8.6 against 8.
 baseline and 8.0 for RetinaNet baseline) and YOLO26m baseline retains the highest small-vehicle
 recall (25.6 AR$_S$@100).
 
+\FloatBarrier
 \subsection{Adaptive Traffic Signal Control Demonstration}
 \label{sec:signal-demo}
 
@@ -1384,21 +1454,21 @@ an $86\,\text{s}$ cycle.
 
 \begin{figure}[!htbp]
   \centering
-  \begin{subfigure}[t]{0.93\textwidth}
+  \begin{subfigure}[t]{0.86\textwidth}
     \centering
     \includegraphics[width=\linewidth]{assets/figures/demo_ready_compass.png}
     \caption{Compass preview of the four raw approaches with the central \emph{Process} control once background GPU inference completes.}
   \end{subfigure}
 
-  \vspace{4pt}
-  \begin{subfigure}[t]{0.93\textwidth}
+  \vspace{3pt}
+  \begin{subfigure}[t]{0.86\textwidth}
     \centering
     \includegraphics[width=\linewidth]{assets/figures/demo_detected_compass.png}
     \caption{Synchronised detected playback showing YOLO26m bounding boxes on all four approaches and real-time running averages in the centre.}
   \end{subfigure}
 
-  \vspace{4pt}
-  \begin{subfigure}[t]{0.93\textwidth}
+  \vspace{3pt}
+  \begin{subfigure}[t]{0.86\textwidth}
     \centering
     \includegraphics[width=\linewidth]{assets/figures/demo_intersection_plan.png}
     \caption{Final four-way intersection simulation running the computed 86\,s adaptive signal cycle (NS green 60\,s, EW green 18\,s) with summary tables.}
@@ -1414,6 +1484,7 @@ demonstration therefore verifies end-to-end integration from detector outputs to
 whereas quantitative delay and queue comparisons against fixed-time control require a
 closed-loop traffic simulator.
 
+\FloatBarrier
 \subsection{Discussion}
 \label{sec:discussion}
 

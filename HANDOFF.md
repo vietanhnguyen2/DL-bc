@@ -206,6 +206,27 @@ kiểm chứng nếu test hiện tại đã được dùng để chọn hướng
 
 Quy tắc ghi: xem `AGENTS.md` mục 9 ("Cập nhật handoff sau mỗi việc"). Mới nhất ở trên cùng.
 
+### 2026-12-16 23:48 +0700 — Chèn bảng phân công thành viên (`Team Contributions`) ngay sau Mục lục và sửa học vị giảng viên hướng dẫn thành `Dr. Đinh Viết Sang`
+- **Yêu cầu:** Thêm bảng chia việc chi tiết cho 6 thành viên bằng tiếng Anh ngay sau Mục lục, kiểm tra & sửa học vị thầy hướng dẫn trên trang bìa thành Tiến sĩ (`Dr. Đinh Viết Sang`, xác minh từ trang chính thức `soict.hust.edu.vn`), rồi commit & push lên `DL-bc/main`.
+- **File đã sửa:** `main.tex` (đổi `Associate Professor Đinh Viết Sang` → `Dr.\ Đinh Viết Sang` trên trang bìa; thêm `\section*{Team Contributions}` + `Table~\ref{tab:team-contributions}` căn gọn trọn 1 trang ngay sau `\tableofcontents\newpage`), `main.pdf` (29 trang), `HANDOFF.md`.
+- **Kiểm tra:** Build đủ 4 lượt (`pdflatex → bibtex → pdflatex ×2`) trên MiKTeX 25.12: `RC=0`, 29 trang, 0 lỗi, 0 citation/reference undefined, 0 Overfull `\hbox`, 0 cảnh báo `Float too large`; đã kiểm tra trực quan trang `Team Contributions` vừa khít 1 trang (trang 2).
+- **Quyết định còn mở:** Không.
+- **Việc tiếp theo:** Hoàn tất commit & push lên `DL-bc/main`.
+
+### 2026-12-16 23:38 +0700 — Cập nhật `Contributions`, bổ sung cột `Val AP_S` vào `Table 12` và khóa vị trí float bằng `\FloatBarrier`
+- **Yêu cầu:**
+  1. Cập nhật mục `Contributions` nói rõ hơn việc chỉnh sửa 3 model (`Faster R-CNN`, `RetinaNet`, `YOLO26m` — bỏ ý cũ còn ghi 4 model gồm FCOS) nhằm cải thiện phát hiện vật nhỏ mà không tăng chi phí suy luận.
+  2. Thể hiện rõ các chỉ số `AP_S` (cả `Test` lẫn `Val`) trong `Table~\ref{tab:small-vehicle-improvements}` (`Table 12`) và chỉ rõ chỉ số xe nhỏ nào thực sự tăng so với baseline dù AP tổng có giảm ở một số model.
+  3. Sửa lỗi `Figure 12` (`accuracy_latency.pdf`, thuộc Mục 5.4) bị trôi xuống giữa Mục 5.5 và siết gọn bố cục các hình/trang thưa.
+- **File đã sửa:** `main.tex`, `main.pdf` (28 trang), `HANDOFF.md`.
+- **Nội dung đã cập nhật:**
+  - Mục 1.2 (`Contributions`, gạch thứ 2): sửa từ *"four detector-specific small-vehicle variants (including FCOS)"* thành **3 cải tiến zero-overhead** cho `Faster R-CNN`, `RetinaNet`, `YOLO26m` nhằm cải thiện xe nhỏ, nêu trung thực kết quả (tăng `Val AP_S`, `AP_{DETRAC-S}` hoặc `AR_S@100` mà không tăng chi phí suy luận, kèm đánh đổi precision–recall trên `Test COCO AP_S`).
+  - `Table~\ref{tab:small-vehicle-improvements}` (`Table 12`) & đoạn phân tích Mục 5.5: tách rõ 2 nhóm cột `Test (cam_07)` (`AP`, `AP_50`, `AP_S`, `AR_S@100`, `AP_{DETRAC-S}`) và `Val (cam_06)` (`AP`, **`AP_S`** lấy từ `eval_val_best.json`: Faster R-CNN `11.2 → 12.8` `+1.6`, YOLO26m `12.9 → 14.7` `+1.8`, RetinaNet `15.0 → 12.5`), chỉ rõ Faster R-CNN tăng cả `Val AP_S` (`+1.6`), `Test AP_{DETRAC-S}` (`21.7 → 22.4`) và `AR_S@100` (`+5.6`) ngay cả khi AP tổng trên test giảm (`45.1 → 43.8`).
+  - Bố cục float: thêm `\usepackage{placeins}` và đặt `\FloatBarrier` trước Mục 5.3, 5.5, 5.6, 5.7; thu gọn nhẹ `Figure 11` & `Figure 12` (`0.92\textwidth`) để cả hai xếp gọn ngay cuối Mục 5.4 trước khi Mục 5.5 bắt đầu, và thu `Figure 13` subfigure xuống `0.86\textwidth` (hết hoàn toàn cảnh báo `Float too large`).
+- **Kiểm tra:** Build đủ 4 lượt (`pdflatex → bibtex → pdflatex ×2`) trên MiKTeX 25.12: `RC=0`, 28 trang, 0 lỗi, 0 citation/reference undefined, 0 Overfull `\hbox`, 0 cảnh báo `Float too large`; đã kiểm tra trực quan các trang PDF 19–22 (trang đánh số 18–21).
+- **Quyết định còn mở:** Commit & push lên `DL-bc/main`.
+- **Việc tiếp theo:** Người dùng xem lại `main.pdf` và xác nhận commit/push.
+
 ### 2026-12-16 23:38 +0700 — Bỏ vế "shown as an illustration… not as an evaluation of it" ở gạch 3
 - Yêu cầu: không nói câu đó trong Contributions. Gạch 3 giờ chỉ còn: "A four-approach interactive web demonstration that couples frame-level vehicle detection with a two-phase
   adaptive traffic signal planner." Phạm vi (demo, chưa đánh giá điều khiển) vẫn được nói ở mục demo và Kết luận của thân bài. Build đủ chuỗi, không lỗi. Chưa commit.
