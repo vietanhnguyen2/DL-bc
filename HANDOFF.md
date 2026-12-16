@@ -206,6 +206,14 @@ kiểm chứng nếu test hiện tại đã được dùng để chọn hướng
 
 Quy tắc ghi: xem `AGENTS.md` mục 9 ("Cập nhật handoff sau mỗi việc"). Mới nhất ở trên cùng.
 
+### 2026-12-16 22:48 +0700 — Kéo dài 1.1 và Contributions để mục 1.2 bắt đầu ở đầu trang 3
+- Yêu cầu: viết dài 1.1 và Contributions một chút để 1.2 sang trang sau. Thêm vào 1.1 hai đoạn có nội dung: (1) mốc tốc độ cụ thể, video UA-DETRAC
+  25 FPS (cite Wen2020), detector xử lý ít hơn không theo kịp luồng; (2) dữ liệu quan trọng như mô hình: UA-DETRAC camera cố định, 4 lớp; SoICT thêm
+  giao thông hỗn hợp nhiều xe máy mà UA-DETRAC không có; cách chia train/test đổi kết luận. Contributions thêm cite cho năm tên detector, nhắc ví dụ
+  xe nhỏ bị bỏ sót và việc dùng split tách camera để đo mức split gốc phóng đại accuracy. Bỏ câu cuối 1.1 về demo (demo không còn là đóng góp).
+- Kết quả: 1.1 kết thúc cuối trang 2, mục 1.2 Contributions mở đầu trang 3. Vị trí này phụ thuộc độ dài văn bản nên có thể xê dịch khi sửa Mục 1.
+- Kiểm tra: build đủ chuỗi, 26 trang, không lỗi, không undefined; xem PNG trang 2–3. Chưa commit.
+
 ### 2026-12-16 22:45 +0700 — Hoàn lại Contributions bản ba mục cũ
 - Yêu cầu: không dùng nhãn in đậm trong Contributions, trả về bản cũ. Đã khôi phục đúng bản ba gạch (so sánh có kiểm soát năm detector; phân
   tích lỗi theo kích thước/che khuất, so che khuất bằng recall; audit split SoICT), không nhãn đậm, không tham chiếu Section.

@@ -172,7 +172,15 @@ queries \cite{Carion2020DETR}), in how they handle object scale
 \cite{Lin2017FPN,Zhu2021DeformableDETR} and in how much computation they need
 \cite{Redmon2016YOLO,Jocher2026YOLO26}. A detector for signal control has to find small and
 occluded vehicles in dense traffic and still run fast enough, and it is not clear that a single
-architecture does both well.
+architecture does both well. Speed also has a concrete target: UA-DETRAC video is recorded at 25
+frames per second \cite{Wen2020UADETRAC}, so a detector that processes fewer frames per second
+cannot follow the stream frame by frame.
+
+The data matter as much as the models. UA-DETRAC contains fixed roadside cameras at many
+locations and labels cars, buses, vans and other vehicles \cite{Wen2020UADETRAC}. The SoICT~2024
+dataset \cite{SoICT2024Roboflow} adds mixed traffic with many motorbikes, a class that UA-DETRAC
+does not have. How the frames of a dataset are split between training and testing can also change
+what a benchmark says about a detector, a point we return to in the experiments.
 
 We therefore compare five detectors on traffic video under one protocol. They cover the main
 detection paradigms: Faster R-CNN~\cite{Ren2015FasterRCNN} as a two-stage, anchor-based
@@ -184,20 +192,21 @@ five are trained and evaluated on UA-DETRAC~\cite{Wen2020UADETRAC} and on the So
 Traffic Vehicle Detection dataset~\cite{SoICT2024Roboflow}. We ask which of them work well on
 traffic video, how accuracy trades off against latency and resource cost, in particular for
 small and occluded vehicles, and whether targeted changes can improve small-vehicle detection
-without making the model much heavier at inference. A demonstration also uses frame-level
-detections to plan the signal cycle of a four-approach intersection.
+without making the model much heavier at inference.
 
 \subsection{Contributions}
 
 \begin{itemize}[nosep, topsep=4pt]
-  \item A controlled comparison of five detectors implemented in PyTorch on one data pipeline,
-    training loop and evaluator, reporting accuracy, latency and memory on UA-DETRAC and
-    SoICT~2024.
+  \item A controlled comparison of five detectors, Faster R-CNN~\cite{Ren2015FasterRCNN},
+    FCOS~\cite{Tian2019FCOS}, RetinaNet~\cite{Lin2017Focal}, DETR~\cite{Carion2020DETR} and
+    YOLO26m~\cite{Jocher2026YOLO26}, implemented in PyTorch on one data pipeline, training loop
+    and evaluator, reporting accuracy, latency and memory on UA-DETRAC and SoICT~2024.
   \item An analysis of detection errors by vehicle size and occlusion level on UA-DETRAC, with
-    recall used for occlusion because the occlusion groups share false positives.
+    recall used for occlusion because the occlusion groups share false positives, together with
+    matched examples of small vehicles that the detectors miss.
   \item An audit of the SoICT~2024 split, which finds every test frame within five frames of a
     training frame from the same camera, and a camera-disjoint split for evaluating held-out
-    cameras.
+    cameras, which we use to measure how much the original split overstates accuracy.
 \end{itemize}
 \par\endgroup
 
