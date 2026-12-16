@@ -46,7 +46,7 @@
 Signal Control}
 \author{Nguyen Viet Anh - 20235894, Nguyen Tuan Duc - 20235916\\Pham
   Duc Cuong - 20235904, Cao Chi Cuong - 20235902\\Trinh Hong Anh -
-20235896\\Nguyen Duc Anh - 20235898}
+  20235896, Nguyen Duc Anh - 20235889}
 \date{March 3, 2025}
 
 % Đánh dấu chỗ cần trích dẫn nhưng chưa có nguồn đã xác minh (hiện chữ đỏ).
@@ -65,58 +65,48 @@ Signal Control}
     % (giống Times New Roman)
     \Centering % Căn giữa toàn bộ nội dung trên trang bìa
 
-    \vspace*{1cm} % Khoảng cách từ mép trên
+    \vspace*{0.6cm}
 
-    {\normalsize HANOI UNIVERSITY OF SCIENCE AND TECHNOLOGY\par}
+    {\LARGE\bfseries Hanoi University of Science and Technology\par}
+    \vspace{0.3cm}
+    {\large School of Information and Communications Technology\par}
+    \vspace{0.45cm}
+    \rule{0.92\textwidth}{0.9pt}\par
 
-    \vspace{4cm} % Khoảng cách lớn sau tên trường
+    \vspace{2.4cm}
 
-    {\Huge\bfseries CAPSTONE PROJECT REPORT
-    \par}
+    \includegraphics[width=0.58\textwidth]{assets/figures/logo_soict_hust.png}\par
 
-    \vspace{2cm} % Khoảng cách sau "GRADUATION THESIS"
+    \vspace{2.2cm}
 
-    {\Large\bfseries Real-Time Vehicle Detection and Counting for
+    {\LARGE\bfseries Capstone Project Report\par}
+    \vspace{0.55cm}
+    {\Large\itshape Real-Time Vehicle Detection and Counting for\\[0.2em]
     Adaptive Traffic Signal Control\par}
-    % Dùng \\ để ngắt dòng nếu tên đề tài dài
 
-    \vspace{2.5cm} % Khoảng cách sau tên đề tài
+    \vspace{2.0cm}
 
     % --- DANH SÁCH THÀNH VIÊN ---
-    \begin{center} % Sử dụng môi trường center để căn giữa khối danh sách
-      {\large \textbf{NGUYỄN VIỆT ANH} - anh.nv235894@sis.hust.edu.vn\par}
-      \smallskip
-      {\large \textbf{NGUYỄN TUẤN ĐỨC} - duc.nt235916@sis.hust.edu.vn\par}
-      \smallskip
-      {\large \textbf{PHẠM ĐỨC CƯỜNG} - cuong.pd235904@sis.hust.edu.vn\par}
-      \smallskip
-      {\large \textbf{CAO CHÍ CƯỜNG} - cuong.cc235902@sis.hust.edu.vn\par}
-      \smallskip
-      {\large \textbf{TRỊNH HỒNG ANH} - anh.ht235896@sis.hust.edu.vn\par}
-    \end{center}
+    {\large
+      \renewcommand{\arraystretch}{1.35}
+      \begin{tabular}{@{}r@{\;\;--\;\;}l@{}}
+        \textbf{NGUYỄN VIỆT ANH} & anh.nv235894@sis.hust.edu.vn \\
+        \textbf{NGUYỄN TUẤN ĐỨC} & duc.nt235916@sis.hust.edu.vn \\
+        \textbf{PHẠM ĐỨC CƯỜNG}  & cuong.pd235904@sis.hust.edu.vn \\
+        \textbf{CAO CHÍ CƯỜNG}   & cuong.cc235902@sis.hust.edu.vn \\
+        \textbf{TRỊNH HỒNG ANH}  & anh.ht235896@sis.hust.edu.vn \\
+        \textbf{NGUYỄN ĐỨC ANH}  & anh.nd235889@sis.hust.edu.vn \\
+      \end{tabular}\par
+    }
     % --- KẾT THÚC DANH SÁCH THÀNH VIÊN ---
 
-    \vfill % Đẩy nội dung tiếp theo xuống gần cuối trang
+    \vspace{1.6cm}
 
-    % Phần thông tin giám sát, khoa, trường
-    \begin{minipage}{0.9\textwidth} % Giới hạn chiều rộng của khối này
-      \RaggedRight % Căn trái cho các dòng trong minipage này
+    {\large \textbf{Supervisor:} Associate Professor Đinh Viết Sang\par}
+    \vspace{0.35cm}
+    {\large \textbf{School:} School of Information and Communications Technology\par}
 
-      % Dòng Supervisor
-      \noindent % Bỏ thụt đầu dòng
-      {\large \textbf{Supervisor:} \hspace{1em} Associate Professor
-      Đinh Viết Sang}
-      % Sử dụng lệnh LaTeX cho các ký tự tiếng Việt nếu gặp lỗi
-      % Ví dụ: Hu\`{y}nh Th\d{i} Thanh B\`{i}nh
-      \\[1em] % Ngắt dòng và thêm một chút khoảng cách (1em)
-
-      % Dòng School
-      \noindent % Bỏ thụt đầu dòng
-      {\large \textbf{School:} \hspace{1em} School of Information and
-      Communications Technology}
-    \end{minipage}
-
-    \vspace*{2cm} % Khoảng cách từ mép dưới
+    \vfill
   }
 \end{titlepage}
 \selectlanguage{english}
@@ -769,13 +759,17 @@ more than 50\% are kept. Validation and test images are left unchanged, and the 
 applies the ignored-region rule (Section~\ref{sec:eval-protocol}).
 
 \paragraph{SoICT~2024.}
-An audit of the original split (v1) found all seven cameras in every split: 65.0--73.8\% of
-test frames are one frame away from a training frame of the same camera, and every test frame
-is within five frames. v1 therefore measures performance on seen camera views and may be
-inflated by near-duplicates. The camera-disjoint split (v2) keeps \texttt{cam\_01} and
-\texttt{cam\_02}, which share a viewpoint, together in training and holds out one camera each
-for validation and test. The main SoICT benchmark uses v1, and v2 is used for the leakage
-diagnostic (Section~\ref{sec:soict-leakage}).
+To examine both same-camera accuracy and cross-camera generalisation, we evaluate two
+train/test split protocols on SoICT~2024 (Table~\ref{tab:splits}). In the original
+same-camera frame split (v1), all seven cameras appear across train, validation and test,
+with different frames from each camera assigned to each subset (65.0--73.8\% of test frames
+are one frame away from a training frame of the same camera, and every test frame is within
+five frames). v1 therefore measures performance when deploying on camera views already seen
+during training. In the cross-camera split (v2), \texttt{cam\_01} and \texttt{cam\_02} (which
+share a viewpoint) are kept together in training alongside three other cameras, while
+\texttt{cam\_06} and \texttt{cam\_07} are held out exclusively for validation and testing.
+The main five-detector SoICT benchmark uses v1, and v2 compares cross-camera generalisation
+against v1 (Section~\ref{sec:soict-protocols}).
 
 \paragraph{Input and augmentation.}
 Images are loaded at native resolution as RGB in $[0,1]$. The ResNet-based detectors apply
@@ -921,31 +915,33 @@ occluded ones 3.9\%.
     \toprule
     Attribute & Group & GT boxes & Faster R-CNN & FCOS & RetinaNet & DETR & YOLO26m \\
     \midrule
-    \multicolumn{8}{@{}l}{\textit{AP$_{50\text{--}95}$}} \\
-    COCO size & Small & 2\,972 & 16.5 & 12.3 & 15.4 & 0.6 & 18.4 \\
-              & Medium & 43\,296 & 35.9 & 38.0 & 34.3 & 7.1 & 34.2 \\
-              & Large & 17\,287 & 55.3 & 54.3 & 54.9 & 20.6 & 46.2 \\
-    \addlinespace
-    UA-DETRAC size & Small & 18\,853 & 19.0 & 18.4 & 17.7 & 2.1 & 19.6 \\
-                   & Medium & 38\,483 & 46.5 & 49.7 & 45.9 & 12.1 & 42.8 \\
-                   & Large & 6\,219 & 55.7 & 54.0 & 55.0 & 24.2 & 45.8 \\
-    \addlinespace
-    Occlusion & None & 53\,923 & 45.5 & 46.4 & 44.8 & 12.5 & 40.7 \\
-              & Partial & 7\,160 & 27.9 & 23.9 & 24.2 & 2.3 & 23.9 \\
-              & Heavy & 2\,472 & 2.1 & 1.6 & 1.9 & 0.3 & 1.9 \\
-    \addlinespace
-    Occluder & Vehicle & 7\,960 & 23.4 & 19.9 & 20.0 & 1.6 & 21.2 \\
-             & Background & 1\,545 & 15.0 & 9.6 & 11.6 & 1.2 & 9.3 \\
+    \multicolumn{8}{@{}c@{}}{\textbf{Subgroup AP$_{50\text{--}95}$ (points)}} \\
     \midrule
-    \multicolumn{8}{@{}l}{\textit{Recall AR@100}} \\
-    Occlusion & None & 53\,923 & 57.7 & 63.1 & 61.1 & 20.9 & 56.9 \\
-              & Partial & 7\,160 & 49.0 & 52.8 & 52.0 & 12.9 & 50.9 \\
-              & Heavy & 2\,472 & 19.2 & 25.9 & 20.8 & 4.2 & 15.4 \\
+    COCO size & Small & 2\,972 & 16.5 & 12.3 & 15.4 & 0.6 & \textbf{18.4} \\
+              & Medium & 43\,296 & 35.9 & \textbf{38.0} & 34.3 & 7.1 & 34.2 \\
+              & Large & 17\,287 & \textbf{55.3} & 54.3 & 54.9 & 20.6 & 46.2 \\
+    \addlinespace
+    UA-DETRAC size & Small & 18\,853 & 19.0 & 18.4 & 17.7 & 2.1 & \textbf{19.6} \\
+                   & Medium & 38\,483 & 46.5 & \textbf{49.7} & 45.9 & 12.1 & 42.8 \\
+                   & Large & 6\,219 & \textbf{55.7} & 54.0 & 55.0 & 24.2 & 45.8 \\
+    \addlinespace
+    Occlusion & None & 53\,923 & 45.5 & \textbf{46.4} & 44.8 & 12.5 & 40.7 \\
+              & Partial & 7\,160 & \textbf{27.9} & 23.9 & 24.2 & 2.3 & 23.9 \\
+              & Heavy & 2\,472 & \textbf{2.1} & 1.6 & 1.9 & 0.3 & 1.9 \\
+    \addlinespace
+    Occluder & Vehicle & 7\,960 & \textbf{23.4} & 19.9 & 20.0 & 1.6 & 21.2 \\
+             & Background & 1\,545 & \textbf{15.0} & 9.6 & 11.6 & 1.2 & 9.3 \\
+    \midrule
+    \multicolumn{8}{@{}c@{}}{\textbf{Subgroup Recall AR@100 (points)}} \\
+    \midrule
+    Occlusion & None & 53\,923 & 57.7 & \textbf{63.1} & 61.1 & 20.9 & 56.9 \\
+              & Partial & 7\,160 & 49.0 & \textbf{52.8} & 52.0 & 12.9 & 50.9 \\
+              & Heavy & 2\,472 & 19.2 & \textbf{25.9} & 20.8 & 4.2 & 15.4 \\
     \bottomrule
   \end{tabular}
   \caption{Subgroup accuracy on UA-DETRAC (every tenth test frame, 63\,555 boxes), in points.
   Occlusion AP values share the false positives of the whole image and are compared only
-  within a row; recall is comparable across occlusion levels.}
+  within a row; recall is comparable across occlusion levels. Best values per row are in bold.}
   \label{tab:ua-detrac-subgroups}
 \end{table}
 
@@ -981,6 +977,26 @@ vehicles, mostly those that overlap a neighbour, and Faster R-CNN adds overlappi
 positives in the cloudy and rainy crops. Four frames illustrate the failure modes but are too
 few to rank the detectors.
 
+\paragraph{Per-model diagnosis.}
+The subgroup breakdown points to distinct architectural bottlenecks behind these errors.
+YOLO26m~\cite{Jocher2026YOLO26} ranks highest on small vehicles on UA-DETRAC (18.4 COCO
+AP$_S$, 19.6 UA-DETRAC small) despite using stride~8, helped by STAL widening tiny targets
+during candidate selection and by COCO backbone initialisation, though it trails the FPN models
+on large vehicles (46.2) and heavy-occlusion recall (15.4). Faster R-CNN~\cite{Ren2015FasterRCNN}
+leverages its stride-4 P2 map to place second on small vehicles (16.5) and first on large
+vehicles (55.3) and occluded AP (27.9 partial, 2.1 heavy), yet misses tiny vehicles when
+default RPN anchors (32--512 pixels) under-match them or produce overlapping duplicates
+(Figure~\ref{fig:small-vehicle-cases}). RetinaNet~\cite{Lin2017Focal} beats FCOS on small
+vehicles (15.4 against 12.3) on the same P3--P7 pyramid because dense anchor matching with a
+best-anchor rule guarantees positive supervision for every box, although its finest 32-pixel
+base anchor on stride~8 remains coarse for sub-$32^2$-pixel vehicles. FCOS~\cite{Tian2019FCOS}
+leads overall (45.7) and in occlusion recall (63.1, 52.8 and 25.9), but scores lowest among the
+four CNN detectors on small vehicles (12.3) because it lacks a stride-4 P2 level and relies on a
+stride-8 P3 grid with a $1.5\,s_3$ central sampling window, leaving tiny boxes with few or no
+positive grid locations. Finally, DETR~\cite{Carion2020DETR} detects almost no small vehicles
+(0.6) because its single stride-32 $C_5$ feature map has too coarse a grid and too wide a
+receptive field to resolve distant vehicles, compounded by its unarchived UA-DETRAC schedule.
+
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=\textwidth]{assets/figures/small_vehicle_examples.jpg}
@@ -997,12 +1013,13 @@ few to rank the detectors.
 \subsection{Vietnamese Mixed-Traffic Benchmark on SoICT 2024}
 \label{sec:soict-benchmark}
 
-\subsubsection{Original Split (Seen Cameras)}
+\subsubsection{Same-Camera Frame Split (SoICT v1)}
 
-Table~\ref{tab:soict-v1} reports the original split, whose test cameras also appear in
-training. YOLO26m (61.5), FCOS (60.0), RetinaNet (58.9) and Faster R-CNN (58.5) lie within
-3 points, and DETR reaches 45.0. Motorbikes, two thirds of all boxes, have
-the lowest per-class AP for every detector, and AP$_S$ stays at 9.5--24.4.
+Table~\ref{tab:soict-v1} reports the first evaluation protocol (SoICT~v1), where training and
+test use different frames drawn from the same seven cameras. YOLO26m (61.5), FCOS (60.0),
+RetinaNet (58.9) and Faster R-CNN (58.5) lie within 3 points, and DETR reaches 45.0.
+Motorbikes, two thirds of all boxes, have the lowest per-class AP for every detector, and
+AP$_S$ stays at 9.5--24.4.
 
 \begin{table}[!htbp]
   \centering
@@ -1013,32 +1030,45 @@ the lowest per-class AP for every detector, and AP$_S$ stays at 9.5--24.4.
       & Truck & AP$_S$ \\
     \midrule
     Faster R-CNN & 58.5 & 90.4 & 69.0 & 59.7 & 53.0 & 61.9 & 59.6 & 21.9 \\
-    FCOS & 60.0 & 91.8 & 69.6 & 61.1 & 55.3 & 63.2 & 60.3 & 23.6 \\
+    FCOS & 60.0 & \textbf{91.8} & 69.6 & 61.1 & 55.3 & 63.2 & 60.3 & 23.6 \\
     RetinaNet & 58.9 & 91.3 & 68.9 & 60.1 & 53.0 & 63.0 & 59.6 & 19.5 \\
     DETR & 45.0 & 81.5 & 45.0 & 48.4 & 37.7 & 45.4 & 48.3 & 9.5 \\
-    YOLO26m & 61.5 & 89.8 & 72.8 & 62.4 & 56.5 & 63.6 & 63.4 & 24.4 \\
+    YOLO26m & \textbf{61.5} & 89.8 & \textbf{72.8} & \textbf{62.4} & \textbf{56.5} & \textbf{63.6} & \textbf{63.4} & \textbf{24.4} \\
     \bottomrule
   \end{tabular}
-  \caption{Accuracy on the original SoICT~2024 test split (681 images), in points. AP$_S$ is
-  the COCO small-object AP. Per-class columns give AP$_{50\text{--}95}$.}
+  \caption{Accuracy on the SoICT~2024 same-camera frame split v1 (681 images), in points.
+  AP$_S$ is the COCO small-object AP. Per-class columns give AP$_{50\text{--}95}$. Best values
+  per column are in bold.}
   \label{tab:soict-v1}
 \end{table}
 
-\subsubsection{Leakage Diagnostic (Original vs.\ Camera-Disjoint Split)}
-\label{sec:soict-leakage}
+\subsubsection{Same-Camera vs.\ Cross-Camera Evaluation (SoICT v1 vs.\ v2)}
+\label{sec:soict-protocols}
 
-Four detectors were retrained with the same recipe on the camera-disjoint split, which tests
-on the unseen camera \texttt{cam\_07} (Table~\ref{tab:soict-leakage}). Accuracy drops by
-12.9--16.3 AP$_{50\text{--}95}$ points and AP$_S$ falls to 6.0--8.6. The ranking also changes:
-FCOS and YOLO26m tie at 47.0, ahead of Faster R-CNN (45.1) and RetinaNet (42.6). Validation does
-not anticipate the gap: on the original split the best validation AP exceeds test AP
-by 1.2--1.4 points, whereas on the disjoint split test AP exceeds validation AP on
-\texttt{cam\_06} by 3.9--6.1 points, so individual held-out cameras differ in difficulty.
+To test how strongly the train/test splitting strategy affects performance, four detectors were
+retrained with the same recipe under a second, cross-camera protocol (SoICT~v2), where training
+cameras (\texttt{cam\_01}, \texttt{02}, \texttt{04}, \texttt{09}, \texttt{10}) and the test
+camera (\texttt{cam\_07}) are completely disjoint (Table~\ref{tab:soict-protocols}). Moving
+from the same-camera frame split to the cross-camera split lowers overall accuracy by
+12.9--16.3 AP$_{50\text{--}95}$ points and drops AP$_S$ to 6.0--8.6. The ranking also shifts:
+FCOS and YOLO26m tie at 47.0, ahead of Faster R-CNN (45.1) and RetinaNet (42.6), while
+Faster R-CNN leads slightly on AP$_S$ (8.6). Validation behaviour differs between the two
+protocols as well: under v1, best validation AP exceeds test AP by 1.2--1.4 points, whereas
+under v2, test AP on \texttt{cam\_07} exceeds validation AP on \texttt{cam\_06} by
+3.9--6.1 points, reflecting differences in viewpoint difficulty across held-out cameras. DETR was
+not retrained under v2.
 
-The drop combines three effects that this design cannot separate: near-duplicate frames in
-the original split, the change of test camera and scene, and a shorter training budget on the
-disjoint split (at most 15\,000 updates with early stopping, instead of 24\,000). DETR was not
-retrained on this split.
+The two protocols evaluate fundamentally different deployment settings, which explains why
+accuracy drops sharply from v1 to v2. In the same-camera protocol (v1), training and testing
+share the same camera viewpoints, backgrounds, lighting conditions and perspective scales, and
+every test frame lies within five frames of a training frame from the same stream; detectors
+therefore benefit from site-specific visual cues and near-identical background layouts. In the
+cross-camera protocol (v2), models must generalise to an unseen intersection and camera angle
+(\texttt{cam\_07}) with unfamiliar road geometry, illumination and vehicle-scale distributions.
+In addition, v2 runs used a shorter training budget (at most 15\,000 updates with early
+stopping, versus 24\,000 on v1). Together, scene shift across cameras, the absence of temporally
+adjacent same-camera training frames, and the shorter training budget account for the observed
+12.9--16.3 point gap.
 
 \begin{table}[!htbp]
   \centering
@@ -1047,18 +1077,20 @@ retrained on this split.
     \toprule
     & \multicolumn{3}{c}{AP$_{50\text{--}95}$} & \multicolumn{3}{c}{AP$_S$} \\
     \cmidrule(lr){2-4}\cmidrule(l){5-7}
-    Detector & Original & Disjoint & $\Delta$ & Original & Disjoint & $\Delta$ \\
+    Detector & Same-cam & Cross-cam & $\Delta$ & Same-cam & Cross-cam & $\Delta$ \\
     \midrule
-    Faster R-CNN & 58.5 & 45.1 & 13.4 & 21.9 & 8.6 & 13.3 \\
-    FCOS & 60.0 & 47.0 & 12.9 & 23.6 & 6.0 & 17.7 \\
-    RetinaNet & 58.9 & 42.6 & 16.3 & 19.5 & 8.0 & 11.5 \\
-    YOLO26m & 61.5 & 47.0 & 14.5 & 24.4 & 8.1 & 16.3 \\
+    Faster R-CNN & 58.5 & 45.1 & 13.4 & 21.9 & \textbf{8.6} & 13.3 \\
+    FCOS & 60.0 & \textbf{47.0} & \textbf{12.9} & 23.6 & 6.0 & 17.7 \\
+    RetinaNet & 58.9 & 42.6 & 16.3 & 19.5 & 8.0 & \textbf{11.5} \\
+    YOLO26m & \textbf{61.5} & \textbf{47.0} & 14.5 & \textbf{24.4} & 8.1 & 16.3 \\
     \bottomrule
   \end{tabular}
-  \caption{SoICT~2024 test accuracy on the original split (681 images, seen cameras) and the
-  camera-disjoint split (1\,000 images from \texttt{cam\_07}), in points.
-  $\Delta = \text{Original} - \text{Disjoint}$, computed before rounding.}
-  \label{tab:soict-leakage}
+  \caption{SoICT~2024 test accuracy under two train/test protocols: same-camera frame split v1
+  (681 images, train and test share cameras across different frames) versus cross-camera split
+  v2 (1\,000 images from held-out \texttt{cam\_07}), in points.
+  $\Delta = \text{Same-cam} - \text{Cross-cam}$, computed before rounding. Best values per
+  column (highest AP, smallest drop $\Delta$) are in bold.}
+  \label{tab:soict-protocols}
 \end{table}
 
 \subsection{Speed, Resource Cost, and the Accuracy--Latency Trade-off}
@@ -1077,9 +1109,12 @@ different GPU and is not comparable.
 Computation is independent of the GPU and the NMS implementation. YOLO26m needs 2.4--2.6 times
 fewer GFLOPs than the FPN-based detectors (86.9 against 206--224 on UA-DETRAC), with 4.7
 AP$_{50\text{--}95}$ points less than Faster R-CNN on UA-DETRAC and 2.9 points more on SoICT.
-Because YOLO26m starts from COCO weights and the others from ImageNet, this compares whole
-recipes. Peak GPU memory stays between 233 and 504\,MB for all detectors, far below the 15\,GB
-of the T4, so memory is not a deployment constraint here.
+DETR requires 98.2\,GFLOPs on UA-DETRAC and 177.9\,GFLOPs on SoICT---close to YOLO26m because
+its transformer operates on a single stride-32 map rather than a dense multi-scale FPN---but
+trails substantially in accuracy on both datasets. Because YOLO26m starts from COCO weights
+and the others from ImageNet, this compares whole recipes. Peak GPU memory stays between 233
+and 504\,MB for all detectors, far below the 15\,GB of the T4, so memory is not a deployment
+constraint here.
 
 \begin{table}[!htbp]
   \centering
@@ -1095,22 +1130,23 @@ of the T4, so memory is not a deployment constraint here.
     Faster R-CNN & 96.44 & 2.34 & 96.12 & 100.89 & 103.35 & 10.4 & 41.37 & 223.7 & 363.5 \\
     FCOS$^\ddagger$ & 124.55 & 6.95 & 124.21 & 136.08 & 142.12 & 8.0 & 36.25 & 206.0 & 265.5 \\
     RetinaNet$^\ddagger$ & 106.31 & 5.43 & 107.16 & 113.68 & 118.78 & 9.4 & 36.39 & 209.1 & 266.0 \\
-    DETR$^\dagger$ & 22.04 & 1.64 & 22.18 & 23.28 & 23.49 & 45.4 & 41.56 & -- & 299.1 \\
-    YOLO26m & 41.29 & 1.37 & 41.22 & 43.61 & 44.91 & 24.2 & 21.78 & 86.9 & 233.4 \\
+    DETR$^\dagger$ & 22.04 & 1.64 & 22.18 & 23.28 & 23.49 & 45.4 & 41.56 & 98.2 & 299.1 \\
+    YOLO26m & \textbf{41.29} & \textbf{1.37} & \textbf{41.22} & \textbf{43.61} & \textbf{44.91} & \textbf{24.2} & \textbf{21.78} & \textbf{86.9} & \textbf{233.4} \\
     \addlinespace
     \multicolumn{10}{@{}l}{\textbf{SoICT v1}} \\
     Faster R-CNN & 160.93 & 4.06 & 160.76 & 167.77 & 170.86 & 6.2 & 41.37 & 381.2 & 504.5 \\
     FCOS$^\ddagger$ & 199.20 & 7.76 & 198.65 & 211.38 & 225.98 & 5.0 & 36.25 & 371.3 & 366.1 \\
     RetinaNet$^\ddagger$ & 188.79 & 20.77 & 185.84 & 206.06 & 241.58 & 5.3 & 36.39 & 377.0 & 366.6 \\
-    DETR$^\dagger$ & 26.11 & 2.50 & 26.14 & 27.64 & 27.77 & 38.3 & 41.56 & -- & 401.4 \\
-    YOLO26m & 73.02 & 3.38 & 72.50 & 79.12 & 81.22 & 13.7 & 21.78 & 157.4 & 345.5 \\
+    DETR$^\dagger$ & 26.11 & 2.50 & 26.14 & 27.64 & 27.77 & 38.3 & 41.56 & 177.9 & 401.4 \\
+    YOLO26m & \textbf{73.02} & \textbf{3.38} & \textbf{72.50} & \textbf{79.12} & \textbf{81.22} & \textbf{13.7} & \textbf{21.78} & \textbf{157.4} & \textbf{345.5} \\
     \bottomrule
   \end{tabular}
   \caption{Detector latency and resource use at batch size 1 in FP32 on a Tesla T4 with cuDNN
   benchmarking (5\,625 UA-DETRAC and 681 SoICT images). FPS is the inverse of mean latency;
-  parameters in millions, peak allocated VRAM in MB. $^\dagger$Timed on an NVIDIA RTX PRO 6000
-  Blackwell, not comparable with the T4 rows; GFLOPs not measured. $^\ddagger$NMS ran on the
-  CPU and is included; Faster R-CNN used GPU NMS and YOLO26m needs none.}
+  parameters in millions, peak allocated VRAM in MB. Best T4 values per column (lowest
+  latency, parameters, GFLOPs and VRAM; highest FPS) are in bold. $^\dagger$Timed on an NVIDIA
+  RTX PRO 6000 Blackwell, not comparable with the T4 rows. $^\ddagger$NMS ran on the CPU and
+  is included; Faster R-CNN used GPU NMS and YOLO26m needs none.}
   \label{tab:detector-efficiency}
 \end{table}
 
@@ -1118,8 +1154,7 @@ of the T4, so memory is not a deployment constraint here.
   \centering
   \includegraphics[width=\textwidth]{assets/figures/accuracy_compute.pdf}
   \caption{AP$_{50\text{--}95}$ against GFLOPs per image (NMS excluded) on UA-DETRAC (left)
-  and SoICT v1 (right). DETR is absent because its GFLOPs were not measured. Axes do not
-  start at zero.}
+  and SoICT v1 (right) across all five detectors. Axes do not start at zero.}
   \label{fig:accuracy-compute}
 \end{figure}
 
@@ -1133,93 +1168,139 @@ of the T4, so memory is not a deployment constraint here.
   \label{fig:accuracy-latency}
 \end{figure}
 
-\subsection{Small-Vehicle Improvement Design and Protocol}
+\subsection{Small-Vehicle Improvement Experiments}
 \label{sec:small-vehicle-experiments}
 
-The error analysis (Section~\ref{sec:error-analysis}) and camera-disjoint evaluation
-(Section~\ref{sec:soict-leakage}) identify small vehicles (COCO area $< 32^2$ pixels, including
+The error analysis (Section~\ref{sec:error-analysis}) and cross-camera evaluation
+(Section~\ref{sec:soict-protocols}) identify small vehicles (COCO area $< 32^2$ pixels, including
 distant cars and motorbikes) as the weakest group for every detector: AP$_S$ stays at
 12.3--18.4 across the four CNN-based detectors on UA-DETRAC (and 0.6 for DETR), and falls to
-6.0--8.6 on the unseen camera of SoICT~v2. Two mechanisms drive these misses: (i)~coarse finest
-feature strides (stride~8 on P3 in FCOS and RetinaNet) assign few positive locations or anchors
-to boxes smaller than 32 pixels, and (ii)~IoU-based box regression suffers steep gradient
-discontinuities under 1--2 pixel shifts on tiny boxes.
+6.0--8.6 on the unseen camera of SoICT~v2. Guided by the per-model diagnosis above, we focus on
+interventions that keep inference cost unchanged rather than enlarging the network. In
+particular, although FCOS's small-vehicle deficit (12.3 on UA-DETRAC, 6.0 on SoICT~v2) stems
+primarily from lacking a stride-4 P2 level, adding P2 to a dense per-location head quadruples
+the spatial grid at the finest scale and would substantially increase FLOPs, memory and
+latency---especially undesirable because FCOS is already the slowest detector on the T4
+(198.7\,ms median on SoICT). We therefore do not modify FCOS with P2 (and likewise exclude
+DETR, which was not retrained on SoICT~v2 and would require a multi-scale architecture), and
+instead target two zero-overhead mechanisms across the other three models: (i)~shrinking
+default anchor scales that under-sample tiny boxes, and (ii)~replacing or augmenting IoU-based
+regression losses that suffer steep gradient discontinuities under 1--2 pixel shifts on tiny
+boxes.
 
-To address both mechanisms without confounding comparisons, we implemented four
-detector-specific variants targeting distinct design levers across Faster R-CNN, FCOS, RetinaNet
-and YOLO26m (excluding DETR, which was not retrained on SoICT~v2) against matched baselines on
-the camera-disjoint SoICT~2024 split (15\,000 updates, seed~42, identical initialisation and
-checkpoint selection; FCOS P2--P6 is additionally configured for UA-DETRAC):
+To test whether training-time and anchor-level modifications can improve small-vehicle
+detection with zero inference overhead, we evaluated three detector-specific variants across
+Faster R-CNN~\cite{Ren2015FasterRCNN}, RetinaNet~\cite{Lin2017Focal} and
+YOLO26m~\cite{Jocher2026YOLO26} against their matched camera-disjoint SoICT~v2 baselines
+(15\,000 maximum updates, seed~42, identical backbone initialisation and checkpoint selection on
+validation \texttt{cam\_06}, tested on held-out \texttt{cam\_07} with 1\,000 images and 2\,160
+COCO-small boxes):
 
 \begin{enumerate}[nosep, topsep=4pt]
-  \item \textbf{FCOS~\cite{Tian2019FCOS} with P2--P6 pyramid:} replaces the P3--P7 pyramid
-    (strides 8--128) with P2--P6 (strides 4--64), shifting regression size limits to
-    $(0,32)$, $(32,64)$, $(64,128)$, $(128,256)$ and $(256,\infty)$ while keeping the
-    centre-sampling radius at $1.5$. This directly targets FCOS's lowest AP$_S$ (12.3 on
-    UA-DETRAC, 6.0 on SoICT~v2) at the expense of higher inference compute on the four-times
-    denser P2 map.
-  \item \textbf{RetinaNet~\cite{Lin2017Focal} with small anchors and GIoU loss:} shifts octave
-    base anchor sizes down by one octave from $[32, 64, 128, 256, 512]$ to
+  \item Faster R-CNN~\cite{Ren2015FasterRCNN} with small anchors, hybrid GIoU/NWD loss and
+    multi-scale jitter: shrinks RPN base anchors on P2--P6 from $32, 64, 128, 256, 512$ to
+    $24, 48, 96, 192, 384$ pixels, replaces RoI box regression with an equal-weight hybrid of
+    Generalized IoU (GIoU)~\cite{Rezatofighi2019GIoU} and Normalized Gaussian Wasserstein
+    Distance (NWD) loss~\cite{Wang2021NWD}, and adds random scale-jitter cropping
+    ($[0.8, 1.25]$, $p=0.5$) during training.
+  \item RetinaNet~\cite{Lin2017Focal} with small anchors and GIoU loss: shifts octave base
+    anchor sizes down by one octave from $[32, 64, 128, 256, 512]$ to
     $[16, 32, 64, 128, 256]$ (keeping three scales and aspect ratios $\{0.5, 1.0, 2.0\}$ per
-    location) and replaces Smooth~L1 with Generalized IoU (GIoU) regression
-    loss~\cite{Rezatofighi2019GIoU}. Because the head topology and anchor count per location
-    are unchanged, inference latency and memory remain identical to the baseline.
-  \item \textbf{Faster R-CNN~\cite{Ren2015FasterRCNN} with small anchors, hybrid GIoU/NWD loss
-    and multi-scale jitter:} shrinks RPN base anchors on P2--P6 from
-    $32, 64, 128, 256, 512$ to $24, 48, 96, 192, 384$ pixels, replaces RoI box regression with
-    an equal-weight hybrid of GIoU and Normalized Gaussian Wasserstein Distance (NWD)
-    loss~\cite{Wang2021NWD}, and adds random scale-jitter cropping ($[0.8, 1.25]$, $p=0.5$)
-    during training.
-  \item \textbf{YOLO26m~\cite{Jocher2026YOLO26} with hybrid CIoU/NWD loss and multi-scale
-    jitter:} preserves the original P3--P5 architecture and COCO backbone initialisation so
-    deployment latency is unaffected, adding NWD ($\lambda = 0.5$) to box regression in both
-    heads together with random scale-jitter cropping ($[0.8, 1.25]$, $p=0.5$).
+    location) and replaces Smooth~L1 with GIoU regression loss~\cite{Rezatofighi2019GIoU}.
+  \item YOLO26m~\cite{Jocher2026YOLO26} with hybrid CIoU/NWD loss and multi-scale jitter:
+    preserves the original P3--P5 architecture and COCO backbone initialisation, adding NWD
+    ($\lambda = 0.5$) to box regression in both heads together with random scale-jitter
+    cropping ($[0.8, 1.25]$, $p=0.5$).
 \end{enumerate}
 
-In the NWD formulation~\cite{Wang2021NWD}, a bounding box $b = (c_x, c_y, w, h)$ is modelled
-as a 2D Gaussian $\mathcal{N}(\mu, \Sigma)$ with mean $(c_x, c_y)$ and diagonal covariance
-$\mathrm{diag}(w^2/4, h^2/4)$. The squared second-order Wasserstein distance between predicted
-and target boxes is
-\begin{align}
-  W_2^2(b, b') &= (c_x - c_x')^2 + (c_y - c_y')^2 + \frac{(w - w')^2 + (h - h')^2}{4}, \\
-  \mathcal{L}_{\mathrm{NWD}}(b, b') &= 1 - \exp\!\left(-\frac{\sqrt{W_2^2(b, b')}}{C}\right),
-\end{align}
-with scale constant $C = 12.8$. Unlike IoU, $\mathcal{L}_{\mathrm{NWD}}$ yields smooth,
-non-zero positional gradients even when a predicted box and a tiny ground-truth box do not
-overlap. The hybrid regression objective combines standard IoU-family loss with NWD as
-$(1-\lambda)\mathcal{L}_{\mathrm{IoU}} + \lambda\mathcal{L}_{\mathrm{NWD}}$ ($\lambda = 0.5$).
+\paragraph{Rationale of the improvement components.}
+Each modification targets a specific small-vehicle failure mode without changing the
+inference architecture or parameter count:
+\begin{itemize}[nosep, topsep=4pt]
+  \item Smaller base anchors (Faster R-CNN $[24\text{--}384]$, RetinaNet $[16\text{--}256]$)
+    shift prior box sizes down from the default 32-pixel minimum so distant cars and
+    motorbikes achieve higher IoU with anchors and receive more positive training matches,
+    keeping the number of anchors per location unchanged.
+  \item Generalized IoU (GIoU) loss~\cite{Rezatofighi2019GIoU} (Faster R-CNN, RetinaNet)
+    replaces coordinate-wise Smooth~L1 regression with an overlap-aligned objective,
+    $\mathcal{L}_{\mathrm{GIoU}}(b, b') = 1 - \mathrm{IoU}(b, b') + |C \setminus (b \cup b')|/|C|$
+    where $C$ is the smallest enclosing box of $b$ and $b'$, providing informative gradients
+    even when a predicted box and a tiny ground-truth box do not overlap.
+  \item Normalized Gaussian Wasserstein Distance (NWD)~\cite{Wang2021NWD} (Faster R-CNN,
+    YOLO26m) addresses the remaining sensitivity of IoU/GIoU to 1--2 pixel shifts on tiny
+    boxes by modelling each box $b = (c_x, c_y, w, h)$ as a 2D Gaussian
+    $\mathcal{N}(\mu, \Sigma)$ with mean $(c_x, c_y)$ and diagonal covariance
+    $\mathrm{diag}(w^2/4, h^2/4)$:
+    \begin{align}
+      W_2^2(b, b') &= (c_x - c_x')^2 + (c_y - c_y')^2 + \frac{(w - w')^2 + (h - h')^2}{4}, \\
+      \mathcal{L}_{\mathrm{NWD}}(b, b') &= 1 - \exp\!\left(-\frac{\sqrt{W_2^2(b, b')}}{C}\right),
+    \end{align}
+    with $C = 12.8$. Combined with standard IoU-family loss as
+    $(1-\lambda)\mathcal{L}_{\mathrm{IoU}} + \lambda\mathcal{L}_{\mathrm{NWD}}$
+    ($\lambda = 0.5$), NWD supplies smooth, scale-tolerant positional gradients on tiny targets.
+  \item Multi-scale jitter cropping ($[0.8, 1.25]$, $p = 0.5$; Faster R-CNN, YOLO26m) acts as
+    training-only scale augmentation, exposing vehicles at varied apparent pixel sizes so
+    detectors generalise better across camera distances while leaving test resolution and
+    latency untouched.
+\end{itemize}
 
-Table~\ref{tab:small-vehicle-improvements} summarises the four implemented configurations and
-their matched camera-disjoint SoICT~v2 baselines from Section~\ref{sec:soict-leakage}. Three
-of the four variants add zero inference overhead, isolating training-time gains from extra
-compute, whereas FCOS P2--P6 explicitly tests the accuracy--latency trade-off of stride-4 dense
-prediction. All four configurations and standalone training notebooks are implemented and
-verified by unit and isolated smoke tests; full GPU training and test evaluation on SoICT~v2
-are queued, so improved-run columns remain open (--) pending completion.
+Table~\ref{tab:small-vehicle-improvements} reports the test outcomes against the matched
+SoICT~v2 baselines. All three variants preserve exact model size and compute: parameter counts
+and GFLOPs remain identical to the baselines (Faster R-CNN: 41.37\,M, 381.2\,GFLOPs;
+RetinaNet: 36.39\,M, 377.0\,GFLOPs; YOLO26m: 21.78\,M, 157.4\,GFLOPs). Indicative T4 notebook
+latencies (200 test images) are 171.2, 180.7 and 73.9\,ms versus 160.9, 188.8 and 73.0\,ms
+from the baseline benchmark script (two different timing scripts, so latency differences are
+not directly comparable).
 
 \begin{table}[!htbp]
   \centering
   \small
   \renewcommand{\arraystretch}{1.15}
   \setlength{\tabcolsep}{4pt}
-  \begin{tabular}{@{}l>{\raggedright\arraybackslash}p{4.6cm}lrrrr@{}}
+  \begin{tabular}{@{}llrrrrrrrr@{}}
     \toprule
-    & & & \multicolumn{2}{c}{Baseline (SoICT v2)} & \multicolumn{2}{c}{Improved} \\
-    \cmidrule(lr){4-5}\cmidrule(l){6-7}
-    Detector & Targeted modification & Inference cost & AP & AP$_S$ & AP & AP$_S$ \\
+    Detector & Run & AP & AP$_{50}$ & AP$_S$ & AP$_{S,50}$ & AR$_S$@100 & AP$_{\text{DETRAC-S}}$ & AR@100 & Val AP \\
     \midrule
-    FCOS & P2--P6 FPN (stride~4), ranges $(0,32)\dots$ & Higher (P2 map) & 47.0 & 6.0 & -- & -- \\
-    RetinaNet & Anchors $[16\text{--}256]$ + GIoU loss & None & 42.6 & 8.0 & -- & -- \\
-    Faster R-CNN & Anchors $[24\text{--}384]$ + GIoU/NWD + scale jitter & None & 45.1 & 8.6 & -- & -- \\
-    YOLO26m & CIoU/NWD ($\lambda=0.5$) + scale jitter & None & 47.0 & 8.1 & -- & -- \\
+    Faster R-CNN & Baseline & 45.1 & 80.4 & \textbf{8.6} & 43.8 & 11.5 & 21.7 & 56.1 & 39.0 \\
+                 & Improved & 43.8 & 78.7 & 6.5 & 19.2 & 17.1 & 22.4 & 55.7 & 39.4 \\
+    \addlinespace
+    RetinaNet    & Baseline & 42.6 & 77.2 & 8.0 & \textbf{44.6} & 12.3 & 21.5 & 56.9 & 38.8 \\
+                 & Improved & 40.4 & 75.3 & 7.1 & 24.2 & 16.5 & 19.7 & 56.4 & 36.0 \\
+    \addlinespace
+    YOLO26m      & Baseline & 47.0 & 79.8 & 8.1 & 22.2 & \textbf{25.6} & 22.1 & \textbf{61.0} & 41.1 \\
+                 & Improved & \textbf{48.4} & \textbf{81.1} & 6.3 & 18.6 & 20.9 & \textbf{24.3} & 59.6 & \textbf{42.1} \\
     \bottomrule
   \end{tabular}
-  \caption{Implemented small-vehicle improvement variants against matched camera-disjoint
-  SoICT~2024 baselines (test camera \texttt{cam\_07}, 1\,000 images, 15\,000 updates, seed~42).
-  Baseline values repeat Table~\ref{tab:soict-leakage}; improved outcomes (--) await
-  completion of the GPU training runs.}
+  \caption{Zero-overhead small-vehicle modifications on the camera-disjoint SoICT~2024 split
+  (test camera \texttt{cam\_07}, 1\,000 images, 2\,160 COCO-small boxes, up to 15\,000 updates,
+  seed~42), in points. AP$_S$, AP$_{S,50}$ and AR$_S$@100 use COCO small boxes
+  (area $< 32^2$); AP$_{\text{DETRAC-S}}$ uses the UA-DETRAC small threshold
+  ($\sqrt{\text{area}} < 50$). Baseline AP and AP$_S$ repeat Table~\ref{tab:soict-protocols}.
+  Best values per column are in bold.}
   \label{tab:small-vehicle-improvements}
 \end{table}
+
+The accuracy results are mixed and expose a sharp precision--recall trade-off on tiny vehicles.
+On YOLO26m, adding NWD with multi-scale jitter raises overall test AP by $+1.4$ points
+(47.0 to 48.4), AP$_{50}$ by $+1.3$ (79.8 to 81.1), AP$_{75}$ by $+1.6$ (50.2 to 51.8),
+validation AP by $+1.0$ (41.1 to 42.1) and UA-DETRAC small AP by $+2.2$ points (22.1 to 24.3);
+however, strict COCO AP$_S$ drops by $-1.8$ (8.1 to 6.3) and AR$_S$@100 falls by $-4.7$
+(25.6 to 20.9). Conversely, shrinking anchor scales in Faster R-CNN and RetinaNet increases
+COCO small-vehicle recall substantially---AR$_S$@100 rises by $+5.6$ points on Faster R-CNN
+(11.5 to 17.1, with $+0.7$ on DETRAC-small AP and $+0.4$ on Val AP) and by $+4.2$ points on
+RetinaNet (12.3 to 16.5)---but lowers overall AP ($-1.3$ and $-2.2$), COCO AP$_S$ ($-2.1$ and
+$-0.9$) and AP$_{S,50}$ ($-24.5$ and $-20.4$). Smaller anchors recover more distant vehicles at
+the expense of substantially more small false positives on the unseen camera and weaker
+large-object AP (59.9 to 57.4 on Faster R-CNN; 57.5 to 54.3 on RetinaNet). Overall, none of
+the three zero-overhead changes raises strict COCO AP$_S$ ($< 32^2$ pixels) on held-out
+\texttt{cam\_07}, indicating that loss and anchor adjustments alone cannot fully overcome
+feature-resolution limits on the smallest targets. Across all small-vehicle evaluations,
+YOLO26m achieves the strongest small-vehicle accuracy on UA-DETRAC (18.4 COCO AP$_S$, 19.6
+UA-DETRAC small) and SoICT~v1 (24.4 AP$_S$), and its improved variant achieves the highest
+overall AP (48.4) and UA-DETRAC-small AP (24.3) on unseen SoICT~v2, while Faster R-CNN
+baseline retains a slight edge on strict COCO AP$_S$ on SoICT~v2 (8.6 against 8.1 for YOLO26m
+baseline and 8.0 for RetinaNet baseline) and YOLO26m baseline retains the highest small-vehicle
+recall (25.6 AR$_S$@100).
 
 \subsection{Adaptive Traffic Signal Control Demonstration}
 \label{sec:signal-demo}
@@ -1345,9 +1426,18 @@ latency comparison.
 \paragraph{Small vehicles.}
 Small vehicles remain the weakest group for every detector, and the finest feature stride does
 not by itself predict performance on them: Faster R-CNN with stride 4 scores below YOLO26m with
-stride 8, and FCOS and RetinaNet differ by 3.1 points with identical backbones and pyramids.
-Target assignment and training recipe therefore matter as much as feature resolution. DETR,
-with a single stride-32 map, detects almost no small vehicles.
+stride 8 on UA-DETRAC (16.5 against 18.4), and FCOS and RetinaNet differ by 3.1 points with
+identical backbones and pyramids. Target assignment and training recipe therefore matter as
+much as feature resolution. FCOS's weak small-vehicle AP (12.3 on UA-DETRAC, 6.0 on SoICT~v2)
+reflects the absence of a stride-4 P2 level under strict central sampling, yet adding P2 to a
+dense one-stage head would quadruple finest-level spatial locations and heavily inflate compute
+on top of FCOS's already highest T4 latency. DETR, with a single stride-32 map, detects almost
+no small vehicles. Meanwhile, the three zero-overhead modifications evaluated on SoICT~v2
+(Section~\ref{sec:small-vehicle-experiments}) yield mixed outcomes rather than uniform COCO
+AP$_S$ gains: NWD with scale jitter improves YOLO26m overall ($+1.4$ AP) and on DETRAC-small
+vehicles ($+2.2$), whereas shrinking anchor scales in Faster R-CNN and RetinaNet increases
+tiny-vehicle recall ($+4.2$ to $+5.6$ AR$_S$@100) at the cost of lower precision and overall
+AP.
 
 \paragraph{Occlusion.}
 Heavy occlusion reduces recall by a factor of 2.4--3.7 across the four CNN-based detectors (and
@@ -1388,9 +1478,15 @@ real-time at the detector level.
 Second, small and occluded vehicles remain the main source of error for every detector. Across
 the four CNN-based detectors, small vehicles reach only 23--40\% of the AP of large ones (and
 DETR detects almost none at 0.6 AP), while heavily occluded vehicles are recalled 2.4--5.0 times
-less often than visible ones across all five detectors. The finest feature stride and the
-removal of NMS do not by themselves explain these differences, which points to target assignment
-and training recipe as factors to study.
+less often than visible ones across all five detectors. On small vehicles specifically, YOLO26m
+leads on UA-DETRAC (18.4 COCO AP$_S$, 19.6 UA-DETRAC small) and SoICT~v1 (24.4 AP$_S$), and
+with NWD plus scale jitter achieves the highest overall AP (48.4) and UA-DETRAC-small AP (24.3)
+on unseen SoICT~v2; on the strictest COCO AP$_S$ ($<32^2$ pixels) of SoICT~v2, Faster R-CNN
+baseline leads narrowly (8.6 against 8.1 for YOLO26m baseline and 8.0 for RetinaNet baseline),
+whereas FCOS lags (12.3 on UA-DETRAC, 6.0 on SoICT~v2) due to lacking a stride-4 P2 level that
+was not added because of its heavy inference cost. The finest feature stride and the removal of
+NMS do not by themselves explain these differences, which points to target assignment,
+resolution--cost trade-offs and training recipe as the decisive factors.
 
 Third, the evaluation split changes the conclusions. The original SoICT split places test
 frames next to training frames, and a camera-disjoint split lowers accuracy by 13--16 points
@@ -1398,10 +1494,14 @@ across the four retrained detectors and reorders them. Benchmarks for a new inte
 therefore hold out whole cameras.
 
 These results come from one training run per configuration and, on UA-DETRAC, from every tenth
-test frame. Future work covers completing the GPU training runs for the four small-vehicle
-improvement variants of Section~\ref{sec:small-vehicle-experiments}, repeated seeds and the full
-test set, and a closed-loop evaluation of counting against reference counts and of the adaptive
-signal planner (Section~\ref{sec:signal-demo}) against a fixed-time baseline in simulation.
+test frame. In addition, the three zero-overhead small-vehicle changes tested on SoICT~v2
+(Section~\ref{sec:small-vehicle-experiments}) show that training-time and anchor-level
+adjustments alone produce trade-offs rather than uniform COCO AP$_S$ gains (raising overall and
+DETRAC-small AP on YOLO26m, and raising small-vehicle recall at the expense of precision on
+Faster R-CNN and RetinaNet). Future work covers single-factor ablations of loss, anchor scale
+and resolution choices, repeated seeds and the full test set, and a closed-loop evaluation of
+counting against reference counts and of the adaptive signal planner
+(Section~\ref{sec:signal-demo}) against a fixed-time baseline in simulation.
 
 \bibliographystyle{unsrt}
 \bibliography{references}

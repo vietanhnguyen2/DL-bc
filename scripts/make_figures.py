@@ -141,7 +141,7 @@ def scatter_panel(ax, pts, xkey, open_set=()):
 
 def fig_accuracy_compute():
     c = load("detector_compute.json")
-    panels = [("ua_detrac", "UA-DETRAC", (60, 250), (38, 48)), ("soict_v1", "SoICT v1", (120, 420), (57, 63))]
+    panels = [("ua_detrac", "UA-DETRAC", (60, 250), (5, 50)), ("soict_v1", "SoICT v1", (120, 420), (42, 64))]
     fig, axes = plt.subplots(1, 2, figsize=(TEXT_W, 2.9))
     for ax, (key, title, xl, yl) in zip(axes, panels):
         pts = {n: v for n, v in c[key].items() if n != "split"}
@@ -151,7 +151,7 @@ def fig_accuracy_compute():
         ax.set_xlabel("GFLOPs per image", fontsize=9)
         panel_title(ax, title)
     axes[0].set_ylabel(AP_LABEL, fontsize=9)
-    detector_legend(fig, [n for n in ORDER if n != "DETR"])
+    detector_legend(fig, ORDER)
     fig.tight_layout(w_pad=2.0)
     fig.savefig(OUT / "accuracy_compute.pdf")
     plt.close(fig)

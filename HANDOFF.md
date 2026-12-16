@@ -206,6 +206,62 @@ kiểm chứng nếu test hiện tại đã được dùng để chọn hướng
 
 Quy tắc ghi: xem `AGENTS.md` mục 9 ("Cập nhật handoff sau mỗi việc"). Mới nhất ở trên cùng.
 
+### 2026-12-16 23:19 +0700 — Đo GFLOPs thật của DETR từ code `VehicleDetection`, cập nhật `Table 10` và vẽ lại `Figure 11` đủ 5 model
+- **Yêu cầu:** Điền các kết quả còn thiếu của DETR. **Không bịa hay suy đoán các số liệu thực nghiệm chưa chạy** (như AP SoICT v2, latency T4 hay ảnh crop từ weight UA-DETRAC không tồn tại); thay vào đó đo trực tiếp **GFLOPs thật** của DETR bằng đúng `torch.utils.flop_counter.FlopCounterMode` trên code `VehicleDetection` (`configs/experiments/detr_r50.yaml` & `detr_r50_soict.yaml` với `requires_grad_(False)` để tránh lỗi hook autograd của `FlopCounterMode`, đã kiểm chuẩn trên `YOLO26m` khớp chính xác `86.912` GFLOPs).
+- **Kết quả đo thật:**
+  - DETR UA-DETRAC (`540×960`): **`98.167` GFLOPs (`98.2`)**.
+  - DETR SoICT (`720×1280`): **`177.942` GFLOPs (`177.9`)**.
+- **File đã sửa:** `assets/data/detector_compute.json`, `scripts/make_figures.py`, `assets/figures/accuracy_compute.pdf`, `main.tex` (Mục 5.4, `Table~\ref{tab:detector-efficiency}`, `Figure~\ref{fig:accuracy-compute}`), `main.pdf` (28 trang), `HANDOFF.md`.
+- **Kiểm tra:** Chạy `python scripts/make_figures.py` thành công, kiểm tra trực quan `accuracy_compute.pdf` đủ cả 5 detector; build đủ 4 lượt (`pdflatex → bibtex → pdflatex ×2`) trên MiKTeX 25.12: `RC=0`, 28 trang, 0 lỗi, 0 citation/reference undefined, 0 Overfull `\hbox`.
+- **Quyết định còn mở:** Giữ nguyên trung thực các phần DETR thực sự chưa chạy (SoICT v2, T4 latency, weight UA-DETRAC cho `Figure 10`, resolved config UA-DETRAC ở `Table 5`); chờ xác nhận commit & push lên `DL-bc/main`.
+- **Việc tiếp theo:** Người dùng xem lại `main.pdf` và xác nhận commit/push.
+
+### 2026-12-16 23:15 +0700 — Sửa bố cục Table 7, bỏ từ "leakage" (đổi sang 2 kiểu đánh giá Same-cam vs Cross-cam) và bổ sung giải thích chi tiết các thành phần cải tiến ở Mục 5.5
+- **Yêu cầu:**
+  1. Sửa dòng `AP_{50-95}` ngay dưới cột `Attribute` ở `Table~\ref{tab:ua-detrac-subgroups}` bị 2 dòng gây hiểu nhầm.
+  2. Bỏ hoàn toàn từ nhạy cảm `leakage` trong Mục 5.3.2 (và toàn báo cáo), đổi sang so sánh 2 giao thức chia train/test khác nhau (Same-camera frame split v1 vs Cross-camera split v2), nêu rõ 2 cách khác nhau ở đâu và vì sao kết quả giảm mạnh khi chuyển sang Cross-camera.
+  3. Bổ sung giải thích rõ từng kỹ thuật cải tiến (small anchors, GIoU, NWD, multi-scale jitter) ở Mục 5.5.
+- **File đã sửa:** `main.tex`, `main.pdf` (28 trang), `HANDOFF.md`.
+- **Nội dung đã cập nhật:**
+  - `Table~\ref{tab:ua-detrac-subgroups}`: đổi 2 dòng phân khối thành tiêu đề in đậm căn giữa toàn bảng (`Subgroup AP$_{50\text{--}95}$ (points)` và `Subgroup Recall AR@100 (points)`) có đường kẻ `\midrule` ngăn cách trên/dưới rõ ràng.
+  - Mục 4.3 (`SoICT 2024`), Mục 5.3.1 (`Same-Camera Frame Split (SoICT v1)`), Mục 5.3.2 (`Same-Camera vs. Cross-Camera Evaluation (SoICT v1 vs. v2)`), `Table~\ref{tab:soict-protocols}` (đổi nhãn `sec:soict-protocols` / `tab:soict-protocols` và tiêu đề cột `Same-cam` / `Cross-cam`): bỏ 100% từ `leakage` (0/0 lần xuất hiện), giải thích rõ sự khác biệt giữa 2 giao thức và 3 nguyên nhân khiến AP giảm `12.9–16.3` điểm (dịch chuyển góc nhìn/bối cảnh sang camera mới, không còn frame kế cận cùng camera, và ngân sách train ngắn hơn `15k` so với `24k`).
+  - Mục 5.5 (`Rationale of the improvement components`): thêm 4 gạch đầu dòng giải thích cơ chế & vai trò của từng thành phần (`small base anchors`, `GIoU loss` kèm công thức, `NWD` kèm công thức $W_2^2$ & $\mathcal{L}_{\mathrm{NWD}}$, và `multi-scale jitter cropping`).
+- **Kiểm tra:** Build đủ 4 lượt (`pdflatex → bibtex → pdflatex ×2`) trên MiKTeX 25.12: `RC=0`, 28 trang, 0 lỗi, 0 citation/reference undefined, 0 Overfull `\hbox`, 0 lần xuất hiện từ `leak`; đã soi trực quan các trang PDF `Table 7`, Mục 5.3.2/`Table 9` và Mục 5.5.
+- **Quyết định còn mở:** Commit & push toàn bộ các thay đổi trên `DL-bc/main`.
+- **Việc tiếp theo:** Người dùng xem lại `main.pdf` và xác nhận commit/push.
+
+### 2026-12-16 23:11 +0700 — Bổ sung chẩn đoán theo từng model, lý do không thêm P2 cho FCOS và tổng kết kết quả xe nhỏ vào Mục 5.2, 5.5, 5.7 và Mục 6
+- **Yêu cầu:** Dưới các phần kết quả cần bổ sung nhận xét/chẩn đoán vấn đề của từng model để dẫn sang hướng cải thiện (nêu rõ FCOS yếu xe nhỏ do thiếu tầng P2 stride-4 nhưng không thêm P2 vì sẽ làm model nặng lên nhiều), phân tích rõ kết quả xe nhỏ và chỉ rõ model cao nhất để đưa vào phần Kết luận.
+- **File đã sửa:** `main.tex`, `main.pdf` (27 trang), `HANDOFF.md`.
+- **Nội dung đã bổ sung:**
+  - Mục 5.2 (`Per-model diagnosis`): chẩn đoán nút thắt riêng của cả 5 model từ số liệu `Table~\ref{tab:ua-detrac-subgroups}` (YOLO26m dẫn đầu xe nhỏ UA-DETRAC nhờ STAL + COCO init nhưng kém xe lớn/che khuất nặng; Faster R-CNN tận dụng P2 stride-4 đứng nhì xe nhỏ và nhất xe lớn/che khuất nhưng vẫn sót khi anchor RPN mặc định quá lớn; RetinaNet vượt FCOS nhờ 9 anchor + best-anchor fallback; FCOS yếu nhất nhóm CNN ở xe nhỏ do thiếu P2 stride-4 + cửa sổ center sampling $1.5\,s_3$ trên P3; DETR gần như không bắt được xe nhỏ do bản đồ đơn stride-32 $C_5$).
+  - Mục 5.5 (`Small-Vehicle Improvement Experiments`): giải thích rõ quyết định **không thêm P2 cho FCOS** (tăng 4 lần số vị trí không gian trên head dày đặc, làm phình FLOPs/VRAM/latency trên model vốn đã chậm nhất T4 ở `198.7` ms) và chọn 3 cải tiến zero-overhead trên Faster R-CNN, RetinaNet, YOLO26m; bổ sung tổng kết model dẫn đầu trên nhóm xe nhỏ ở từng bộ dữ liệu.
+  - Mục 5.7 (`Discussion` → `Small vehicles`) và Mục 6 (`Conclusion`, phát hiện số 2): nối liền mạch chẩn đoán FCOS không dùng P2 và chỉ rõ model cao nhất trên nhóm xe nhỏ (YOLO26m dẫn đầu trên UA-DETRAC `18.4`/`19.6`, SoICT v1 `24.4`, bản cải tiến đạt AP tổng `48.4` & DETRAC-small `24.3` cao nhất trên SoICT v2; còn ở COCO AP$_S$ ngặt nghèo `<32^2` trên SoICT v2, Faster R-CNN baseline nhỉnh nhất `8.6` so với `8.1` của YOLO26m baseline và `8.0` của RetinaNet baseline).
+- **Kiểm tra:** Build đủ 4 lượt (`pdflatex → bibtex → pdflatex ×2`) trên MiKTeX 25.12: `RC=0`, 27 trang, 0 lỗi, 0 citation/reference undefined, 0 Overfull `\hbox`.
+- **Quyết định còn mở:** Commit & push toàn bộ các thay đổi (bìa mới + kết quả Mục 5.5 + highlight toàn bộ bảng + chẩn đoán & kết luận xe nhỏ) lên `origin/main`.
+- **Việc tiếp theo:** Người dùng xem lại `main.pdf` và xác nhận commit/push.
+
+### 2026-12-16 23:06 +0700 — Bỏ cải tiến FCOS, điền số liệu thật từ `results/summary.md` vào Mục 5.5 và in đậm kết quả tốt nhất trên toàn bộ bảng kết quả
+- **Yêu cầu:** Bỏ phần cải tiến FCOS P2–P6, kiểm tra `results/summary.md` trên `main`, điền đầy đủ số liệu cải tiến vào Mục 5.5, đối chiếu toàn bộ bảng kết quả và in đậm (`\textbf`) giá trị tốt nhất trong các bảng.
+- **File đã sửa:** `main.tex`, `main.pdf`, `HANDOFF.md` (đã merge sạch commit `8a54fba` từ `origin/main`).
+- **Nội dung đã cập nhật:**
+  - Mục 5.5 (`Small-Vehicle Improvement Experiments` & `Table~\ref{tab:small-vehicle-improvements}`): bỏ hoàn toàn `FCOS P2--P6`; giữ 3 biến thể zero-overhead (`Faster R-CNN`, `RetinaNet`, `YOLO26m`), điền đầy đủ số liệu thật từ `results/summary.md` (AP, AP$_{50}$, AP$_S$, AP$_{S,50}$, AR$_S$@100, AP$_{\text{DETRAC-S}}$, AR@100, Val AP; đối chiếu Params & GFLOPs giống hệt baseline và ghi rõ latency notebook chỉ mang tính tham khảo), phân tích trung thực kết quả trái chiều (YOLO26m tăng $+1.4$ AP tổng và $+2.2$ DETRAC-small nhưng giảm $-1.8$ COCO AP$_S$; Faster R-CNN và RetinaNet tăng recall AR$_S$@100 $+5.6$ / $+4.2$ nhưng giảm precision/AP).
+  - Mục 5.7 (`Discussion` → `Small vehicles`) và Mục 6 (`Conclusion`): cập nhật nhận định theo kết quả thực nghiệm đã hoàn tất của 3 biến thể, bỏ câu cũ nói 4 lượt train đang chờ chạy.
+  - Đối chiếu toàn bộ số liệu của `Table~\ref{tab:ua-detrac-subgroups}`, `Table~\ref{tab:soict-v1}`, `Table~\ref{tab:soict-leakage}`, `Table~\ref{tab:detector-efficiency}` với `results/summary.md` (khớp 100%) và in đậm (`\textbf`) giá trị tốt nhất theo từng hàng/cột (riêng `Table~\ref{tab:detector-efficiency}` chỉ in đậm trong nhóm T4 để không gây hiểu nhầm với hàng DETR đo trên RTX PRO 6000).
+- **Kiểm tra:** Build đủ 4 lượt (`pdflatex → bibtex → pdflatex ×2`) trên MiKTeX 25.12: `RC=0`, 26 trang, 0 lỗi, 0 citation/reference undefined, 0 Overfull `\hbox`; đã render kiểm tra trực quan các trang bảng Mục 5.
+- **Quyết định còn mở:** Xác nhận commit & push bản cập nhật (bìa mới + kết quả Mục 5.5 + highlight toàn bộ bảng) lên `origin/main`.
+- **Việc tiếp theo:** Người dùng duyệt `main.pdf` trong VS Code và quyết định commit/push.
+
+### 2026-12-16 22:55 +0700 — Thiết kế lại trang bìa theo mẫu HUST–SoICT và bổ sung thành viên thứ 6 (Nguyễn Đức Anh)
+- **Yêu cầu:** Thiết kế lại trang bìa đẹp hơn theo ảnh mẫu (tiêu đề trường + đường kẻ ngang, logo HUST–SOICT chính giữa, tiêu đề báo cáo in đậm + tên đề tài in nghiêng, danh sách thành viên căn giữa, thông tin Supervisor/School bên dưới), giữ nguyên toàn bộ nội dung hiện có và bổ sung thêm thành viên thứ 6: **Nguyễn Đức Anh** (`anh.nd235889@sis.hust.edu.vn`).
+- **File đã tạo/sửa:**
+  - `assets/figures/logo_soict_hust.png`: tải logo chính thức độ phân giải cao (`1024×416`) từ `https://soict.hust.edu.vn/wp-content/uploads/logo-soict-hust-1-1024x416.png`.
+  - `main.tex`: thiết kế lại `titlepage` theo bố cục mẫu, căn cột danh sách 6 thành viên thẳng dấu `--`, bổ sung `NGUYỄN ĐỨC ANH -- anh.nd235889@sis.hust.edu.vn`, đồng bộ `\author` thành `20235889`.
+  - `main.pdf`: build lại 26 trang.
+- **Kiểm tra:** Build đủ 4 lượt (`pdflatex → bibtex → pdflatex ×2`) trên MiKTeX 25.12: `RC=0`, 26 trang, 0 lỗi, 0 citation/reference undefined, 0 Overfull `\hbox`; đã render kiểm tra trực quan trang 1 (`cover_page_1.png`), cân đối sạch đẹp.
+- **Quyết định còn mở:** Xác nhận lại MSSV của Nguyễn Đức Anh (`235889` theo email mới cung cấp so với `20235898` ở metadata cũ).
+- **Việc tiếp theo:** Người dùng xem lại trang bìa trên `main.pdf`, chốt có cần thêm dòng địa điểm/thời gian ở chân trang (ví dụ `Hanoi, December 2026`) hoặc commit/push `DL-bc`.
+
 ### 2026-12-16 22:48 +0700 — Kéo dài 1.1 và Contributions để mục 1.2 bắt đầu ở đầu trang 3
 - Yêu cầu: viết dài 1.1 và Contributions một chút để 1.2 sang trang sau. Thêm vào 1.1 hai đoạn có nội dung: (1) mốc tốc độ cụ thể, video UA-DETRAC
   25 FPS (cite Wen2020), detector xử lý ít hơn không theo kịp luồng; (2) dữ liệu quan trọng như mô hình: UA-DETRAC camera cố định, 4 lớp; SoICT thêm
